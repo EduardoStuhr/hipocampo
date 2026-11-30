@@ -21,7 +21,7 @@ Error generating stack: `+e.message+`
                 className: `film-index meta client-film-description`,
                 children: `Aqui você pode assistir aos fotofilmes realizados pelos participantes do Hipocampo. Cada um conta uma história diferente.`,
               }),
-              (0, S.jsx)(`h3`, { id: `fotofilme-yolanda`, className: `m-0`, children: `Yolanda` }),
+              (0, S.jsx)(`h3`, { id: `fotofilme-yolanda`, className: `m-0`, children: `Ioiô` }),
             ],
           }),
           (0, S.jsx)(`div`, {
@@ -36,7 +36,7 @@ Error generating stack: `+e.message+`
               poster: `/media/yolanda-capa.webp`,
               "aria-labelledby": `fotofilme-yolanda`,
               children: (0, S.jsx)(`a`, {
-                href: `/media/yolanda.mp4`, children: `Abrir o fotofilme Yolanda`,
+                href: `/media/yolanda.mp4`, children: `Abrir o fotofilme Ioiô`,
               }),
             }),
           }),
