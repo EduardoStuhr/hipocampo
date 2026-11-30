@@ -191,7 +191,7 @@ function initializeEditorialRedesign() {
       ].filter(section => section && !section.classList.contains('team-finale'))
 
       narrativeSections.forEach((section) => {
-        const headings = section.querySelectorAll('h2, h3')
+        const headings = section.querySelectorAll(section === fotofilmes ? '.film-heading h2' : 'h2, h3')
 
         headings.forEach((heading) => {
           // Aquiline's ascenders and flourishes extend beyond an em box.
@@ -314,34 +314,6 @@ function initializeEditorialRedesign() {
                 start: 'top bottom',
                 end: 'bottom top',
                 scrub: true,
-              },
-            },
-          )
-        }
-      })
-
-      // Seção 05 — Fotofilmes: revelação progressiva dos quadros de projeção
-      const filmArticles = gsap.utils.toArray('#fotofilmes article')
-      filmArticles.forEach((article) => {
-        const frame = article.querySelector('.client-film-frame')
-        if (frame) {
-          gsap.fromTo(
-            frame,
-            {
-              opacity: 0,
-              y: 42,
-              clipPath: 'inset(8% 4% 8% 4%)',
-            },
-            {
-              opacity: 1,
-              y: 0,
-              clipPath: 'inset(0% 0% 0% 0%)',
-              duration: 1.05,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: article,
-                start: 'top 84%',
-                toggleActions: 'play none none reverse',
               },
             },
           )
