@@ -1,5 +1,5 @@
 import { TEAM } from './team-members.js?v=editorial-copy-1'
-import { t as ScrollTrigger } from './index-BXEErpTi.js?v=perf-1'
+import { t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 
 function mount() {
   const section = document.querySelector('#informacoes')

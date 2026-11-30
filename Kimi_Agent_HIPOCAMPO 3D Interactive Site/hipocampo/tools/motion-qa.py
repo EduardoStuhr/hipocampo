@@ -178,7 +178,7 @@ def run_desktop(browser, motion):
     check(result, "fragmentos retornam suavemente", returned["distance"] < repelled["distance"], [repelled, returned])
 
     anchor_results = []
-    for section_id in ("projeto", "oficina", "instalacao", "fragmentos", "fotofilmes", "informacoes"):
+    for section_id in ("projeto", "oficina", "instalacao", "fotofilmes", "informacoes"):
         page.eval_on_selector(f'header a[href="#{section_id}"]', "element => element.click()")
         page.wait_for_timeout(2600)
         top = page.locator(f"#{section_id}").evaluate("element => element.getBoundingClientRect().top")
@@ -317,7 +317,7 @@ def run_viewport_smoke(browser, width, height, name, zoom=1):
         """() => ({
           overflow: document.documentElement.scrollWidth - innerWidth,
           lines: document.querySelectorAll('.hipocampo-memory-line').length,
-          sections: ['projeto','oficina','instalacao','fragmentos','fotofilmes','informacoes']
+          sections: ['projeto','oficina','instalacao','fotofilmes','informacoes']
             .every(id => Boolean(document.getElementById(id))),
         })"""
     )

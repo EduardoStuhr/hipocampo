@@ -1,4 +1,4 @@
-import { t as ScrollTrigger } from './index-BXEErpTi.js?v=perf-1'
+import { t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 // Mounted exclusively by mobile-layout.js at phone widths.
 export function mountMobileImmersion(root) {
   const disposers = []

@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { readFile } from 'node:fs'
+import { createReadStream, readFile, stat } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { brotliCompress, gzip, constants as zlibConstants } from 'node:zlib'
@@ -125,6 +125,51 @@ async function getPayload(requestedFile, contents, ext, acceptEncoding) {
   return { data: compressed, encoding }
 }
 
+function serveVideo(request, response, file, cacheControl) {
+  stat(file, (error, stats) => {
+    if (error || !stats.isFile()) {
+      response.writeHead(error && error.code !== 'ENOENT' ? 500 : 404)
+      response.end()
+      return
+    }
+
+    const headers = {
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': cacheControl,
+      'Content-Type': 'video/mp4',
+      'Content-Length': stats.size,
+    }
+
+    let status = 200
+    let streamOptions
+    if (request.headers.range) {
+      const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range)
+      const start = range?.[1] ? Number(range[1]) : Math.max(0, stats.size - Number(range?.[2]))
+      const end = range?.[1] && range[2] ? Math.min(Number(range[2]), stats.size - 1) : stats.size - 1
+      if (!range || (!range[1] && !range[2]) || start > end) {
+        response.writeHead(416, { 'Content-Range': `bytes */${stats.size}` })
+        response.end()
+        return
+      }
+
+      status = 206
+      headers['Content-Range'] = `bytes ${start}-${end}/${stats.size}`
+      headers['Content-Length'] = end - start + 1
+      streamOptions = { start, end }
+    }
+
+    response.writeHead(status, headers)
+    if (request.method === 'HEAD') {
+      response.end()
+      return
+    }
+    const stream = createReadStream(file, streamOptions)
+    stream.on('error', () => response.destroy())
+    response.on('close', () => stream.destroy())
+    stream.pipe(response)
+  })
+}
+
 const server = createServer((request, response) => {
   const urlObj = new URL(request.url || '/', 'http://localhost')
   const pathname = decodeURIComponent(urlObj.pathname)
@@ -133,6 +178,11 @@ const server = createServer((request, response) => {
   if (!requestedFile) {
     response.writeHead(403)
     response.end('Forbidden')
+    return
+  }
+
+  if (path.extname(requestedFile).toLowerCase() === '.mp4') {
+    serveVideo(request, response, requestedFile, getCacheControl(request.url || '/', requestedFile, pathname))
     return
   }
 

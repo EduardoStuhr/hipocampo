@@ -1,6 +1,6 @@
 // Editable entry for the installation. The recovered application supplies React;
 // the room uses the same local Three.js distribution as the house transition.
-import { o as requireReact } from './index-BXEErpTi.js?v=perf-1'
+import { o as requireReact } from './index-BXEErpTi.js?v=fotofilme-1'
 import { createInstallationRoom, FRAGMENTS } from './installation-scene.js?v=control-row-1'
 import { yieldScenePreparation } from './scene-preparation.js?v=scroll-start-1'
 

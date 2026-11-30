@@ -1,4 +1,4 @@
-import { t as ScrollTrigger } from './index-BXEErpTi.js?v=perf-1'
+import { t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 
 // Readable header over the white introduction and camera sections.
 export function mountStoryPalette(about, camera) {

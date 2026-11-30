@@ -1,4 +1,4 @@
-"""Real browser gestures for entry, 360 camera and safe passage to fragments."""
+"""Real browser gestures for entry, 360 camera and safe passage to Fotofilmes."""
 import json
 import math
 import os
@@ -46,11 +46,11 @@ def toggle_navigation(page):
 
 def scroll_to_fragments(page):
     page.keyboard.press('Escape')
-    distance = page.locator('#fragmentos').evaluate('el=>el.getBoundingClientRect().top')
+    distance = page.locator('#fotofilmes').evaluate('el=>el.getBoundingClientRect().top')
     page.mouse.move(5, 500)
     page.mouse.wheel(0, max(300, distance))
     page.wait_for_function('''()=>{
-      const r=document.querySelector('#fragmentos').getBoundingClientRect();
+      const r=document.querySelector('#fotofilmes').getBoundingClientRect();
       return r.top < innerHeight * .6 && r.bottom > 0;
     }''', timeout=15000)
 
@@ -146,8 +146,8 @@ def desktop(browser):
     toggle_navigation(page)
     scroll_to_fragments(page)
     page.wait_for_timeout(350)
-    top = page.locator('#fragmentos').evaluate('el=>el.getBoundingClientRect().top')
-    check('rolagem chega à próxima seção e libera a sala', top < 768 and not state(page)['navigating'] and not state(page)['scrollReserved'], {'fragmentosTop': top})
+    top = page.locator('#fotofilmes').evaluate('el=>el.getBoundingClientRect().top')
+    check('rolagem chega à próxima seção e libera a sala', top < 768 and not state(page)['navigating'] and not state(page)['scrollReserved'], {'fotofilmesTop': top})
     page.screenshot(path=str(ARTIFACTS / 'next-section.png'))
     y = page.evaluate('scrollY')
     page.mouse.move(600, 500)
@@ -188,7 +188,7 @@ def mobile(browser):
     page.keyboard.press('Escape')
     check('Escape remove a captura de gestos no mobile', not state(page)['navigating'] and not state(page)['scrollReserved'])
     scroll_to_fragments(page)
-    check('mobile avança sem prender a próxima seção', page.locator('#fragmentos').evaluate('el=>el.getBoundingClientRect().top') < 844)
+    check('mobile avança sem prender a próxima seção', page.locator('#fotofilmes').evaluate('el=>el.getBoundingClientRect().top') < 844)
     context.close()
 
 

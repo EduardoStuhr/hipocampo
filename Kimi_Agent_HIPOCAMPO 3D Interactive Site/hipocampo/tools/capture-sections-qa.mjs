@@ -155,14 +155,7 @@ async function captureSuite(viewport, motionPref, label) {
       await capture('instalacao')
     }
 
-    // 7. Fragmentos (#fragmentos)
-    const fragmentosTop = await evaluate(`document.querySelector('#fragmentos')?.offsetTop || 0`)
-    if (fragmentosTop) {
-      await scrollTo(fragmentosTop + 40)
-      await capture('fragmentos')
-    }
-
-    // 8. Fotofilmes (#fotofilmes)
+    // Fotofilmes (#fotofilmes)
     const fotofilmesTop = await evaluate(`document.querySelector('#fotofilmes')?.offsetTop || 0`)
     if (fotofilmesTop) {
       await scrollTo(fotofilmesTop + 40)

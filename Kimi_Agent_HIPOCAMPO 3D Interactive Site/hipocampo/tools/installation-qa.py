@@ -78,7 +78,7 @@ def desktop_checks(browser):
     initial = state(page)
     check("WebGL real, acervo completo e mesa inicialmente vazia", initial["renderer"] == "WebGL" and len(initial["objects"]) == 79 and not any(o["atTable"] for o in initial["objects"]) and page.locator(".installation-island").count() == 0)
     check("cena ociosa não mantém animação contínua", not initial["framePending"])
-    check("seções originais preservadas", page.locator("section").evaluate_all("els => els.map(el => el.id)") == ["abertura", "projeto", "casa", "sobre", "vestigios", "oficina", "instalacao", "fragmentos", "fotofilmes", "informacoes"])
+    check("seções originais preservadas", page.locator("section").evaluate_all("els => els.map(el => el.id)") == ["abertura", "projeto", "casa", "sobre", "vestigios", "oficina", "instalacao", "fotofilmes", "relatos", "informacoes"])
     check("uma única instalação", page.locator("#instalacao").count() == 1)
     page.locator(".installation-stage").screenshot(path=str(ARTIFACTS / "desktop-stage.png"))
     page.locator("#instalacao").screenshot(path=str(ARTIFACTS / "desktop-section.png"))
