@@ -1,0 +1,65 @@
+#fotofilmes.client-films > .film-heading {
+  display: grid;
+  grid-template-columns: 1fr 46%;
+  align-content: start;
+  align-items: start;
+  gap: 4%;
+  min-height: min(54vw, 78svh);
+  padding: clamp(5.5rem, 8vw, 9rem) 4% 4rem;
+}
+#fotofilmes.client-films .film-heading h2 {
+  margin: 0;
+  padding: 0 .1em;
+  font-size: clamp(5rem, 11vw, 13rem);
+  line-height: 1.15 !important;
+}
+.film-heading p {
+  margin: .15em 0 0 auto;
+  max-width: 25ch;
+  text-align: right;
+  font: 400 clamp(1.45rem, 3vw, 3.6rem)/1.04 "SquidBoy", sans-serif;
+}
+#fotofilmes.client-films .film-spread {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: end;
+  gap: 5vw;
+  padding: clamp(3rem, 7vw, 7rem) 6%;
+}
+#fotofilmes.client-films .film-caption h3 {
+  margin: 0;
+  font-size: clamp(4.5rem, 10vw, 12rem);
+}
+.film-screen { position: relative; }
+.film-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  cursor: pointer;
+}
+.film-play span {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid white;
+  border-radius: 50%;
+  color: white;
+  background: rgb(30 23 19 / 68%);
+}
+.film-play:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+.film-nav { display: flex; justify-content: flex-end; gap: 2rem; padding: 1rem 6%; background: #f0d756; color: #6b311c; }
+.film-nav button { min-height: 44px; text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+  .film-spread { animation: film-enter .6s ease-out both; }
+  @keyframes film-enter { from { opacity: 0; transform: translateY(20px); } }
+}
+@media (max-width: 767px) {
+  #fotofilmes.client-films > .film-heading,
+  #fotofilmes.client-films .film-spread { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  #fotofilmes.client-films > .film-heading { min-height: auto; padding: 6rem 6% 4rem; }
+  #fotofilmes.client-films .film-heading h2 { font-size: clamp(4rem, 17vw, 7rem); }
+  .film-heading p { margin-left: 0; text-align: left; }
+}
