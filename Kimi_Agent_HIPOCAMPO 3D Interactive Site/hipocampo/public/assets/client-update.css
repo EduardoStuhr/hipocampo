@@ -10,31 +10,6 @@
 #fotofilmes.client-films h3 { font-size: clamp(2.6rem, 4.7vw, 5.5rem); margin-top: 1rem; line-height: 1.4 !important; }
 #fotofilmes.client-films .film-index { font-family: "SquidBoy", sans-serif; color: inherit !important; }
 #fotofilmes.client-films .client-film { background: #f0d756; color: #6b311c; }
-.client-film-frame {
-  align-self: center;
-  min-width: 0;
-  padding: .5rem clamp(.5rem, 2vw, 1rem);
-  background: #6b311c;
-}
-.client-film-frame::before,
-.client-film-frame > video {
-  display: block;
-}
-.client-film-frame::before {
-  content: "";
-  height: .7rem;
-  margin-bottom: .5rem;
-  background: repeating-linear-gradient(90deg, transparent 0 1rem, #f4f0e7 1rem 1.6rem, transparent 1.6rem 2.7rem);
-  opacity: .65;
-}
-.client-film-frame > video {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 640 / 446;
-  object-fit: contain;
-  background: #231b17;
-  cursor: auto;
-}
 .client-stories { padding: clamp(5rem, 9vw, 9rem) 9vw; background: #fff; color: #6b311c; scroll-margin-top: 5rem; }
 .client-stories h2 { font: 400 clamp(3.5rem, 7vw, 7rem)/1.2 "AquilineTwo", Georgia, serif; margin: 1rem 0 2rem; }
 .client-stories > p:last-child { font-family: "SquidBoy", sans-serif; }

@@ -257,33 +257,6 @@ main#conteudo > section:not(#abertura):not(#projeto)::before {
   position: relative;
 }
 
-#fotofilmes article .client-film-frame {
-  position: relative;
-  box-shadow: 0 1.5rem 3.5rem rgba(10, 10, 68, 0.28);
-  transition: transform 650ms var(--hip-ease-editorial);
-}
-
-#fotofilmes article .client-film-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 2rem 4.4rem rgba(10, 10, 68, 0.4);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 650ms var(--hip-ease-editorial);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  #fotofilmes article:hover .client-film-frame {
-    transform: translate3d(0, -0.3rem, 0);
-  }
-
-  #fotofilmes article:hover .client-film-frame::after {
-    opacity: 1;
-  }
-}
-
 /* Seção 06 — Informações (linhas da tabela dl com hover editorial) */
 #informacoes dl > div {
   position: relative;

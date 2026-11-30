@@ -30,26 +30,6 @@
   margin: 0;
   font-size: clamp(4.5rem, 10vw, 12rem);
 }
-.film-screen { position: relative; }
-.film-play {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  cursor: pointer;
-}
-.film-play span {
-  display: grid;
-  place-items: center;
-  width: 3.6rem;
-  height: 3.6rem;
-  border: 1px solid white;
-  border-radius: 50%;
-  color: white;
-  background: rgb(30 23 19 / 68%);
-}
-.film-play:focus-visible { outline: 3px solid white; outline-offset: -5px; }
 @media (max-width: 767px) {
   #fotofilmes.client-films > .film-heading,
   #fotofilmes.client-films .film-spread { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
@@ -78,7 +58,15 @@
 }
 .film-spread[inert] { pointer-events: none; }
 .film-layer { min-width: 0; }
-.film-screen { margin-inline: auto; max-width: min(100%, 94svh); }
+.film-screen {
+  display: block;
+  width: 100%;
+  max-width: 94svh;
+  height: auto;
+  margin-inline: auto;
+  aspect-ratio: 640 / 446;
+  object-fit: contain;
+}
 @media (max-width: 767px) {
   #fotofilmes .is-scrubbed .film-spread {
     align-content: center;
