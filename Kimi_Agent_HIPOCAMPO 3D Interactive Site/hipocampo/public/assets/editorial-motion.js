@@ -1,5 +1,5 @@
-import { prepareClientNavigation, prepareClientEditorial } from './client-editorial.js?v=films-footer-1'
-import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=perf-1'
+import { prepareClientNavigation, prepareClientEditorial } from './client-editorial.js?v=fotofilme-1'
+import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -118,7 +118,6 @@ function initializeEditorialRedesign() {
   const projeto = document.querySelector('#projeto')
   const oficina = document.querySelector('#oficina')
   const instalacao = document.querySelector('#instalacao')
-  const fragmentos = document.querySelector('#fragmentos')
   const fotofilmes = document.querySelector('#fotofilmes')
   const informacoes = document.querySelector('#informacoes')
   const footer = document.querySelector('body > #root > footer')
@@ -129,7 +128,6 @@ function initializeEditorialRedesign() {
     || !hero
     || !projeto
     || !oficina
-    || !fragmentos
     || !fotofilmes
     || !informacoes
     || !hero.querySelector('.hipocampo-memory-field')
@@ -159,7 +157,7 @@ function initializeEditorialRedesign() {
   document.body.append(progressBar)
 
   // 2. Limpar triggers antigos conflitantes nas seções pós-hero
-  const managedSections = [oficina, instalacao, fragmentos, fotofilmes, informacoes].filter(Boolean)
+  const managedSections = [oficina, instalacao, fotofilmes, informacoes].filter(Boolean)
   clearLegacySectionTriggers(managedSections)
 
   let lateLegacyTimer = 0
@@ -188,7 +186,6 @@ function initializeEditorialRedesign() {
       const narrativeSections = [
         oficina,
         instalacao,
-        fragmentos,
         fotofilmes,
         informacoes,
       ].filter(section => section && !section.classList.contains('team-finale'))
@@ -323,30 +320,10 @@ function initializeEditorialRedesign() {
         }
       })
 
-      // Seção 04 — Espaço dos fragmentos: entrada progressiva do quadro de montagem
-      const fragmentBoard = fragmentos.querySelector(':scope > div:nth-child(2)')
-      if (fragmentBoard) {
-        gsap.fromTo(
-          fragmentBoard,
-          { opacity: 0, y: 36 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.95,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: fragmentBoard,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
-          },
-        )
-      }
-
       // Seção 05 — Fotofilmes: revelação progressiva dos quadros de projeção
       const filmArticles = gsap.utils.toArray('#fotofilmes article')
       filmArticles.forEach((article) => {
-        const frame = article.querySelector(':scope > div:nth-child(2), :scope > div.md\\:order-1')
+        const frame = article.querySelector('.client-film-frame')
         if (frame) {
           gsap.fromTo(
             frame,
@@ -429,10 +406,8 @@ function initializeEditorialRedesign() {
     { id: 'vestigios', theme: 'light', cursorTheme: 'on-paper' },
     { id: 'oficina', theme: 'dark', cursorTheme: 'on-brown' },
     { id: 'instalacao', theme: 'dark', cursorTheme: 'on-dark' },
-    { id: 'fragmentos', theme: 'light', cursorTheme: 'on-paper' },
     { id: 'fotofilmes', selector: '#fotofilmes > div:first-child', theme: 'dark', cursorTheme: 'on-blue' },
-    { id: 'fotofilmes', selector: '#fotofilmes .client-film--1', theme: 'yellow', cursorTheme: 'on-yellow' },
-    { id: 'fotofilmes', selector: '#fotofilmes .client-film--2', theme: 'dark', cursorTheme: 'on-brown' },
+    { id: 'fotofilmes', selector: '#fotofilmes .client-film', theme: 'yellow', cursorTheme: 'on-yellow' },
     { id: 'relatos', selector: '#relatos .stories-scroll-track', theme: 'dark', cursorTheme: 'on-brown' },
     { id: 'informacoes', theme: 'dark', cursorTheme: 'on-blue' },
   ]
@@ -574,11 +549,6 @@ function initializeEditorialRedesign() {
       return { mode: 'hero-memory', label: '' }
     }
 
-    const fragmentBtn = target.closest('[data-fragment]')
-    if (fragmentBtn) {
-      return { mode: 'interactive', label: 'mover' }
-    }
-
     const processCard = target.closest('#oficina .process-slide')
     if (processCard) {
       return { mode: 'interactive', label: 'ler' }
@@ -587,11 +557,6 @@ function initializeEditorialRedesign() {
     const canvas3d = target.closest('#instalacao canvas')
     if (canvas3d) {
       return { mode: 'interactive', label: 'explorar' }
-    }
-
-    const filmButton = target.closest('#fotofilmes button[aria-label*="fotofilme"]')
-    if (filmButton) {
-      return { mode: 'interactive', label: filmButton.textContent?.trim() || 'ver' }
     }
 
     const interactiveLink = target.closest('a, button, [role="button"]')
@@ -668,7 +633,7 @@ function initializeEditorialRedesign() {
   if (finePointerQuery.matches && !reducedMotionQuery.matches) {
     const magneticTargets = [
       ...header.querySelectorAll('nav a, :scope > a'),
-      ...document.querySelectorAll('#fragmentos button[type="button"], #fotofilmes button[type="button"], footer a'),
+      ...document.querySelectorAll('footer a'),
     ]
 
     magneticTargets.forEach((element) => {
@@ -755,7 +720,6 @@ function initializeEditorialRedesign() {
     document.querySelector('#casa'),
     oficina,
     instalacao,
-    fragmentos,
     fotofilmes,
     informacoes,
     footer,

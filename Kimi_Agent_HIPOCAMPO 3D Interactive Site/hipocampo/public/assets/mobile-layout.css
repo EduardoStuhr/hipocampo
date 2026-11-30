@@ -112,23 +112,12 @@
   .installation-accessible li span { font-size: .8rem; }
   .installation-search { font-size: 1rem; }
 
-  #fragmentos { padding: 5.5rem 1.25rem 3rem; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
-  #fragmentos h2 { font-size: clamp(2.7rem, 11vw, 4rem); line-height: 1.35; }
-  #fragmentos h2 .hip-split-line { padding-block: .3em; margin-block: -.3em; }
-  #fragmentos > div:first-child > p:not(.eyebrow) { font-size: 1.125rem; line-height: 1.6; margin-block: 1.5rem; }
-  #fragmentos > div:first-child > button { min-height: 44px; font-size: .8rem; }
-  #fragmentos > div:nth-child(2) { min-height: 36rem; touch-action: pan-y; }
-  #fragmentos [data-fragment] { width: 42%; max-width: 13rem; touch-action: none; transition: filter .3s; }
-  #fragmentos [data-fragment] img { width: 100%; mix-blend-mode: normal; }
-  #fragmentos [data-fragment] > span:last-child { width: 100%; font-size: 1.4rem; line-height: 1.35; }
-  #fragmentos > div:nth-child(2) > p { position: absolute; top: auto; bottom: 2rem; left: 38%; right: 1rem; font-size: 1.5rem; line-height: 1.4; }
 
   #fotofilmes.client-films > div:first-child { padding: 5.5rem 1.25rem 2rem; }
   #fotofilmes.client-films article { padding: 2.5rem 1.25rem 3rem; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
   #fotofilmes.client-films h2 { font-size: clamp(3.2rem, 13vw, 5.5rem); line-height: 1.5 !important; padding-inline: .1em; }
   #fotofilmes.client-films h3 { font-size: clamp(2.6rem, 11vw, 4.5rem); line-height: 1.4 !important; padding-inline: .15em; }
   #fotofilmes.client-films article > div { min-width: 0; }
-  #fotofilmes.client-films .client-film--1 .text-center strong { font-size: 1.8rem; margin-block: .5rem; }
   .client-stories { padding: 4rem 1.25rem; }
   .client-stories h2 { font-size: 3.5rem; line-height: 1.5; padding-inline: .1em; }
   #informacoes { padding: 5.5rem 1.25rem 3rem; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }

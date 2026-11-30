@@ -1,6 +1,6 @@
 // Página 5 — "vestígios": entra logo após a página 4 (#sobre).
-import { n as gsap } from './index-BXEErpTi.js?v=perf-1'
-import { mountStoryPalette } from './story-palette.js?v=white-backgrounds-1'
+import { n as gsap } from './index-BXEErpTi.js?v=fotofilme-1'
+import { mountStoryPalette } from './story-palette.js?v=fotofilme-1'
 import { measurePhotoLayout, positionPhoto } from './camera-photo-layout.js?v=layout-restore-1'
 
 const PHOTO_LIFETIME = 5000

@@ -1,6 +1,6 @@
-import { prepareStoriesLetter } from './stories-letter.js?v=films-footer-1'
+import { prepareStoriesLetter } from './stories-letter.js?v=fotofilme-1'
 
-// Adapt the recovered editorial entry without editing its bundled React code.
+// Keep the editorial navigation in sync with the active sections.
 export function prepareClientNavigation(header) {
   const nav = header.querySelector('nav')
   if (!nav || nav.dataset.clientNavigation) return
@@ -17,8 +17,6 @@ export function prepareClientNavigation(header) {
   stories.className = team?.className || ''
   stories.textContent = 'Relatos'
   nav.insertBefore(stories, team)
-  // Keep Fragmentos in the document while following the requested menu order.
-  nav.querySelector('a[href="#fragmentos"]')?.remove()
   const orderedLinks = [['#projeto', 'Projeto'], ['#sobre', 'Simulação 3D'], ['#instalacao', 'Instalação'], ['#fotofilmes', 'Fotofilmes'], ['#relatos', 'Relatos'], ['#informacoes', 'Sobre nós']]
   orderedLinks.forEach(([href, label]) => {
     const link = nav.querySelector(`a[href="${href}"]`)
@@ -35,42 +33,6 @@ export function prepareClientEditorial() {
   const films = document.querySelector('#fotofilmes')
   if (!films || films.dataset.clientEditorial) return
   films.dataset.clientEditorial = 'true'
-  films.classList.add('client-films')
-  const heading = films.querySelector('h2')
-  if (heading) heading.textContent = 'Fotofilmes'
-  const eyebrow = films.querySelector('.eyebrow')
-  if (eyebrow) eyebrow.remove()
-  films.querySelectorAll('article').forEach((article, index) => {
-    article.classList.add('client-film', `client-film--${index + 1}`)
-    const label = article.querySelector('.film-index')
-    if (label) {
-      label.textContent = index === 0 ? 'Aqui você pode assistir aos fotofilmes realizados pelos participantes do Hipocampo. Cada um conta uma história diferente.' : 'Fotofilme'
-      if (index === 0) label.classList.add('client-film-description')
-    }
-    const title = article.querySelector('h3')
-    if (index === 0 && title) title.textContent = 'Yolanda'
-    article.querySelectorAll(':scope > div:first-child > p:not(.film-index)').forEach(p => { p.hidden = true })
-  })
-  const spacer = films.querySelector(':scope > .script')
-  if (spacer) spacer.hidden = true
-  // Keep the existing media first; local archive images cover unavailable
-  // external previews until the client supplies the final film files.
-  films.querySelectorAll('img').forEach((image, i) => {
-    const fallback = () => {
-      image.removeEventListener('error', fallback)
-      image.alt = 'Fotografia de arquivo — prévia do fotofilme'
-      image.src = `/images/trail/photo-${i % 9 + 1}.webp`
-    }
-    image.addEventListener('error', fallback, { once: true })
-    if (image.complete && !image.naturalWidth) fallback()
-  })
-  const cover = films.querySelector('article:first-of-type > div:nth-child(2)')
-  if (cover?.style.background) {
-    cover.style.backgroundImage += ', url("/images/trail/photo-2.webp")'
-    cover.style.backgroundSize = 'cover'
-    cover.style.backgroundPosition = 'center'
-    cover.style.backgroundRepeat = 'no-repeat'
-  }
   if (!document.querySelector('#relatos')) {
     const stories = document.createElement('section')
     stories.id = 'relatos'

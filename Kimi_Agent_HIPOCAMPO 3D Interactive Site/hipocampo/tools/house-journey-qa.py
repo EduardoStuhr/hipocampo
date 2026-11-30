@@ -163,7 +163,7 @@ def doorway_and_mouse_checks(page, w, h):
 
 def run(browser, w, h):
     context, page = open_page(browser, w, h)
-    check(f'{w}: montagem única e outras seções preservadas', page.locator('#casa').count()==1 and all(page.locator(f'#{id}').count()==1 for id in ['projeto','sobre','oficina','instalacao','fragmentos']))
+    check(f'{w}: montagem única e outras seções preservadas', page.locator('#casa').count()==1 and all(page.locator(f'#{id}').count()==1 for id in ['projeto','sobre','oficina','instalacao','fotofilmes']))
     states = {}
     for progress in [.02,.2,.32,.42,.48,.51,.6,.68,.76,.86,.93,.97,1]:
         states[progress] = go(page, progress)

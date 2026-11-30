@@ -1,5 +1,5 @@
-import { prepareClientNavigation } from './client-editorial.js?v=client-audio-1'
-import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=perf-1'
+import { prepareClientNavigation } from './client-editorial.js?v=fotofilme-1'
+import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 import Lenis from './vendor/lenis.mjs'
 
 // Mude para true apenas se o projeto decidir respeitar a preferência do sistema.
