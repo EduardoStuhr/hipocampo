@@ -4,17 +4,83 @@ export const films = [
   { id: 'ioio', title: 'Joiô', poster: '/media/yolanda-capa.webp', video: '/media/yolanda.mp4' },
 ]
 
+function watchGallery(track, sync) {
+  let pending = 0
+  function schedule() {
+    if (!pending) pending = requestAnimationFrame(() => { pending = 0; sync() })
+  }
+  const visibility = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) window.addEventListener('scroll', schedule, { passive: true })
+    else window.removeEventListener('scroll', schedule)
+    schedule()
+  })
+  visibility.observe(track)
+  ScrollTrigger.addEventListener('refresh', schedule)
+  window.addEventListener('resize', schedule)
+  document.addEventListener('visibilitychange', sync)
+  document.addEventListener('fullscreenchange', schedule)
+  sync()
+  return () => {
+    visibility.disconnect()
+    window.removeEventListener('scroll', schedule)
+    window.removeEventListener('resize', schedule)
+    document.removeEventListener('visibilitychange', sync)
+    document.removeEventListener('fullscreenchange', schedule)
+    ScrollTrigger.removeEventListener('refresh', schedule)
+    cancelAnimationFrame(pending)
+  }
+}
+
 // The track supplies scroll distance. Its sticky stage contains one persistent player per film.
 function animateFilms(track) {
   const panels = Array.from(track.querySelectorAll('.film-spread'))
   const stage = track.querySelector('.film-stage')
   const media = gsap.matchMedia()
-  media.add('(prefers-reduced-motion: no-preference) and (min-height: 460px)', () => {
+  const videos = panels.map(panel => panel.querySelector('video'))
+  let current = null
+  function selectVideo(candidate) {
+    const fullscreen = videos.find(v => v === document.fullscreenElement || v.webkitDisplayingFullscreen)
+    const next = document.hidden ? null : fullscreen || candidate
+    // Only act on a change of focus. A manual pause or unmute survives scroll updates.
+    if (next === current) return
+    current?.pause()
+    current = next
+    if (!next) return
+    next.play().catch(error => {
+      // Some browsers require a muted resume even after a previous manual unmute.
+      if (current === next && !next.muted && error.name === 'NotAllowedError') {
+        next.muted = true
+        next.play().catch(() => {}) // Native play remains available if the device blocks autoplay.
+      }
+    })
+  }
+  function onPlay(event) {
+    if (event.target !== current && videos.includes(event.target)) event.target.pause()
+  }
+  track.addEventListener('play', onPlay, true)
+  media.add({ all: 'all', scrubbed: '(prefers-reduced-motion: no-preference) and (min-height: 460px)' }, context => {
+    if (!context.conditions.scrubbed) {
+      // Without the pinned stage, pick the visible film closest to the viewport center.
+      const stopWatching = watchGallery(track, () => {
+        const center = window.innerHeight / 2
+        let nearest = null
+        let shortest = Infinity
+        for (const video of videos) {
+          const rect = video.getBoundingClientRect()
+          const distance = Math.abs(rect.top + rect.height / 2 - center)
+          if (rect.bottom > center * .85 && rect.top < center * 1.15 && distance < shortest) {
+            nearest = video
+            shortest = distance
+          }
+        }
+        selectVideo(nearest)
+      })
+      return () => { stopWatching(); selectVideo(null) }
+    }
     track.classList.add('is-scrubbed')
     let active = -1
     function activate(index) {
       if (index === active) return
-      if (active >= 0) panels[active].querySelector('video').pause()
       active = index
       panels.forEach((panel, i) => { panel.inert = i !== index })
     }
@@ -44,59 +110,40 @@ function animateFilms(track) {
         if (index < panels.length - 1) timeline.to(panel, { autoAlpha: 0, duration: .12 }, end - .02)
       }
     })
-    // Upstream pinned scenes can change the track's document offset after mount.
-    // Read its actual viewport position rather than caching an absolute scroll start.
-    let pending = 0
-    function sync() {
-      pending = 0
+    const stopWatching = watchGallery(track, () => {
       const distance = track.offsetHeight - stage.offsetHeight
-      if (distance > 0) timeline.progress(gsap.utils.clamp(0, 1, -track.getBoundingClientRect().top / distance))
-    }
-    function schedule() {
-      if (!pending) pending = requestAnimationFrame(sync)
-    }
-    const visibility = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) window.addEventListener('scroll', schedule, { passive: true })
-      else window.removeEventListener('scroll', schedule)
-      schedule()
+      if (distance <= 0) return
+      const offset = -track.getBoundingClientRect().top / distance
+      timeline.progress(gsap.utils.clamp(0, 1, offset))
+      const phase = timeline.time() - active
+      // The original animation settles at .34 and starts its exit at .66.
+      selectVideo(phase >= .34 && phase <= .66 ? videos[active] : null)
     })
-    visibility.observe(track)
-    ScrollTrigger.addEventListener('refresh', schedule)
-    window.addEventListener('resize', schedule)
-    sync()
     return () => {
-      visibility.disconnect()
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      ScrollTrigger.removeEventListener('refresh', schedule)
-      cancelAnimationFrame(pending)
+      stopWatching()
+      selectVideo(null)
       track.classList.remove('is-scrubbed')
       panels.forEach(panel => { panel.inert = false })
     }
   })
-  return () => media.revert()
+  return () => {
+    media.revert()
+    track.removeEventListener('play', onPlay, true)
+    videos.forEach(video => video.pause())
+  }
 }
 
-export function createFilmGallery({ createElement: h, useState, useRef, useLayoutEffect }) {
+export function createFilmGallery({ createElement: h, useRef, useLayoutEffect }) {
   function Film({ film }) {
-    const video = useRef(null)
-    const [started, setStarted] = useState(false)
-    function play() {
-      setStarted(true)
-      video.current.play().catch(() => {}) // Native controls remain available for retry.
-    }
     return h('article', { className: 'film-spread' },
       h('div', { className: 'film-caption' },
         h('h3', { id: 'film-' + film.id }, film.title),
         film.author && h('p', null, film.author),
         film.description && h('p', null, film.description)),
       h('div', { className: 'film-layer' },
-        h('div', { className: 'client-film-frame film-screen' },
-          h('video', { ref: video, controls: started, playsInline: true, preload: 'none',
-            poster: film.poster, src: film.video, width: 640, height: 446,
-            'aria-labelledby': 'film-' + film.id, onEnded: () => setStarted(false) }),
-          !started && h('button', { type: 'button', className: 'film-play', onClick: play,
-            'aria-label': 'Reproduzir ' + film.title }, h('span', { 'aria-hidden': true }, '▶')))))
+        h('video', { className: 'film-screen', muted: true, controls: true, playsInline: true,
+          preload: 'none', poster: film.poster, src: film.video, width: 640, height: 446,
+          'aria-labelledby': 'film-' + film.id })))
   }
 
   return function FilmGallery({ collection = films }) {
