@@ -188,6 +188,12 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
   function Film({ film }) {
     const progress = useRef(null)
     const player = useRef(null)
+    const seekSource = useRef(null)
+    useLayoutEffect(() => () => {
+      seekSource.current?.controller.abort()
+      if (seekSource.current?.url) URL.revokeObjectURL(seekSource.current.url)
+      seekSource.current = null
+    }, [film.video])
     function updateProgress() {
       const video = player.current
       const input = progress.current
@@ -198,10 +204,52 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
       input.value = video.currentTime
       input.style.setProperty('--film-played', duration ? 100 * video.currentTime / duration + '%' : '0%')
     }
-    function seek(event) {
+    async function seek(event) {
       const video = player.current
-      if (Number.isFinite(video.duration)) video.currentTime = event.currentTarget.valueAsNumber
-      updateProgress()
+      const input = event.currentTarget
+      const target = input.valueAsNumber
+      if (!Number.isFinite(video.duration)) return
+      if (Array.from({ length: video.seekable.length }, (_, i) => i)
+        .some(i => target >= video.seekable.start(i) && target <= video.seekable.end(i))) {
+        video.currentTime = target
+        updateProgress()
+        return
+      }
+
+      // Some hosts return a full response for byte-range requests. Fetch the
+      // selected film only when the visitor needs to seek beyond its buffer.
+      if (seekSource.current) {
+        seekSource.current.target = target
+        if (seekSource.current.url && video.readyState >= 1) {
+          video.currentTime = Math.min(target, Math.max(0, video.duration - .1))
+          updateProgress()
+        }
+        return
+      }
+      const request = { controller: new AbortController(), target }
+      seekSource.current = request
+      input.setAttribute('aria-busy', 'true')
+      try {
+        const response = await fetch(film.video, { signal: request.controller.signal })
+        if (!response.ok) throw new Error('Falha ao carregar o vídeo')
+        const bytes = await response.blob()
+        if (request.controller.signal.aborted) return
+        const wasPlaying = !video.paused
+        request.url = URL.createObjectURL(bytes)
+        video.addEventListener('loadedmetadata', () => {
+          video.currentTime = Math.min(request.target, Math.max(0, video.duration - .1))
+          if (wasPlaying) video.play().catch(() => {})
+          updateProgress()
+        }, { once: true, signal: request.controller.signal })
+        video.src = request.url
+      } catch {
+        if (!request.controller.signal.aborted) {
+          seekSource.current = null
+          video.parentElement.classList.add('film-failed')
+        }
+      } finally {
+        input.removeAttribute('aria-busy')
+      }
     }
     function updateCover(event) {
       updateProgress()
