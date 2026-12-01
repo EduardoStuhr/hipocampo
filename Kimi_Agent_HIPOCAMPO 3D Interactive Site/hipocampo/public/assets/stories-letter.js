@@ -1,5 +1,5 @@
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
-import { mountRelatosEnvelope } from './relatos-envelope.js'
+import { mountRelatosEnvelope } from './relatos-envelope.js?v=title-spacing-1'
 import { relatos } from './relatos-data.js?v=image-mask-1'
 
 export function prepareStoriesLetter(section) {

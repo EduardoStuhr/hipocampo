@@ -1,13 +1,12 @@
 #relatos.stories-letter-section { position: relative; padding: 0; background: #6b311c; color: #f4f0e7; scroll-margin-top: 0; overflow: clip; }
 .stories-scroll-track { position: relative; height: 320svh; }
 .stories-correspondence { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; perspective: 1200px; }
-.stories-introduction { position: absolute; top: max(6rem, 10svh); left: 1.25rem; right: 1.25rem; text-align: center; }
-#relatos .stories-eyebrow { margin: 0; color: #f0d756; font: 400 .8rem/1.5 "Courier New", Courier, monospace; letter-spacing: .14em; text-transform: uppercase; }
-#relatos .stories-introduction h2 { margin: .6rem 0 1.2rem; padding-bottom: .35em; color: #f4f0e7; font: 400 clamp(3.8rem, 6vw, 5.5rem)/1.35 "AquilineTwo", Georgia, serif; }
-#relatos .stories-invitation { margin: 0; font: 400 1rem/1.5 "SquidBoy", sans-serif; }
+/* Reserve the upper band for the heading. The closed envelope starts below it. */
+.stories-introduction { position: absolute; inset: max(4.25rem, 7svh) 1.25rem 66%; display: grid; place-items: center; text-align: center; pointer-events: none; }
+#relatos .stories-introduction h2 { position: relative; top: -.34em; margin: 0; color: #f4f0e7; font: 400 min(clamp(3.8rem, 9vw, 10rem), 15svh)/1.2 "AquilineTwo", Georgia, serif; }
 .stories-envelope-canvas { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; pointer-events: none; }
 .stories-three-ready .stories-envelope-scene { opacity: 0; pointer-events: none; }
-.stories-envelope-scene { position: absolute; left: 50%; top: 58%; width: min(88vw, 34rem); aspect-ratio: 1.58; transform: translate(-50%, -50%); perspective: 1200px; isolation: isolate; }
+.stories-envelope-scene { position: absolute; left: 50%; top: 58%; width: min(88vw, 34rem, 61svh); aspect-ratio: 1.58; transform: translate(-50%, -50%); perspective: 1200px; isolation: isolate; }
 .stories-envelope-back { position: absolute; inset: 0; z-index: 0; background: #d9cbae; border: 1px solid #c7b58f; border-radius: .25rem; box-shadow: 0 1.5rem 3rem #210c0740; }
 .stories-paper-pocket { position: absolute; inset: 0; z-index: 1; overflow: hidden; perspective: 1200px; }
 .stories-letter-paper { position: absolute; left: 8%; bottom: 1rem; width: 84%; height: 56svh; max-height: 40rem; margin: 0; padding: 0; background: #fff; border: 1px solid #ebe8e2; border-radius: 2px; box-shadow: 0 .8rem 2rem #210c0726; transform: scale(.94, .42); transform-origin: 50% 100%; }
@@ -23,9 +22,7 @@
 .stories-reading-room p { margin: 0; text-align: center; font: 400 clamp(1.5rem, 3vw, 2.5rem)/1.5 "SquidBoy", sans-serif; }
 @media (max-width: 600px) {
   .stories-scroll-track { height: 310svh; }
-  .stories-introduction { top: 6.5rem; }
-  #relatos .stories-introduction h2 { font-size: 3.8rem; }
-  .stories-envelope-scene { width: 88vw; }
+  .stories-introduction { bottom: 60%; }
   .stories-envelope-seal { width: 2.5rem; height: 2.5rem; margin-left: -1.25rem; font-size: 1.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -35,18 +32,6 @@
   .stories-reading-room { position: relative; min-height: 100vh; min-height: 100dvh; opacity: 1; visibility: visible; }
 }
 
-@media (min-width: 768px) {
-  #relatos .stories-introduction { top: max(3rem, 5svh); }
-  #relatos .stories-introduction h2 { font-size: clamp(5rem, 9vw, 10rem); line-height: 1.5; margin: .25rem 0; padding-bottom: 0; position: relative; top: -.35em; }
-}
-
-@media (min-width: 768px) and (max-height: 650px) {
-  #relatos .stories-introduction { top: .75rem; }
-  #relatos .stories-eyebrow { visibility: hidden; }
-  #relatos .stories-introduction h2 { font-size: clamp(3.5rem, 12svh, 5rem); }
-}
-
-#relatos .stories-introduction { top: max(4.75rem, 8svh); z-index: 7; pointer-events: none; }
 body > #root > header[data-nav-theme][data-stories-reading] {
   background: var(--hip-paper) !important;
 }
@@ -199,7 +184,4 @@ body > #root > header[data-nav-theme][data-stories-reading] {
     font: 400 clamp(4rem, 8vw, 8rem)/1.2 AquilineTwo, Georgia, serif;
   }
   .stories-aperture, .stories-index { grid-row: 2; }
-}
-@media (min-width: 768px) {
-  #relatos .stories-introduction h2 { top: 0; }
 }
