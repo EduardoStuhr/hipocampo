@@ -1,6 +1,6 @@
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 import { mountRelatosEnvelope } from './relatos-envelope.js?v=title-spacing-1'
-import { relatos } from './relatos-data.js?v=maria-clara-1'
+import { relatos } from './relatos-data.js?v=fotos-relatos-1'
 
 const phoneLayout = '(max-width: 768px)'
 
