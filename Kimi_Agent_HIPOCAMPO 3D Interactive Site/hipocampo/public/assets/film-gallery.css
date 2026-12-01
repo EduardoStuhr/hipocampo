@@ -33,11 +33,27 @@
   line-height: 1.15 !important;
   overflow-wrap: anywhere;
 }
-@media (max-width: 767px) {
-  #fotofilmes.client-films > .film-heading,
-  #fotofilmes.client-films .film-spread { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-  #fotofilmes.client-films > .film-heading { min-height: auto; padding: 6rem 6% 4rem; }
-  #fotofilmes.client-films .film-heading h2 { font-size: clamp(4rem, 17vw, 7rem); }
+@media (max-width: 768px) {
+  #fotofilmes.client-films > .film-heading {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: .85rem;
+    min-height: auto;
+    padding: max(5.75rem, calc(5rem + env(safe-area-inset-top))) 6% 2.5rem;
+  }
+  #fotofilmes.client-films .film-heading h2 {
+    font-size: clamp(3.25rem, 15vw, 6.75rem);
+    line-height: 1.24 !important;
+    padding-block-end: .45em;
+  }
+  #fotofilmes.client-films .film-heading p {
+    margin: 0;
+    max-width: 34ch;
+    text-align: center;
+    font-size: clamp(1rem, 2.35vw, 1.125rem);
+    line-height: 1.25;
+  }
 }
 
 .film-track { position: relative; }
@@ -85,18 +101,32 @@
   padding: .5rem;
 }
 .is-scrubbed .film-spread[inert] .film-caption { visibility: hidden; }
-@media (max-width: 767px) {
-  #fotofilmes.client-films .film-spread { padding-left: 0; gap: .65rem; }
-  #fotofilmes.client-films .film-caption { padding-inline: 1rem; }
-  #fotofilmes.client-films .film-caption h3 { font-size: clamp(2.75rem, 9vw, 4.5rem); }
-  #fotofilmes .is-scrubbed .film-spread {
-    grid-template-rows: minmax(5.5rem, 1fr) auto minmax(0, 1fr);
+@media (max-width: 768px) {
+  #fotofilmes.client-films .film-stage {
+    display: grid;
+    gap: clamp(1.5rem, 6vw, 2.75rem);
+    padding: 1.5rem clamp(1rem, 4vw, 2rem) 2.25rem;
   }
-  #fotofilmes .is-scrubbed .film-caption { align-self: end; }
-  .is-scrubbed .film-caption { z-index: 1; background: white; }
-  .film-track.is-scrubbed { height: calc(100svh + max(1, var(--film-count) - 1) * 57svh); }
+  #fotofilmes.client-films .film-spread {
+    width: min(100%, 36rem);
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    padding: 0 0 24px;
+  }
+  #fotofilmes.client-films .film-caption h3 {
+    font-size: clamp(2.45rem, 8vw, 4rem);
+    line-height: 1.25 !important;
+    padding-block-end: .4em;
+  }
+  #fotofilmes .film-progress:disabled { visibility: visible; }
+  html.in-mobile-film-gallery body > #root > header {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
 }
-@media (prefers-reduced-motion: reduce), (max-height: 459px) {
+@media (min-width: 769px) and (prefers-reduced-motion: reduce), (min-width: 769px) and (max-height: 459px) {
   #fotofilmes.client-films .film-spread { padding-block: .75rem; }
 }
 

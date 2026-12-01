@@ -195,6 +195,37 @@ body > #root > header[data-stories-reading] > a {
     padding-inline: var(--stories-gutter) var(--stories-gap);
   }
 }
+.stories-mobile-window { display: none; }
+@media (max-width: 768px) {
+  .stories-editorial { --stories-gutter: clamp(1.125rem, 5vw, 2.5rem); }
+  .stories-aperture { display: none; }
+  .stories-index article {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    gap: .8rem;
+    padding: clamp(1.75rem, 5vw, 3rem) var(--stories-gutter);
+  }
+  .stories-index article::before { clip-path: none; z-index: 0; }
+  .stories-index h3,
+  .story-experience,
+  .story-memory { padding-inline: 0; }
+  .story-number { position: relative; inset: auto; }
+  .story-experience { margin-top: .35rem; }
+  .stories-mobile-window {
+    display: block;
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 8 / 5;
+    overflow: hidden;
+    margin-block: .45rem;
+    clip-path: polygon(.8% 0, 99.2% 0, 100% 1.5%, 100% 98.5%, 99.2% 100%, .8% 100%, 0 98.5%, 0 1.5%);
+  }
+  .stories-mobile-reel { position: absolute; inset: -9% 0; }
+  .stories-mobile-reel .stories-frame,
+  .stories-mobile-reel img { height: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .stories-scroll-track { display: none; }
   .stories-editorial .stories-static-title {

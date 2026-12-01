@@ -37,10 +37,16 @@ function animateFilms(track) {
   const navigation = track.querySelector('.film-navigation')
   const root = document.documentElement
   const header = document.querySelector('#root > header')
+  const phone = matchMedia('(max-width: 768px)')
+  const heading = track.previousElementSibling.querySelector('h2')
   header?.classList.add('film-header-transition')
   function updateHeader() {
     const { top, bottom } = track.getBoundingClientRect()
-    const inside = top <= 1 && bottom > innerHeight * .35
+    const hidePhoneHeader = phone.matches && bottom > 0
+      && (top <= 1 || heading.getBoundingClientRect().top <= (header?.offsetHeight ?? 0))
+    const inside = !phone.matches && top <= 1 && bottom > innerHeight * .35
+    root.classList.toggle('in-mobile-film-gallery', hidePhoneHeader)
+    header?.toggleAttribute('inert', hidePhoneHeader)
     root.classList.toggle('in-film-gallery', inside)
     if (!inside) {
       root.classList.remove('film-navigation-open')
@@ -78,8 +84,20 @@ function animateFilms(track) {
     if (event.target !== current && videos.includes(event.target)) event.target.pause()
   }
   track.addEventListener('play', onPlay, true)
-  media.add({ all: 'all', scrubbed: '(prefers-reduced-motion: no-preference) and (min-height: 460px)' }, context => {
+  media.add({
+    all: 'all',
+    scrubbed: '(prefers-reduced-motion: no-preference) and (min-width: 769px) and (min-height: 460px)',
+    phoneMotion: '(prefers-reduced-motion: no-preference) and (max-width: 768px)',
+  }, context => {
     if (!context.conditions.scrubbed) {
+      if (context.conditions.phoneMotion) {
+        for (const panel of panels) {
+          gsap.fromTo(panel, { opacity: .78 }, {
+            opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 65%', scrub: true },
+          })
+        }
+      }
       // Without the pinned stage, pick the visible film closest to the viewport center.
       const stopWatching = watchGallery(() => {
         const center = window.innerHeight / 2
@@ -157,9 +175,8 @@ function animateFilms(track) {
       }, [])
       const before = Math.floor(position)
       const center = gsap.utils.interpolate(centers[before], centers[Math.ceil(position)], position - before)
-      const sideOffset = window.innerWidth < 768 ? 14 : 28
       layers.forEach((_, i) => {
-        moveX[i](clamp((Math.abs(i - position) - .06) / .44) * sideOffset)
+        moveX[i](clamp((Math.abs(i - position) - .06) / .44) * 28)
         moveY[i](centers[i] - center)
       })
       // Keep the current film playing throughout its active interval, even during the handoff.
@@ -183,7 +200,8 @@ function animateFilms(track) {
     stopHeader()
     navigation.removeEventListener('click', toggleNavigation)
     header?.classList.remove('film-header-transition')
-    root.classList.remove('in-film-gallery', 'film-navigation-open')
+    header?.removeAttribute('inert')
+    root.classList.remove('in-film-gallery', 'in-mobile-film-gallery', 'film-navigation-open')
     track.removeEventListener('play', onPlay, true)
     videos.forEach(video => video.pause())
   }
