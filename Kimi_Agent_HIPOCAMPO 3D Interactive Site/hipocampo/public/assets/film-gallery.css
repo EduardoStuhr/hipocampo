@@ -21,14 +21,16 @@
 }
 #fotofilmes.client-films .film-spread {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  align-items: end;
-  gap: 5vw;
-  padding: clamp(3rem, 7vw, 7rem) 6%;
+  grid-template-columns: minmax(0, 1fr) min(50vw, max(34vw, (100svh - 110px) * 1.38));
+  align-items: center;
+  gap: 2vw;
+  padding: 0 0 0 3vw;
 }
 #fotofilmes.client-films .film-caption h3 {
   margin: 0;
-  font-size: clamp(4.5rem, 10vw, 12rem);
+  font-size: clamp(3rem, 7vw, 9rem);
+  line-height: 1.15 !important;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 767px) {
   #fotofilmes.client-films > .film-heading,
@@ -40,38 +42,62 @@
 
 .film-track { position: relative; }
 .film-track.is-scrubbed {
-  height: calc(100svh + var(--film-count) * 115svh);
+  height: calc(100svh + max(1, var(--film-count) - 1) * 65svh);
 }
 .is-scrubbed .film-stage {
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: clip;
+  clip-path: inset(70px 0 0);
+  padding-top: 70px;
+  box-sizing: border-box;
   isolation: isolate;
   display: grid;
 }
 #fotofilmes .is-scrubbed .film-spread {
   grid-area: 1 / 1;
   align-items: center;
-  padding-block: clamp(3.5rem, 8svh, 6rem) 2rem;
+  padding-block: 0;
   min-height: 0;
 }
 .film-spread[inert] { pointer-events: none; }
-.film-layer { min-width: 0; }
-.film-screen {
+.film-layer { min-width: 0; position: relative; isolation: isolate; }
+.film-screen, .film-poster {
   display: block;
   width: 100%;
-  max-width: 94svh;
   height: auto;
-  margin-inline: auto;
   object-fit: contain;
 }
-@media (max-width: 767px) {
-  #fotofilmes .is-scrubbed .film-spread {
-    align-content: center;
-    gap: clamp(1.25rem, 5svh, 3rem);
-  }
-  .film-track.is-scrubbed { height: calc(100svh + var(--film-count) * 85svh); }
+.film-poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
-
+.film-layer.has-picture .film-poster { visibility: hidden; }
+.film-spread[inert] .film-layer .film-poster { visibility: visible; }
+.film-fallback { display: none; }
+.film-failed .film-fallback {
+  position: absolute;
+  bottom: .5rem;
+  left: .5rem;
+  display: inline-block;
+  background: white;
+  color: #6b311c;
+  padding: .5rem;
+}
 .is-scrubbed .film-spread[inert] .film-caption { visibility: hidden; }
+@media (max-width: 767px) {
+  #fotofilmes.client-films .film-spread { padding-left: 0; gap: .65rem; }
+  #fotofilmes.client-films .film-caption { padding-inline: 1rem; }
+  #fotofilmes.client-films .film-caption h3 { font-size: clamp(2.75rem, 9vw, 4.5rem); }
+  #fotofilmes .is-scrubbed .film-spread {
+    grid-template-rows: minmax(5.5rem, 1fr) auto minmax(0, 1fr);
+  }
+  #fotofilmes .is-scrubbed .film-caption { align-self: end; }
+  .is-scrubbed .film-caption { z-index: 1; background: white; }
+  .film-track.is-scrubbed { height: calc(100svh + max(1, var(--film-count) - 1) * 57svh); }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 459px) {
+  #fotofilmes.client-films .film-spread { padding-block: .75rem; }
+}
