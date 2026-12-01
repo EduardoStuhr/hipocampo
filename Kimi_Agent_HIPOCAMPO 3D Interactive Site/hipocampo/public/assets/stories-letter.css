@@ -33,7 +33,24 @@
 }
 
 body > #root > header[data-nav-theme][data-stories-reading] {
+  align-items: center;
+  padding-block: max(.45rem, env(safe-area-inset-top)) .45rem;
   background: var(--hip-paper) !important;
+}
+body > #root > header[data-stories-reading] > a {
+  /* AquilineTwo has tall ascenders and descenders well below its line box. */
+  line-height: 1;
+  padding-block-end: 1.15em;
+  text-shadow: none;
+}
+@media (max-width: 767px) {
+  body > #root > header[data-stories-reading] { flex-wrap: wrap; }
+  body > #root > header[data-stories-reading] nav {
+    position: static;
+    order: 1;
+    flex-basis: 100%;
+    margin-top: .45rem;
+  }
 }
 .stories-editorial {
   --story-cream: #f4efe5;
@@ -77,7 +94,11 @@ body > #root > header[data-nav-theme][data-stories-reading] {
   inset: 0;
   box-shadow: inset 0 0 .85rem #17120f52;
 }
-.stories-window img {
+.stories-frame {
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.stories-frame img {
   display: block;
   width: 100%;
   aspect-ratio: 1;
