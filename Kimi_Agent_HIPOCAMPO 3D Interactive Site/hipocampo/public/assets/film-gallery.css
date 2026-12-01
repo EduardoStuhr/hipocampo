@@ -24,7 +24,7 @@
   grid-template-columns: minmax(0, 1fr) min(50vw, max(34vw, (100svh - 110px) * 1.38));
   align-items: center;
   gap: 2vw;
-  padding: 0 0 0 3vw;
+  padding: 0 0 0 max(4vw, 1.5rem);
 }
 #fotofilmes.client-films .film-caption h3 {
   margin: 0;
@@ -49,8 +49,6 @@
   top: 0;
   height: 100svh;
   overflow: clip;
-  clip-path: inset(70px 0 0);
-  padding-top: 70px;
   box-sizing: border-box;
   isolation: isolate;
   display: grid;
@@ -100,4 +98,50 @@
 }
 @media (prefers-reduced-motion: reduce), (max-height: 459px) {
   #fotofilmes.client-films .film-spread { padding-block: .75rem; }
+}
+
+.film-progress {
+  appearance: none;
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  transform: translateY(100%);
+  cursor: pointer;
+  touch-action: pan-y;
+  background: linear-gradient(to right, #6b311c var(--film-played, 0%), #ddd5d0 0)
+    center / 100% 3px no-repeat;
+}
+.film-progress::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; background: transparent; }
+.film-progress::-moz-range-thumb { width: 10px; height: 10px; background: transparent; border: 0; }
+.film-progress:focus-visible { outline: 2px solid #6b311c; outline-offset: -4px; }
+.film-spread[inert] .film-progress, .film-progress:disabled { visibility: hidden; }
+.film-navigation { display: none; }
+body > #root > header.film-header-transition {
+  transition: opacity .24s ease;
+}
+html.in-film-gallery:not(.film-navigation-open) body > #root > header:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+html.in-film-gallery .film-navigation {
+  display: block;
+  position: fixed;
+  z-index: 1100;
+  top: .5rem;
+  right: .5rem;
+  min-height: 44px;
+  padding: .35rem .75rem;
+  color: #6b311c;
+  background: white;
+  font: 1rem SquidBoy, sans-serif;
+}
+html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
+@media (min-width: 768px) {
+  html.in-film-gallery .film-navigation:not(:focus-visible) { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body > #root > header.film-header-transition { transition: none; }
 }
