@@ -10,7 +10,9 @@ export function prepareStoriesLetter(section) {
       <div class="stories-aperture" aria-hidden="true">
         <div class="stories-window">
           <div class="stories-reel">
-            ${relatos.map(({ photo }) => `<img src="${photo}" loading="lazy" decoding="async" alt="">`).join('')}
+            ${relatos.map(({ photo }) => `
+              <div class="stories-frame"><img src="${photo}" loading="lazy" decoding="async" alt=""></div>
+            `).join('')}
           </div>
         </div>
       </div>
@@ -84,6 +86,21 @@ export function prepareStoriesLetter(section) {
       trigger.kill()
       gsap.set(reel, { clearProps: 'transform' })
     }
+  })
+
+  scrollMotion.add('(prefers-reduced-motion: no-preference)', () => {
+    const shots = new Map([...reel.children].map((frame, i) => [
+      frame,
+      gsap.timeline({ paused: true, repeat: -1, yoyo: true })
+        .to(frame.firstElementChild, { scale: 1.12, xPercent: i % 2 ? 3 : -3, yPercent: -4.5,
+          duration: 4, ease: 'sine.inOut' }),
+    ]))
+    // Observe each clipped frame, including both frames during a scroll transition.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) shots.get(entry.target).paused(entry.intersectionRatio < .01)
+    }, { threshold: .01 })
+    for (const frame of shots.keys()) observer.observe(frame)
+    return () => observer.disconnect()
   })
 
   return () => {
