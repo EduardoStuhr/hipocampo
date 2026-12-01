@@ -1,8 +1,9 @@
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=galeria-1'
 
 export const films = [
-  { id: 'ioio', title: 'Ioiô', width: 640, height: 446, poster: '/media/yolanda-capa.webp', video: '/media/yolanda.mp4' },
-  { id: 'marta-clarisse', title: 'Marta, Clarisse', width: 816, height: 576, poster: '/media/marta-clarisse.webp', video: '/media/marta-clarisse.mp4' },
+  { id: 'ioio', title: 'Ioiô', width: 640, height: 446, opening: 7.84, poster: '/media/yolanda-capa.webp', video: '/media/yolanda.mp4' },
+  { id: 'marta-clarisse', title: 'Marta, Clarisse', width: 816, height: 576, opening: 3.04, poster: '/media/marta-clarisse.webp', video: '/media/marta-clarisse.mp4' },
+  { id: 'pendente', title: 'Pendente', width: 1024, height: 576, opening: 3.5, poster: '/media/pendente.webp', video: '/media/pendente.mp4' },
 ]
 
 function watchGallery(track, sync) {
@@ -79,52 +80,43 @@ function animateFilms(track) {
       return () => { stopWatching(); selectVideo(null) }
     }
     track.classList.add('is-scrubbed')
+    const layers = panels.map(panel => panel.querySelector('.film-layer'))
+    const moveX = layers.map(layer => gsap.quickSetter(layer, 'xPercent'))
+    const moveY = layers.map(layer => gsap.quickSetter(layer, 'y', 'px'))
+    const clamp = gsap.utils.clamp(0, 1)
     let active = -1
-    function activate(index) {
-      if (index === active) return
-      active = index
-      panels.forEach((panel, i) => { panel.inert = i !== index })
-    }
-    const timeline = gsap.timeline({
-      defaults: { ease: 'none' },
-      paused: true,
-      onUpdate() {
-        activate(Math.min(panels.length - 1, Math.floor(this.time())))
-      },
-    })
-    activate(0)
-    panels.forEach((panel, index) => {
-      const caption = panel.querySelector('.film-caption')
-      const frame = panel.querySelector('.film-layer')
-      const start = index === 0 ? 0 : index - .24
-      const end = index + 1
-      // Adjacent reels overlap the handoff; the title travels a shorter distance.
-      timeline.fromTo(frame,
-        { yPercent: index ? 108 : 48, scale: .83 },
-        { yPercent: 0, scale: 1, duration: index + .34 - start }, start)
-      timeline.fromTo(caption, { yPercent: 55, opacity: 0.2 },
-        { yPercent: 0, opacity: 1, duration: .26 }, index)
-      timeline.to(frame, { yPercent: -52, scale: .83, duration: .34 }, end - .34)
-      timeline.to(caption, { yPercent: -40, opacity: .2, duration: .27 }, end - .27)
-      if (panels.length > 1) {
-        if (index) timeline.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: .18 }, start)
-        if (index < panels.length - 1) timeline.to(panel, { autoAlpha: 0, duration: .12 }, end - .02)
-      }
-    })
     const stopWatching = watchGallery(track, () => {
       const distance = track.offsetHeight - stage.offsetHeight
       if (distance <= 0) return
-      const offset = -track.getBoundingClientRect().top / distance
-      timeline.progress(gsap.utils.clamp(0, 1, offset))
-      const phase = timeline.time() - active
-      // The original animation settles at .34 and starts its exit at .66.
-      selectVideo(phase >= .34 && phase <= .66 ? videos[active] : null)
+      const offset = -track.getBoundingClientRect().top
+      const position = clamp(offset / distance) * (panels.length - 1)
+      const index = Math.round(position)
+      if (index !== active) {
+        active = index
+        panels.forEach((panel, i) => { panel.inert = i !== active })
+      }
+      // Each center is separated by half the height of each adjacent film and a narrow gutter.
+      const heights = layers.map(layer => layer.offsetHeight)
+      const centers = heights.reduce((list, height, i) => {
+        list.push(i ? list[i - 1] + (heights[i - 1] + height) / 2 + 6 : 0)
+        return list
+      }, [])
+      const before = Math.floor(position)
+      const center = gsap.utils.interpolate(centers[before], centers[Math.ceil(position)], position - before)
+      const sideOffset = window.innerWidth < 768 ? 14 : 28
+      layers.forEach((_, i) => {
+        moveX[i](clamp(2 * Math.abs(i - position)) * sideOffset)
+        moveY[i](centers[i] - center)
+      })
+      // Keep the current film playing throughout its active interval, even during the handoff.
+      selectVideo(offset >= -stage.offsetHeight * .25 && offset <= distance + stage.offsetHeight * .25 ? videos[active] : null)
     })
     return () => {
       stopWatching()
       selectVideo(null)
       track.classList.remove('is-scrubbed')
       panels.forEach(panel => { panel.inert = false })
+      gsap.set(layers, { clearProps: 'transform' })
     }
   })
   return () => {
@@ -136,15 +128,26 @@ function animateFilms(track) {
 
 export function createFilmGallery({ createElement: h, useRef, useLayoutEffect }) {
   function Film({ film }) {
+    function updateCover(event) {
+      const video = event.currentTarget
+      const layer = video.parentElement
+      layer.classList.toggle('has-picture', !video.error && !video.seeking
+        && video.readyState >= 2 && video.currentTime >= film.opening
+        && event.type !== 'waiting')
+      if (video.error) layer.classList.add('film-failed')
+    }
     return h('article', { className: 'film-spread' },
       h('div', { className: 'film-caption' },
         h('h3', { id: 'film-' + film.id }, film.title),
         film.author && h('p', null, film.author),
         film.description && h('p', null, film.description)),
       h('div', { className: 'film-layer' },
+        h('img', { className: 'film-poster', src: film.poster, alt: '', width: film.width, height: film.height }),
         h('video', { className: 'film-screen', muted: true, controls: true, playsInline: true,
           preload: 'none', poster: film.poster, src: film.video, width: film.width, height: film.height,
-          'aria-labelledby': 'film-' + film.id })))
+          'aria-labelledby': 'film-' + film.id, onTimeUpdate: updateCover, onPlaying: updateCover,
+          onWaiting: updateCover, onSeeking: updateCover, onSeeked: updateCover, onError: updateCover }),
+        h('a', { className: 'film-fallback', href: film.video }, 'Abrir vídeo de ' + film.title)))
   }
 
   return function FilmGallery({ collection = films }) {
