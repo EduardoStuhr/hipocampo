@@ -418,6 +418,10 @@ function initializeHeroMotion() {
     activeAnchorTarget = null
   }
 
+  const releaseStoriesAnchor = () => {
+    if (activeAnchorTarget?.id === 'relatos') clearAnchorLock()
+  }
+
   const correctAnchorOnTicker = () => {
     anchorCorrectionPending = false
     gsap.ticker.remove(correctAnchorOnTicker)
@@ -452,6 +456,7 @@ function initializeHeroMotion() {
   setPointerListening(true)
   window.addEventListener('resize', onResize, { passive: true })
   window.addEventListener('hashchange', onHashChange)
+  window.addEventListener('hipocampo:story-selection', releaseStoriesAnchor)
   window.addEventListener('wheel', clearAnchorLock, { passive: true })
   window.addEventListener('touchstart', clearAnchorLock, { passive: true })
   window.addEventListener('pointerdown', clearAnchorLock, { passive: true })
@@ -485,6 +490,7 @@ function initializeHeroMotion() {
     setPointerListening(false)
     window.removeEventListener('resize', onResize)
     window.removeEventListener('hashchange', onHashChange)
+    window.removeEventListener('hipocampo:story-selection', releaseStoriesAnchor)
     window.removeEventListener('wheel', clearAnchorLock)
     window.removeEventListener('touchstart', clearAnchorLock)
     window.removeEventListener('pointerdown', clearAnchorLock)
