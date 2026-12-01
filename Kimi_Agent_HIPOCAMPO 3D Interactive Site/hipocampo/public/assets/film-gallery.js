@@ -55,7 +55,7 @@ function animateFilms(track) {
   navigation.addEventListener('click', toggleNavigation)
   const stopHeader = watchGallery(updateHeader)
   function selectVideo(candidate) {
-    const fullscreen = videos.find(v => v === document.fullscreenElement || v.webkitDisplayingFullscreen)
+    const fullscreen = videos.find(v => document.fullscreenElement?.contains(v) || v.webkitDisplayingFullscreen)
     const next = document.hidden ? null : fullscreen || candidate
     // Only act on a change of focus. A manual pause or unmute survives scroll updates.
     if (next === current) return
@@ -189,11 +189,14 @@ function animateFilms(track) {
   }
 }
 
-export function createFilmGallery({ createElement: h, useRef, useLayoutEffect }) {
+export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, useState }) {
   function Film({ film }) {
     const progress = useRef(null)
     const player = useRef(null)
     const seekSource = useRef(null)
+    const [paused, setPaused] = useState(true)
+    const [muted, setMuted] = useState(true)
+    const [fullscreen, setFullscreen] = useState(false)
     useLayoutEffect(() => {
       const video = player.current
       function rewind() {
@@ -209,8 +212,22 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
         if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = 0
         updateCover({ currentTarget: video, type: 'rewind' })
       }
+      const layer = video.parentElement
+      function syncFullscreen() {
+        setFullscreen(document.fullscreenElement === layer || Boolean(video.webkitDisplayingFullscreen))
+      }
+      function exitNativeFullscreen() {
+        video.controls = false
+        syncFullscreen()
+      }
+      document.addEventListener('fullscreenchange', syncFullscreen)
+      video.addEventListener('webkitbeginfullscreen', syncFullscreen)
+      video.addEventListener('webkitendfullscreen', exitNativeFullscreen)
       video.addEventListener('hipocampo:film-reset', rewind)
       return () => {
+        document.removeEventListener('fullscreenchange', syncFullscreen)
+        video.removeEventListener('webkitbeginfullscreen', syncFullscreen)
+        video.removeEventListener('webkitendfullscreen', exitNativeFullscreen)
         video.removeEventListener('hipocampo:film-reset', rewind)
         seekSource.current?.controller.abort()
         if (seekSource.current?.url) URL.revokeObjectURL(seekSource.current.url)
@@ -227,10 +244,9 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
       input.value = video.currentTime
       input.style.setProperty('--film-played', duration ? 100 * video.currentTime / duration + '%' : '0%')
     }
-    async function seek(event) {
+    async function seek(target) {
       const video = player.current
-      const input = event.currentTarget
-      const target = input.valueAsNumber
+      const input = progress.current
       if (!Number.isFinite(video.duration)) return
       if (Array.from({ length: video.seekable.length }, (_, i) => i)
         .some(i => target >= video.seekable.start(i) && target <= video.seekable.end(i))) {
@@ -274,6 +290,25 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
         if (!seekSource.current || seekSource.current === request) input.removeAttribute('aria-busy')
       }
     }
+    function togglePlayback() {
+      const video = player.current
+      if (video.paused) video.play().catch(() => {})
+      else video.pause()
+    }
+    async function toggleFullscreen() {
+      const video = player.current
+      const layer = video.parentElement
+      try {
+        if (document.fullscreenElement === layer) await document.exitFullscreen()
+        else if (layer.requestFullscreen) await layer.requestFullscreen()
+        else if (video.webkitEnterFullscreen) {
+          video.controls = true
+          video.webkitEnterFullscreen()
+        }
+      } catch {
+        video.controls = false
+      }
+    }
     function updateCover(event) {
       updateProgress()
       const video = event.currentTarget
@@ -290,12 +325,21 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
         film.description && h('p', null, film.description)),
       h('div', { className: 'film-layer' },
         h('img', { className: 'film-poster', src: film.poster, alt: '', width: film.width, height: film.height }),
-        h('video', { ref: player, className: 'film-screen', muted: true, controls: true, playsInline: true,
+        h('video', { ref: player, className: 'film-screen', muted: true, playsInline: true,
           preload: 'none', poster: film.poster, src: film.video, width: film.width, height: film.height,
           'aria-labelledby': 'film-' + film.id, onTimeUpdate: updateCover, onPlaying: updateCover,
+          onPlay: () => setPaused(false), onPause: () => setPaused(true), onEnded: () => setPaused(true),
+          onVolumeChange: event => setMuted(event.currentTarget.muted),
           onLoadedMetadata: updateProgress, onDurationChange: updateProgress, onWaiting: updateCover, onSeeking: updateCover, onSeeked: updateCover, onError: updateCover }),
+        h('div', { className: 'film-controls', role: 'group', 'aria-label': 'Controles de ' + film.title },
+          h('button', { type: 'button', onClick: togglePlayback }, paused ? 'Reproduzir' : 'Pausar'),
+          h('button', { type: 'button', onClick: () => seek(Math.max(0, player.current.currentTime - 10)),
+            'aria-label': 'Voltar 10 segundos' }, '−10 s'),
+          h('button', { type: 'button', onClick: () => { player.current.muted = !player.current.muted } },
+            muted ? 'Ativar som' : 'Silenciar'),
+          h('button', { type: 'button', onClick: toggleFullscreen }, fullscreen ? 'Sair da tela cheia' : 'Tela cheia')),
         h('input', { ref: progress, className: 'film-progress', type: 'range', min: 0, max: 1,
-          step: '.1', defaultValue: 0, disabled: true, onInput: seek,
+          step: '.1', defaultValue: 0, disabled: true, onInput: event => seek(event.currentTarget.valueAsNumber),
           'aria-label': 'Posição de reprodução de ' + film.title }),
         h('a', { className: 'film-fallback', href: film.video }, 'Abrir vídeo de ' + film.title)))
   }
