@@ -34,6 +34,7 @@
 
 body > #root > header[data-nav-theme][data-stories-reading] {
   align-items: center;
+  transition-property: border-color, color !important;
   padding-block: max(.45rem, env(safe-area-inset-top)) .45rem;
   background: var(--hip-paper) !important;
 }

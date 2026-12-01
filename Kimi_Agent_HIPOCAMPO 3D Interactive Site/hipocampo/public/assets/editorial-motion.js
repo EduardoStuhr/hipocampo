@@ -391,6 +391,8 @@ function initializeEditorialRedesign() {
   let currentHeaderScrolled = null
   let currentPageProgress = ''
   let sectionRanges = []
+  let storiesRange
+  let storiesHeaderReach = 0
   let maxPageScroll = 1
 
   const measureSectionRanges = () => {
@@ -402,6 +404,13 @@ function initializeEditorialRedesign() {
       const top = rect.top + window.scrollY
       return { ...item, element, top, bottom: top + rect.height }
     }).filter(Boolean)
+    storiesRange = sectionRanges.find(item => item.element.classList.contains('stories-editorial'))
+    const logo = header.querySelector(':scope > a')
+    if (logo) {
+      // Include AquilineTwo's ink outside its line box before it meets the next surface.
+      storiesHeaderReach = 2.5 * parseFloat(getComputedStyle(logo).fontSize)
+        + parseFloat(getComputedStyle(header).paddingTop)
+    }
   }
 
   const updateScrollNavigation = () => {
@@ -423,7 +432,6 @@ function initializeEditorialRedesign() {
     let activeId = 'abertura'
     let activeTheme = 'dark'
     let activeCursorTheme = 'on-blue'
-    let readingStories = false
 
     const heroProgress = ScrollTrigger.getById('hipocampo-page1-page2')?.progress || 0
 
@@ -446,11 +454,12 @@ function initializeEditorialRedesign() {
           activeId = item.id
           activeTheme = item.theme
           activeCursorTheme = item.cursorTheme
-          readingStories = item.element.classList.contains('stories-editorial')
         }
       }
     }
 
+    const readingStories = Boolean(storiesRange && storiesRange.top <= scrollY + storiesHeaderReach
+      && storiesRange.bottom > scrollY)
     header.toggleAttribute('data-stories-reading', readingStories)
 
     // Use the same cached scroll interval as the camera; the house overlaps
@@ -462,7 +471,7 @@ function initializeEditorialRedesign() {
       activeCursorTheme = activeTheme === 'dark' ? 'on-dark' : 'on-paper'
     }
 
-    if (activeId === 'relatos' && document.querySelector('#relatos')?.dataset.letterPhase === 'open') {
+    if (readingStories || (activeId === 'relatos' && document.querySelector('#relatos')?.dataset.letterPhase === 'open')) {
       activeTheme = 'light'
       activeCursorTheme = 'on-paper'
     }
