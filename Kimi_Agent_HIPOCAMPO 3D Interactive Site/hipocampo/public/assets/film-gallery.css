@@ -64,7 +64,6 @@
   max-width: 94svh;
   height: auto;
   margin-inline: auto;
-  aspect-ratio: 640 / 446;
   object-fit: contain;
 }
 @media (max-width: 767px) {
@@ -74,3 +73,5 @@
   }
   .film-track.is-scrubbed { height: calc(100svh + var(--film-count) * 85svh); }
 }
+
+.is-scrubbed .film-spread[inert] .film-caption { visibility: hidden; }

@@ -1,7 +1,8 @@
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=galeria-1'
 
 export const films = [
-  { id: 'ioio', title: 'Joiô', poster: '/media/yolanda-capa.webp', video: '/media/yolanda.mp4' },
+  { id: 'ioio', title: 'Ioiô', width: 640, height: 446, poster: '/media/yolanda-capa.webp', video: '/media/yolanda.mp4' },
+  { id: 'marta-clarisse', title: 'Marta, Clarisse', width: 816, height: 576, poster: '/media/marta-clarisse.webp', video: '/media/marta-clarisse.mp4' },
 ]
 
 function watchGallery(track, sync) {
@@ -95,18 +96,18 @@ function animateFilms(track) {
     panels.forEach((panel, index) => {
       const caption = panel.querySelector('.film-caption')
       const frame = panel.querySelector('.film-layer')
-      const start = index === 0 ? 0 : index - .12
+      const start = index === 0 ? 0 : index - .24
       const end = index + 1
       // Adjacent reels overlap the handoff; the title travels a shorter distance.
       timeline.fromTo(frame,
-        { yPercent: index ? 90 : 48, scale: .83 },
+        { yPercent: index ? 108 : 48, scale: .83 },
         { yPercent: 0, scale: 1, duration: index + .34 - start }, start)
       timeline.fromTo(caption, { yPercent: 55, opacity: 0.2 },
         { yPercent: 0, opacity: 1, duration: .26 }, index)
       timeline.to(frame, { yPercent: -52, scale: .83, duration: .34 }, end - .34)
       timeline.to(caption, { yPercent: -40, opacity: .2, duration: .27 }, end - .27)
       if (panels.length > 1) {
-        if (index) timeline.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: .19 }, start)
+        if (index) timeline.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: .18 }, start)
         if (index < panels.length - 1) timeline.to(panel, { autoAlpha: 0, duration: .12 }, end - .02)
       }
     })
@@ -142,7 +143,7 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
         film.description && h('p', null, film.description)),
       h('div', { className: 'film-layer' },
         h('video', { className: 'film-screen', muted: true, controls: true, playsInline: true,
-          preload: 'none', poster: film.poster, src: film.video, width: 640, height: 446,
+          preload: 'none', poster: film.poster, src: film.video, width: film.width, height: film.height,
           'aria-labelledby': 'film-' + film.id })))
   }
 
