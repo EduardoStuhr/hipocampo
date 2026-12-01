@@ -8,7 +8,7 @@ export const relatos = [
   },
   {
     id: 'mariana-altamiro',
-    photo: '/media/relatos/geladeira.webp',
+    photo: '/media/relatos/mariana-altamiro.webp',
     name: 'Mariana Altamiro',
     experience: ['A experiência é uma viagem nostálgica, tudo presente na instalação conversa com todas as pessoas de todas as idades. É super inclusivo e sensível.'],
     memory: ['O momento mais antigo que consigo me lembrar é de quando eu tinha o costume de jogar o supernintendo com a minha vó e soprando as fitas.'],
@@ -36,7 +36,7 @@ export const relatos = [
   },
   {
     id: 'maria-clara',
-    photo: '/media/relatos/maria-clara.webp',
+    photo: '/media/relatos/maria-clara-oficina.webp',
     name: 'Maria Clara',
     experience: ['Uma experiência que jamais havia vivido antes! Me surpreendeu muito todo o ambiente imersivo que foi criado na sala desde as luzes, os objetos e a música. Parabenizo a todos do grupo pois foi um projeto sensacional, ficou lindo, super bem trabalhado e conseguiu trazer a sensação de realmente estar em um local que antes foi uma casa, onde viveram pessoas, em fim, onde uma alma foi revivida de alguma forma. Ameii'],
     memory: ['Acho q uma das minhas memórias mais fundas foi quando estava na minha primeira escolinha, lembro de uma sala com crianças e que estava tendo uma festinha do patati e patatá, de alguma forma isso me marcou. E outra memória foi do acidente que sofri quando tinha uns dois aninhos ou menos, estava brincando na escada da igreja que meus pais frequentavam e acabei rolando escada a baixo..'],
