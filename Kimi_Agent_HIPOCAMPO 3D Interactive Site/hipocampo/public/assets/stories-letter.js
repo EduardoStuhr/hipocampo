@@ -132,7 +132,10 @@ export function prepareStoriesLetter(section) {
     const next = entries.findIndex(({ button }) => button === event.target.closest('button'))
     if (next >= 0) hoverTimer = setTimeout(() => select(next), 85)
   }, { signal })
-  index.addEventListener('pointerleave', () => clearTimeout(hoverTimer), { signal })
+  index.addEventListener('pointerleave', () => {
+    clearTimeout(hoverTimer)
+    pointerX = pointerY = undefined
+  }, { signal })
 
   return () => {
     events.abort()
