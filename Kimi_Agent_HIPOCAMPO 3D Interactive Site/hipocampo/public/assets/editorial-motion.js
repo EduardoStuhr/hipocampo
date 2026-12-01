@@ -423,6 +423,7 @@ function initializeEditorialRedesign() {
     let activeId = 'abertura'
     let activeTheme = 'dark'
     let activeCursorTheme = 'on-blue'
+    let readingStories = false
 
     const heroProgress = ScrollTrigger.getById('hipocampo-page1-page2')?.progress || 0
 
@@ -445,9 +446,12 @@ function initializeEditorialRedesign() {
           activeId = item.id
           activeTheme = item.theme
           activeCursorTheme = item.cursorTheme
+          readingStories = item.element.classList.contains('stories-editorial')
         }
       }
     }
+
+    header.toggleAttribute('data-stories-reading', readingStories)
 
     // Use the same cached scroll interval as the camera; the house overlaps
     // neighbouring chapters and cannot be classified by a page-height ratio.
