@@ -26,13 +26,14 @@ export function prepareStoriesLetter(section) {
     article.setAttribute('aria-labelledby', `relato-nome-${id}`)
     article.innerHTML = `
       <span class="story-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-      <div class="story-copy">
-        <h3 id="relato-nome-${id}"></h3>
-        <div class="story-text"></div>
-      </div>`
+      <h3 id="relato-nome-${id}"></h3>`
     article.querySelector('h3').textContent = name
-    const text = article.querySelector('.story-text')
-    for (const [label, paragraphs] of [['Experiência na oficina', experience], ['Primeira memória', memory]]) {
+    for (const [kind, label, paragraphs] of [
+      ['experience', 'Experiência na oficina', experience],
+      ['memory', 'Primeira memória', memory],
+    ]) {
+      const text = document.createElement('div')
+      text.className = `story-text story-${kind}`
       const heading = document.createElement('h4')
       heading.textContent = label
       text.append(heading)
@@ -41,6 +42,7 @@ export function prepareStoriesLetter(section) {
         p.textContent = paragraph
         text.append(p)
       }
+      article.append(text)
     }
     index.append(article)
     return article
