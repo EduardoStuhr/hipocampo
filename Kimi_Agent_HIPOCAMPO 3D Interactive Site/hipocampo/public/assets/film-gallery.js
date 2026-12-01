@@ -33,6 +33,7 @@ function animateFilms(track) {
   const media = gsap.matchMedia()
   const videos = panels.map(panel => panel.querySelector('video'))
   let current = null
+  let lastFilm = null
   const navigation = track.querySelector('.film-navigation')
   const root = document.documentElement
   const header = document.querySelector('#root > header')
@@ -61,6 +62,10 @@ function animateFilms(track) {
     current?.pause()
     current = next
     if (!next) return
+    if (lastFilm && lastFilm !== next) {
+      lastFilm.dispatchEvent(new Event('hipocampo:film-reset'))
+    }
+    lastFilm = next
     next.play().catch(error => {
       // Some browsers require a muted resume even after a previous manual unmute.
       if (current === next && !next.muted && error.name === 'NotAllowedError') {
@@ -189,10 +194,28 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
     const progress = useRef(null)
     const player = useRef(null)
     const seekSource = useRef(null)
-    useLayoutEffect(() => () => {
-      seekSource.current?.controller.abort()
-      if (seekSource.current?.url) URL.revokeObjectURL(seekSource.current.url)
-      seekSource.current = null
+    useLayoutEffect(() => {
+      const video = player.current
+      function rewind() {
+        const request = seekSource.current
+        if (request) {
+          request.target = 0
+          request.resume = false
+          if (!request.url) {
+            request.controller.abort()
+            seekSource.current = null
+          }
+        }
+        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = 0
+        updateCover({ currentTarget: video, type: 'rewind' })
+      }
+      video.addEventListener('hipocampo:film-reset', rewind)
+      return () => {
+        video.removeEventListener('hipocampo:film-reset', rewind)
+        seekSource.current?.controller.abort()
+        if (seekSource.current?.url) URL.revokeObjectURL(seekSource.current.url)
+        seekSource.current = null
+      }
     }, [film.video])
     function updateProgress() {
       const video = player.current
@@ -234,11 +257,11 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
         if (!response.ok) throw new Error('Falha ao carregar o vídeo')
         const bytes = await response.blob()
         if (request.controller.signal.aborted) return
-        const wasPlaying = !video.paused
+        request.resume = !video.paused
         request.url = URL.createObjectURL(bytes)
         video.addEventListener('loadedmetadata', () => {
           video.currentTime = Math.min(request.target, Math.max(0, video.duration - .1))
-          if (wasPlaying) video.play().catch(() => {})
+          if (request.resume) video.play().catch(() => {})
           updateProgress()
         }, { once: true, signal: request.controller.signal })
         video.src = request.url
@@ -248,7 +271,7 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
           video.parentElement.classList.add('film-failed')
         }
       } finally {
-        input.removeAttribute('aria-busy')
+        if (!seekSource.current || seekSource.current === request) input.removeAttribute('aria-busy')
       }
     }
     function updateCover(event) {
