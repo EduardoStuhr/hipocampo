@@ -49,15 +49,21 @@
 #relatos .stories-introduction { top: max(4.75rem, 8svh); z-index: 7; pointer-events: none; }
 .stories-editorial {
   --story-cream: #f4efe5;
-  --stories-window-size: clamp(7rem, 19vw, 17rem);
+  --stories-inset: clamp(2rem, 5.5svh, 3.5rem);
+  --stories-window-size: clamp(10rem, 23vw, 22rem);
+  --stories-window-center: 50%;
+  --stories-window-left: calc(var(--stories-window-center) - var(--stories-window-size) / 2);
+  --stories-window-right: calc(var(--stories-window-center) + var(--stories-window-size) / 2);
+  --stories-gutter: clamp(1rem, 5vw, 5rem);
+  --stories-gap: clamp(.85rem, 3vw, 3rem);
+  --stories-lip: clamp(.25rem, .85vw, .8rem);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding: clamp(5rem, 10svh, 8rem) clamp(1rem, 4vw, 5rem) max(3rem, calc(var(--stories-window-size) / 2));
-  min-height: 100svh;
-  background: var(--story-cream);
-  color: #6b311c;
   isolation: isolate;
+  overflow: clip;
+  background: var(--story-cream);
+  color: var(--hip-brown);
 }
 .stories-editorial .stories-static-title { display: none; }
 .stories-aperture,
@@ -65,16 +71,23 @@
 .stories-aperture {
   position: sticky;
   align-self: start;
-  justify-self: center;
+  justify-self: start;
   top: calc(50svh - var(--stories-window-size) / 2);
   width: var(--stories-window-size);
-  margin-top: calc(var(--stories-window-size) / -2);
+  margin-inline-start: var(--stories-window-left);
   z-index: 0;
   pointer-events: none;
 }
 .stories-window {
+  position: relative;
   aspect-ratio: 1;
   overflow: hidden;
+}
+.stories-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 .85rem #17120f52;
 }
 .stories-window img {
   display: block;
@@ -82,56 +95,89 @@
   aspect-ratio: 1;
   object-fit: cover;
 }
-.stories-index { position: relative; z-index: 1; border-top: 1px solid #6b311c55; }
+.stories-index { position: relative; }
 .stories-index article {
+  --story-surface: var(--story-cream);
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  border-bottom: 1px solid #6b311c55;
+  grid-template-columns: minmax(0, var(--stories-window-left)) minmax(0, 1fr);
+  min-height: calc(var(--stories-window-size) + 2 * var(--stories-lip));
+  color: var(--hip-brown);
 }
-.stories-index h3 { margin: 0; font: 400 clamp(1.55rem, 3.1vw, 3.3rem)/1.15 SquidBoy, sans-serif; }
-.stories-index button {
-  display: block;
-  text-align: left;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 1.25rem .3rem 1.25rem 0;
-  width: 78%;
-  min-height: clamp(7rem, 15svh, 11rem);
-  cursor: pointer;
+.stories-index article:nth-child(2) { --story-surface: var(--hip-blue); color: var(--hip-paper-light); }
+.stories-index article:nth-child(3) { --story-surface: var(--hip-yellow); }
+.stories-index article:nth-child(4) { --story-surface: var(--hip-brown); color: var(--hip-paper-light); }
+
+/* Each surface sits above the reel and opens a beveled window at its edges. */
+.stories-index article::before,
+.stories-index article::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--story-surface);
+  pointer-events: none;
+}
+.stories-index article::after { z-index: -1; }
+.stories-index article::before {
+  z-index: 1;
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 38%, transparent);
+  clip-path: polygon(evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    calc(var(--stories-window-left) + var(--stories-lip)) 0,
+    var(--stories-window-left) var(--stories-lip),
+    var(--stories-window-left) calc(100% - var(--stories-lip)),
+    calc(var(--stories-window-left) + var(--stories-lip)) 100%,
+    calc(var(--stories-window-right) - var(--stories-lip)) 100%,
+    var(--stories-window-right) calc(100% - var(--stories-lip)),
+    var(--stories-window-right) var(--stories-lip),
+    calc(var(--stories-window-right) - var(--stories-lip)) 0,
+    calc(var(--stories-window-left) + var(--stories-lip)) 0);
+}
+.story-copy {
+  grid-column: 1;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+  padding: var(--stories-inset) var(--stories-gap) var(--stories-inset) var(--stories-gutter);
+}
+.stories-index h3 {
+  margin: 0 0 1.25rem;
+  font: 400 clamp(1.65rem, 3.1vw, 3.3rem)/1.12 SquidBoy, sans-serif;
   overflow-wrap: anywhere;
 }
-.stories-index button[aria-expanded="true"] { text-decoration: underline; text-underline-offset: .15em; }
-.stories-index button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.story-number { justify-self: end; font: .75rem/1.4 "SquidBoy", sans-serif; }
-.story-panel { grid-column: 1 / -1; height: 0; overflow: clip; }
+.story-number {
+  position: absolute;
+  z-index: 2;
+  inset: var(--stories-inset) var(--stories-gutter) auto auto;
+  font: .85rem/1.4 SquidBoy, sans-serif;
+}
 .story-text {
-  position: relative;
-  background: var(--story-cream);
-  opacity: 0;
-  padding: .65rem clamp(.3rem, 4vw, 4rem) 1.8rem 0;
-  font: 400 clamp(1rem, 1.45vw, 1.25rem)/1.55 SquidBoy, sans-serif;
+  font: 400 clamp(1rem, 1.4vw, 1.25rem)/1.55 SquidBoy, sans-serif;
   overflow-wrap: anywhere;
 }
 .story-text h4 { margin: 0 0 .5rem; font: 700 1em/1.35 SquidBoy, sans-serif; }
 .story-text p { margin: 0 0 .85rem; max-width: 66ch; }
 .story-text h4:not(:first-child) { margin-top: 1.4rem; }
 .story-text p:last-child { margin-bottom: 0; }
-@media (max-width: 767px) {
-  .stories-editorial { --stories-window-size: clamp(5rem, 24vw, 9rem); }
-  .stories-index article { grid-template-columns: minmax(0, 1fr) minmax(0, .45fr); }
-  .stories-index button { width: 53%; min-height: 7.5rem; }
+@media (max-width: 900px) {
+  .stories-editorial {
+    --stories-window-size: clamp(4.5rem, 26vw, 14rem);
+    --stories-window-center: 82%;
+  }
+  .story-number { inset: 1.45rem auto auto var(--stories-gutter); }
+  .story-copy { padding-top: 3.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .stories-scroll-track { display: none; }
   .stories-editorial .stories-static-title {
     display: block;
     grid-row: 1;
+    margin: 0;
+    padding: 4.5rem var(--stories-gutter) 1rem;
     font: 400 clamp(4rem, 8vw, 8rem)/1.2 AquilineTwo, Georgia, serif;
   }
   .stories-aperture, .stories-index { grid-row: 2; }
-  .stories-aperture { position: relative; top: auto; margin-top: 0; }
 }
 @media (min-width: 768px) {
   #relatos .stories-introduction h2 { top: 0; }
