@@ -396,7 +396,7 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
     }, [collection])
     return h('section', { id: 'fotofilmes', className: 'client-films' },
       h('div', { className: 'film-heading' },
-        h('h2', null, 'Fotofilmes'),
+        h('h2', null, h('span', { className: 'film-heading-initial' }, 'F'), 'otofilmes'),
         h('p', null, 'Aqui você pode assistir aos fotofilmes realizados pelos participantes do Hipocampo. Cada um conta uma história diferente.')),
       h('div', { ref: track, className: 'film-track client-film', style: { '--film-count': collection.length } },
         h('button', { className: 'film-navigation', type: 'button', 'aria-expanded': 'false',

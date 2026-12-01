@@ -13,11 +13,12 @@
   font-size: clamp(5rem, 11vw, 13rem);
   line-height: 1.15 !important;
 }
+.film-heading-initial { margin-inline-end: -.12em; }
 .film-heading p {
   margin: .15em 0 0 auto;
   max-width: 25ch;
   text-align: right;
-  font: 400 clamp(1.45rem, 3vw, 3.6rem)/1.04 "SquidBoy", sans-serif;
+  font: 400 clamp(1.015rem, 2.1vw, 2.52rem)/1.1 "SquidBoy", sans-serif;
 }
 #fotofilmes.client-films .film-spread {
   display: grid;
@@ -37,7 +38,6 @@
   #fotofilmes.client-films .film-spread { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   #fotofilmes.client-films > .film-heading { min-height: auto; padding: 6rem 6% 4rem; }
   #fotofilmes.client-films .film-heading h2 { font-size: clamp(4rem, 17vw, 7rem); }
-  .film-heading p { margin-left: 0; text-align: left; }
 }
 
 .film-track { position: relative; }
