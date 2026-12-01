@@ -379,7 +379,7 @@ function initializeEditorialRedesign() {
     { id: 'oficina', theme: 'dark', cursorTheme: 'on-brown' },
     { id: 'instalacao', theme: 'dark', cursorTheme: 'on-dark' },
     { id: 'fotofilmes', selector: '#fotofilmes > div:first-child', theme: 'dark', cursorTheme: 'on-blue' },
-    { id: 'fotofilmes', selector: '#fotofilmes .client-film', theme: 'yellow', cursorTheme: 'on-yellow' },
+    { id: 'fotofilmes', selector: '#fotofilmes .client-film', theme: 'light', cursorTheme: 'on-paper' },
     { id: 'relatos', selector: '#relatos .stories-scroll-track', theme: 'dark', cursorTheme: 'on-brown' },
     { id: 'informacoes', theme: 'dark', cursorTheme: 'on-blue' },
   ]
