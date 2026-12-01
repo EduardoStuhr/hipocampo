@@ -380,7 +380,8 @@ function initializeEditorialRedesign() {
     { id: 'instalacao', theme: 'dark', cursorTheme: 'on-dark' },
     { id: 'fotofilmes', selector: '#fotofilmes > div:first-child', theme: 'dark', cursorTheme: 'on-blue' },
     { id: 'fotofilmes', selector: '#fotofilmes .client-film', theme: 'light', cursorTheme: 'on-paper' },
-    { id: 'relatos', theme: 'light', cursorTheme: 'on-paper' },
+    { id: 'relatos', selector: '#relatos .stories-scroll-track', theme: 'dark', cursorTheme: 'on-brown' },
+    { id: 'relatos', selector: '#relatos .stories-editorial', theme: 'light', cursorTheme: 'on-paper' },
     { id: 'informacoes', theme: 'dark', cursorTheme: 'on-blue' },
   ]
 
@@ -457,6 +458,11 @@ function initializeEditorialRedesign() {
       activeCursorTheme = activeTheme === 'dark' ? 'on-dark' : 'on-paper'
     }
 
+    if (activeId === 'relatos' && document.querySelector('#relatos')?.dataset.letterPhase === 'open') {
+      activeTheme = 'light'
+      activeCursorTheme = 'on-paper'
+    }
+
     if (activeTheme !== currentHeaderTheme) {
       currentHeaderTheme = activeTheme
       header.dataset.navTheme = activeTheme
@@ -520,11 +526,6 @@ function initializeEditorialRedesign() {
       return { mode: 'interactive', label: 'ler' }
     }
 
-    const canvas3d = target.closest('#instalacao canvas')
-    if (canvas3d) {
-      return { mode: 'interactive', label: 'explorar' }
-    }
-
     const interactiveLink = target.closest('a, button, [role="button"]')
     if (interactiveLink) {
       return { mode: 'link', label: '' }
@@ -534,6 +535,10 @@ function initializeEditorialRedesign() {
   }
 
   const onPointerMove = (event) => {
+    if (event.target instanceof Element && event.target.closest('#instalacao')) {
+      onPointerLeaveWindow()
+      return
+    }
     pointerX = event.clientX
     pointerY = event.clientY
 
@@ -691,6 +696,7 @@ function initializeEditorialRedesign() {
     footer,
   ].filter(Boolean).forEach((section) => cursorVisibilityObserver.observe(section))
   window.addEventListener('scroll', requestScrollNavSync, { passive: true })
+  window.addEventListener('hipocampo:letter-phase', requestScrollNavSync)
   window.addEventListener('resize', onViewportResize, { passive: true })
   ScrollTrigger.addEventListener('refresh', onViewportResize)
   document.addEventListener('mouseleave', onPointerLeaveWindow)
@@ -708,6 +714,7 @@ function initializeEditorialRedesign() {
     splitRecords.splice(0).forEach((record) => record.revert())
     magneticCleanups.splice(0).forEach((fn) => fn())
     window.removeEventListener('scroll', requestScrollNavSync)
+    window.removeEventListener('hipocampo:letter-phase', requestScrollNavSync)
     window.removeEventListener('resize', onViewportResize)
     ScrollTrigger.removeEventListener('refresh', onViewportResize)
     document.removeEventListener('mouseleave', onPointerLeaveWindow)
