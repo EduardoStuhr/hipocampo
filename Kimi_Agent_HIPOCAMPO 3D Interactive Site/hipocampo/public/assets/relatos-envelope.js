@@ -11,7 +11,6 @@ export function mountRelatosEnvelope(section) {
       <div class="stories-correspondence">
         <div class="stories-introduction">
           <h2 id="relatos-title">Relatos</h2>
-          <p class="stories-invitation">Role para abrir a carta</p>
         </div>
         <div class="stories-envelope-scene">
           <div class="stories-envelope-back" aria-hidden="true"></div>
