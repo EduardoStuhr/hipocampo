@@ -31,7 +31,8 @@ export function prepareClientNavigation(header) {
 
 export function prepareClientEditorial() {
   const films = document.querySelector('#fotofilmes')
-  if (!films || films.dataset.clientEditorial) return
+  if (!films) return
+  if (films.dataset.clientEditorial) return prepareStoriesLetter(document.querySelector('#relatos'))
   films.dataset.clientEditorial = 'true'
   if (!document.querySelector('#relatos')) {
     const stories = document.createElement('section')
@@ -40,7 +41,7 @@ export function prepareClientEditorial() {
     stories.setAttribute('aria-labelledby', 'relatos-title')
     films.after(stories)
   }
-  prepareStoriesLetter(document.querySelector('#relatos'))
+  const cleanStories = prepareStoriesLetter(document.querySelector('#relatos'))
   const footer = document.querySelector('body > #root > footer')
   if (footer) {
     footer.classList.add('client-project-footer')
@@ -55,4 +56,5 @@ export function prepareClientEditorial() {
     label.textContent = label.textContent.replace(/^\s*\d{1,2}\s*[—–-]?\s*/, '')
     if (!label.textContent.trim()) label.remove()
   })
+  return cleanStories
 }
