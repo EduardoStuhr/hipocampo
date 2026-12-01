@@ -6,24 +6,18 @@ export const films = [
   { id: 'pendente', title: 'Pendente', width: 1024, height: 576, opening: 3.5, poster: '/media/pendente.webp', video: '/media/pendente.mp4' },
 ]
 
-function watchGallery(track, sync) {
+function watchGallery(sync) {
   let pending = 0
   function schedule() {
     if (!pending) pending = requestAnimationFrame(() => { pending = 0; sync() })
   }
-  const visibility = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) window.addEventListener('scroll', schedule, { passive: true })
-    else window.removeEventListener('scroll', schedule)
-    schedule()
-  })
-  visibility.observe(track)
+  window.addEventListener('scroll', schedule, { passive: true })
   ScrollTrigger.addEventListener('refresh', schedule)
   window.addEventListener('resize', schedule)
   document.addEventListener('visibilitychange', sync)
   document.addEventListener('fullscreenchange', schedule)
   sync()
   return () => {
-    visibility.disconnect()
     window.removeEventListener('scroll', schedule)
     window.removeEventListener('resize', schedule)
     document.removeEventListener('visibilitychange', sync)
@@ -63,7 +57,7 @@ function animateFilms(track) {
   media.add({ all: 'all', scrubbed: '(prefers-reduced-motion: no-preference) and (min-height: 460px)' }, context => {
     if (!context.conditions.scrubbed) {
       // Without the pinned stage, pick the visible film closest to the viewport center.
-      const stopWatching = watchGallery(track, () => {
+      const stopWatching = watchGallery(() => {
         const center = window.innerHeight / 2
         let nearest = null
         let shortest = Infinity
@@ -85,10 +79,15 @@ function animateFilms(track) {
     const moveY = layers.map(layer => gsap.quickSetter(layer, 'y', 'px'))
     const clamp = gsap.utils.clamp(0, 1)
     let active = -1
-    const stopWatching = watchGallery(track, () => {
+    const stopWatching = watchGallery(() => {
+      const bounds = track.getBoundingClientRect()
+      if (bounds.bottom <= 0 || bounds.top >= innerHeight) {
+        selectVideo(null)
+        return
+      }
       const distance = track.offsetHeight - stage.offsetHeight
       if (distance <= 0) return
-      const offset = -track.getBoundingClientRect().top
+      const offset = -bounds.top
       const position = clamp(offset / distance) * (panels.length - 1)
       const index = Math.round(position)
       if (index !== active) {
@@ -105,7 +104,7 @@ function animateFilms(track) {
       const center = gsap.utils.interpolate(centers[before], centers[Math.ceil(position)], position - before)
       const sideOffset = window.innerWidth < 768 ? 14 : 28
       layers.forEach((_, i) => {
-        moveX[i](clamp(2 * Math.abs(i - position)) * sideOffset)
+        moveX[i](clamp((Math.abs(i - position) - .06) / .44) * sideOffset)
         moveY[i](centers[i] - center)
       })
       // Keep the current film playing throughout its active interval, even during the handoff.
