@@ -26,7 +26,58 @@
 .installation-object:focus-visible .installation-object-caption, .installation-object:hover .installation-object-caption { display: block; }
 .installation-fridge-hit { width: 66px; height: 110px; border-radius: 8px; touch-action: pan-y; }
 .installation-fridge-hit:focus-visible { border-color: #f0c765; }
-.installation-loading { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; white-space: pre-line; color: #d3b672; font: 1.5rem/1.25 "SquidBoy", sans-serif; pointer-events: none; }
+.installation-loading-screen {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  background: #000;
+  color: #d3b672;
+  text-align: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .6s ease;
+}
+.installation-loading-screen[aria-hidden="true"] { opacity: 0; }
+.installation-loading {
+  margin: 0;
+  white-space: pre-line;
+  font: 1.5rem/1.25 "SquidBoy", sans-serif;
+}
+.installation-loading-screen:not([aria-hidden]) .installation-loading {
+  animation: installation-lantern 5s ease-in-out infinite;
+}
+.installation-loading-status {
+  position: absolute;
+  inset: calc(50% + 5.4rem) 0 auto;
+  margin: 0;
+  font: .9rem/1.4 "SquidBoy", sans-serif;
+}
+.installation-loading-dots {
+  display: inline-block;
+  width: 1em;
+  text-align: left;
+}
+.installation-loading-dots::after {
+  content: "";
+  animation: installation-dots 1.65s step-end infinite;
+}
+.installation-loading-screen[aria-hidden="true"] .installation-loading-dots::after { animation: none; }
+@keyframes installation-lantern {
+  0%, 100% { opacity: .38; text-shadow: 0 .15em .35em #261c12; filter: blur(1.25px); }
+  48%, 60% { opacity: 1; text-shadow: 0 .08em .15em #382819, 0 0 .4em #94764660; filter: blur(0); }
+}
+@keyframes installation-dots {
+  0% { content: ""; }
+  33% { content: "."; }
+  66% { content: ".."; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .installation-loading-screen { transition: none; }
+  .installation-loading-screen:not([aria-hidden]) .installation-loading,
+  .installation-loading-dots::after { animation: none; }
+}
 .installation-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; background: #080706; text-align: center; gap: 1rem; }
 .installation-topview-hint { flex-basis: 100%; max-width: 30rem; margin: 0 0 .45rem; font-size: .75rem; line-height: 1.5; color: #f0d756; }
 .installation-zoom button[data-action="top-view"][aria-pressed="true"] { color: #f0d756; font-weight: bold; text-decoration-thickness: 2px; outline: 1px solid #f0d75680; outline-offset: 1px; padding-inline: .4rem; }
