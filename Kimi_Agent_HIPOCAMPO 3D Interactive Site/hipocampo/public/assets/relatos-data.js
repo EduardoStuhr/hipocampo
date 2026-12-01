@@ -1,18 +1,21 @@
 export const relatos = [
   {
     id: 'max-oliveira',
+    photo: '/media/relatos/mesa.webp',
     name: 'Max Oliveira',
     experience: ['Amei criar a história em grupo, principalmente quando fomos ficando sem tempo, senti que isso movimentou o grupo a ser criativo e a pensar junto'],
     memory: ['Primeira vez que fui no cinema'],
   },
   {
     id: 'mariana-altamiro',
+    photo: '/media/relatos/geladeira.webp',
     name: 'Mariana Altamiro',
     experience: ['A experiência é uma viagem nostálgica, tudo presente na instalação conversa com todas as pessoas de todas as idades. É super inclusivo e sensível.'],
     memory: ['O momento mais antigo que consigo me lembrar é de quando eu tinha o costume de jogar o supernintendo com a minha vó e soprando as fitas.'],
   },
   {
     id: 'lia-benevides',
+    photo: '/media/relatos/reflexo.webp',
     name: 'Lia Benevides',
     experience: [
       'A experiência da oficina Hipocampo foi maravilhosa em todos os sentidos e tenho zero reclamações. Fiquei muito grata por terem aberto uma sessão extra para o meu grupo quando já estavam para fechar; mesmo com o tempo reduzido, conseguimos nos conectar super bem e criar uma história que fez todo sentido. Como sou uma pessoa muito sensorial e visual, construir uma narrativa a partir de objetos foi um processo incrível que me deu muitas inspirações como artista.',
@@ -26,6 +29,7 @@ export const relatos = [
   },
   {
     id: 'maria-gabriela',
+    photo: '/media/relatos/instalacao.webp',
     name: 'Maria Gabriela Sanchez da Costa',
     experience: ['Curiosidade, interesse em cada detalhe. Sensação de entrar na intimidade de alguém. Foi muito interessante trabalhar em grupo e ouvir as sensações alheias. Cada um trazendo luz aos fragmentos e tentando enxergar o todo. Tudo tinha vida, carregava sensações, histórias. Era artístico, quase onírico e ao mesmo tempo real.'],
     memory: ['Eu estava sentada no banco de trás de um carro, ao lado de uma senhora. Ela me consolava, pois eu tinha ficado enjoada de tanto comer milho verde. Lembro do couro do banco, do chão sujo do carro e das pernas dela, cobertas por um vestido estampado. Depois vim a saber que esse dia existiu, que eu tinha 3 anos de idade e a senhora era minha falecida avó paterna.'],
