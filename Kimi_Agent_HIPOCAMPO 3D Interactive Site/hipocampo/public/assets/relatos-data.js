@@ -34,4 +34,11 @@ export const relatos = [
     experience: ['Curiosidade, interesse em cada detalhe. Sensação de entrar na intimidade de alguém. Foi muito interessante trabalhar em grupo e ouvir as sensações alheias. Cada um trazendo luz aos fragmentos e tentando enxergar o todo. Tudo tinha vida, carregava sensações, histórias. Era artístico, quase onírico e ao mesmo tempo real.'],
     memory: ['Eu estava sentada no banco de trás de um carro, ao lado de uma senhora. Ela me consolava, pois eu tinha ficado enjoada de tanto comer milho verde. Lembro do couro do banco, do chão sujo do carro e das pernas dela, cobertas por um vestido estampado. Depois vim a saber que esse dia existiu, que eu tinha 3 anos de idade e a senhora era minha falecida avó paterna.'],
   },
+  {
+    id: 'maria-clara',
+    photo: '/media/relatos/maria-clara.webp',
+    name: 'Maria Clara',
+    experience: ['Uma experiência que jamais havia vivido antes! Me surpreendeu muito todo o ambiente imersivo que foi criado na sala desde as luzes, os objetos e a música. Parabenizo a todos do grupo pois foi um projeto sensacional, ficou lindo, super bem trabalhado e conseguiu trazer a sensação de realmente estar em um local que antes foi uma casa, onde viveram pessoas, em fim, onde uma alma foi revivida de alguma forma. Ameii'],
+    memory: ['Acho q uma das minhas memórias mais fundas foi quando estava na minha primeira escolinha, lembro de uma sala com crianças e que estava tendo uma festinha do patati e patatá, de alguma forma isso me marcou. E outra memória foi do acidente que sofri quando tinha uns dois aninhos ou menos, estava brincando na escada da igreja que meus pais frequentavam e acabei rolando escada a baixo..'],
+  },
 ]
