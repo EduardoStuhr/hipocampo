@@ -146,7 +146,7 @@ export default function Installation() {
         }, h('span', { className: 'installation-object-caption' }, fragment.label))),
         h('button', { type: 'button', className: 'installation-fridge-hit', 'aria-label': fridgeOpen ? 'Fechar a porta da geladeira' : 'Abrir a porta da geladeira', 'aria-pressed': fridgeOpen, disabled: !ready || unavailable }),
       ),
-      !ready && !unavailable && h('p', { className: 'installation-loading', role: 'status' }, 'acendendo as luzes…'),
+      !ready && !unavailable && h('p', { className: 'installation-loading', role: 'status' }, 'Uma Pessoa\nUma Vida\nQuem?\nQual?\nConte.'),
       unavailable && h('div', { className: 'installation-fallback', role: 'status' },
         h('p', null, 'A sala 3D não está disponível neste navegador.'),
         h('p', null, 'Você pode conhecer os objetos e suas memórias em “explorar sem arrastar”, abaixo.'),

@@ -26,7 +26,7 @@
 .installation-object:focus-visible .installation-object-caption, .installation-object:hover .installation-object-caption { display: block; }
 .installation-fridge-hit { width: 66px; height: 110px; border-radius: 8px; touch-action: pan-y; }
 .installation-fridge-hit:focus-visible { border-color: #f0c765; }
-.installation-loading { position: absolute; inset: 46% 0 auto; text-align: center; color: #d3b672; font: 1.5rem "Estrella", cursive; pointer-events: none; }
+.installation-loading { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; white-space: pre-line; color: #d3b672; font: 1.5rem/1.25 "SquidBoy", sans-serif; pointer-events: none; }
 .installation-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; background: #080706; text-align: center; gap: 1rem; }
 .installation-topview-hint { flex-basis: 100%; max-width: 30rem; margin: 0 0 .45rem; font-size: .75rem; line-height: 1.5; color: #f0d756; }
 .installation-zoom button[data-action="top-view"][aria-pressed="true"] { color: #f0d756; font-weight: bold; text-decoration-thickness: 2px; outline: 1px solid #f0d75680; outline-offset: 1px; padding-inline: .4rem; }
