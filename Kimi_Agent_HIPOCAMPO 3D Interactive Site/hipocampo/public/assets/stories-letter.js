@@ -2,6 +2,12 @@ import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1
 import { mountRelatosEnvelope } from './relatos-envelope.js?v=title-spacing-1'
 import { relatos } from './relatos-data.js?v=image-mask-1'
 
+const phoneLayout = '(max-width: 768px)'
+
+function storyFrame(photo) {
+  return `<div class="stories-frame"><img src="${photo}" loading="lazy" decoding="async" alt=""></div>`
+}
+
 export function prepareStoriesLetter(section) {
   const disposeEnvelope = mountRelatosEnvelope(section)
   section.insertAdjacentHTML('beforeend', `
@@ -10,9 +16,7 @@ export function prepareStoriesLetter(section) {
       <div class="stories-aperture" aria-hidden="true">
         <div class="stories-window">
           <div class="stories-reel">
-            ${relatos.map(({ photo }) => `
-              <div class="stories-frame"><img src="${photo}" loading="lazy" decoding="async" alt=""></div>
-            `).join('')}
+            ${relatos.map(({ photo }) => storyFrame(photo)).join('')}
           </div>
         </div>
       </div>
@@ -23,7 +27,7 @@ export function prepareStoriesLetter(section) {
   const apertureWindow = aperture.querySelector('.stories-window')
   const reel = aperture.querySelector('.stories-reel')
   const index = section.querySelector('.stories-index')
-  const entries = relatos.map(({ id, name, experience, memory }, i) => {
+  const entries = relatos.map(({ id, name, experience, memory, photo }, i) => {
     const article = document.createElement('article')
     article.setAttribute('aria-labelledby', `relato-nome-${id}`)
     article.innerHTML = `
@@ -45,13 +49,20 @@ export function prepareStoriesLetter(section) {
         text.append(p)
       }
       article.append(text)
+      if (kind === 'experience') {
+        article.insertAdjacentHTML('beforeend', `
+          <div class="stories-mobile-window" aria-hidden="true">
+            <div class="stories-mobile-reel">${storyFrame(photo)}</div>
+          </div>`)
+      }
     }
     index.append(article)
     return article
   })
 
   const scrollMotion = gsap.matchMedia()
-  scrollMotion.add({ always: 'all', reduced: '(prefers-reduced-motion: reduce)' }, ({ conditions }) => {
+  scrollMotion.add({ desktop: '(min-width: 769px)', reduced: '(prefers-reduced-motion: reduce)' }, ({ conditions }) => {
+    if (!conditions.desktop) return
     const setReelY = gsap.quickSetter(reel, 'y', 'px')
     const clamp = gsap.utils.clamp(0, 1)
     const changes = entries.slice(1)
@@ -88,8 +99,19 @@ export function prepareStoriesLetter(section) {
     }
   })
 
-  scrollMotion.add('(prefers-reduced-motion: no-preference)', () => {
-    const shots = new Map([...reel.children].map((frame, i) => [
+  scrollMotion.add(`${phoneLayout} and (prefers-reduced-motion: no-preference)`, () => {
+    for (const window of index.querySelectorAll('.stories-mobile-window')) {
+      gsap.fromTo(window.firstElementChild, { yPercent: -6 }, {
+        yPercent: 6, ease: 'none',
+        scrollTrigger: { trigger: window, start: 'top bottom', end: 'bottom top', scrub: true },
+      })
+    }
+  })
+
+  scrollMotion.add({ always: '(prefers-reduced-motion: no-preference)', phone: phoneLayout }, ({ conditions }) => {
+    if (!conditions.always) return
+    const frames = conditions.phone ? [...index.querySelectorAll('.stories-mobile-reel .stories-frame')] : [...reel.children]
+    const shots = new Map(frames.map((frame, i) => [
       frame,
       gsap.timeline({ paused: true, repeat: -1, yoyo: true })
         .to(frame.firstElementChild, { scale: 1.12, xPercent: i % 2 ? 3 : -3, yPercent: -4.5,
