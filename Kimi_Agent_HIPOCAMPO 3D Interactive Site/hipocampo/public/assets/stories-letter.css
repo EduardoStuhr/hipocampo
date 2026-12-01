@@ -46,7 +46,7 @@
   #relatos .stories-introduction h2 { font-size: clamp(3.5rem, 12svh, 5rem); }
 }
 
-#relatos .stories-introduction { top: max(5rem, 12svh); }
+#relatos .stories-introduction { top: max(4.75rem, 8svh); z-index: 7; pointer-events: none; }
 .stories-editorial {
   --story-cream: #f4efe5;
   position: relative;
@@ -111,16 +111,11 @@
 .stories-index button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .story-number { justify-self: end; font: .75rem/1.4 "SquidBoy", sans-serif; }
 .story-panel { grid-column: 1 / -1; height: 0; overflow: clip; }
-.story-layout {
-  display: grid;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 7vw, 8rem);
-  padding: 1.25rem 0 2.5rem;
-  opacity: 0;
-  background: var(--story-cream);
-}
-.story-layout img { display: block; width: min(85%, 28rem); height: auto; }
 .story-text {
+  position: relative;
+  background: var(--story-cream);
+  opacity: 0;
+  padding: .65rem clamp(.3rem, 4vw, 4rem) 1.8rem 0;
   font: 400 clamp(1rem, 1.45vw, 1.25rem)/1.55 SquidBoy, sans-serif;
   overflow-wrap: anywhere;
 }
@@ -132,8 +127,6 @@
   .stories-aperture { width: 24vw; top: 43svh; margin-top: 14svh; }
   .stories-index article { grid-template-columns: minmax(0, 1fr) minmax(0, .45fr); }
   .stories-index button { width: 53%; min-height: 7.5rem; }
-  .story-layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-  .story-layout img { width: min(55vw, 13rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .stories-scroll-track { display: none; }

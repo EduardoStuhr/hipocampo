@@ -189,17 +189,32 @@ function animateFilms(track) {
   }
 }
 
+const controlIcons = {
+  play: 'M8 5l12 7-12 7z',
+  pause: 'M9 5v14M15 5v14',
+  back: 'M4 9v-5m0 5h5m-5 0a8 8 0 1 1 1 8',
+  forward: 'M20 9v-5m0 5h-5m5 0a8 8 0 1 0-1 8',
+  sound: 'M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10',
+  mute: 'M4 9h4l5-4v14l-5-4H4z M16 10l5 5m0-5l-5 5',
+  fullscreen: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  minimize: 'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5',
+}
+
 export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, useState }) {
   function Film({ film }) {
     const progress = useRef(null)
     const player = useRef(null)
     const seekSource = useRef(null)
+    const hideControls = useRef(0)
+    const [touchControls, setTouchControls] = useState(false)
     const [paused, setPaused] = useState(true)
     const [muted, setMuted] = useState(true)
     const [fullscreen, setFullscreen] = useState(false)
     useLayoutEffect(() => {
       const video = player.current
       function rewind() {
+        clearTimeout(hideControls.current)
+        setTouchControls(false)
         const request = seekSource.current
         if (request) {
           request.target = 0
@@ -229,25 +244,33 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
         video.removeEventListener('webkitbeginfullscreen', syncFullscreen)
         video.removeEventListener('webkitendfullscreen', exitNativeFullscreen)
         video.removeEventListener('hipocampo:film-reset', rewind)
+        clearTimeout(hideControls.current)
         seekSource.current?.controller.abort()
         if (seekSource.current?.url) URL.revokeObjectURL(seekSource.current.url)
         seekSource.current = null
       }
     }, [film.video])
-    function updateProgress() {
+    function updateProgress(target) {
       const video = player.current
       const input = progress.current
       if (!video || !input) return
       const duration = Number.isFinite(video.duration) ? video.duration : 0
       input.disabled = duration <= 0
       input.max = duration || 1
-      input.value = video.currentTime
-      input.style.setProperty('--film-played', duration ? 100 * video.currentTime / duration + '%' : '0%')
+      const time = typeof target === 'number' ? target : seekSource.current?.pending ? seekSource.current.target : video.currentTime
+      input.value = time
+      input.style.setProperty('--film-played', duration ? 100 * time / duration + '%' : '0%')
     }
     async function seek(target) {
       const video = player.current
       const input = progress.current
       if (!Number.isFinite(video.duration)) return
+      target = Math.min(video.duration, Math.max(0, target))
+      if (seekSource.current?.pending) {
+        seekSource.current.target = target
+        updateProgress(target)
+        return
+      }
       if (Array.from({ length: video.seekable.length }, (_, i) => i)
         .some(i => target >= video.seekable.start(i) && target <= video.seekable.end(i))) {
         video.currentTime = target
@@ -260,14 +283,15 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
       if (seekSource.current) {
         seekSource.current.target = target
         if (seekSource.current.url && video.readyState >= 1) {
-          video.currentTime = Math.min(target, Math.max(0, video.duration - .1))
+          video.currentTime = target
           updateProgress()
         }
         return
       }
-      const request = { controller: new AbortController(), target }
+      const request = { controller: new AbortController(), target, pending: true }
       seekSource.current = request
       input.setAttribute('aria-busy', 'true')
+      updateProgress(target)
       try {
         const response = await fetch(film.video, { signal: request.controller.signal })
         if (!response.ok) throw new Error('Falha ao carregar o vídeo')
@@ -276,7 +300,8 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
         request.resume = !video.paused
         request.url = URL.createObjectURL(bytes)
         video.addEventListener('loadedmetadata', () => {
-          video.currentTime = Math.min(request.target, Math.max(0, video.duration - .1))
+          request.pending = false
+          video.currentTime = request.target
           if (request.resume) video.play().catch(() => {})
           updateProgress()
         }, { once: true, signal: request.controller.signal })
@@ -285,10 +310,28 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
         if (!request.controller.signal.aborted) {
           seekSource.current = null
           video.parentElement.classList.add('film-failed')
+          updateProgress()
         }
       } finally {
         if (!seekSource.current || seekSource.current === request) input.removeAttribute('aria-busy')
       }
+    }
+    function movePlayback(seconds) {
+      const time = seekSource.current?.pending ? seekSource.current.target : player.current.currentTime
+      seek(time + seconds)
+    }
+    function revealControls(event) {
+      if (event.pointerType === 'mouse') return
+      setTouchControls(true)
+      clearTimeout(hideControls.current)
+      hideControls.current = setTimeout(() => setTouchControls(false), 3000)
+    }
+    function control(label, icon, onClick, seconds = false) {
+      return h('button', { type: 'button', 'aria-label': label, title: label, onClick },
+        h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none',
+          stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round',
+          'aria-hidden': true }, h('path', { d: controlIcons[icon] })),
+        seconds && h('span', { 'aria-hidden': true }, '10'))
     }
     function togglePlayback() {
       const video = player.current
@@ -323,7 +366,8 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
         h('h3', { id: 'film-' + film.id }, film.title),
         film.author && h('p', null, film.author),
         film.description && h('p', null, film.description)),
-      h('div', { className: 'film-layer' },
+      h('div', { className: 'film-layer', 'data-touch-controls': touchControls || undefined,
+        onPointerUp: revealControls },
         h('img', { className: 'film-poster', src: film.poster, alt: '', width: film.width, height: film.height }),
         h('video', { ref: player, className: 'film-screen', muted: true, playsInline: true,
           preload: 'none', poster: film.poster, src: film.video, width: film.width, height: film.height,
@@ -332,12 +376,13 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
           onVolumeChange: event => setMuted(event.currentTarget.muted),
           onLoadedMetadata: updateProgress, onDurationChange: updateProgress, onWaiting: updateCover, onSeeking: updateCover, onSeeked: updateCover, onError: updateCover }),
         h('div', { className: 'film-controls', role: 'group', 'aria-label': 'Controles de ' + film.title },
-          h('button', { type: 'button', onClick: togglePlayback }, paused ? 'Reproduzir' : 'Pausar'),
-          h('button', { type: 'button', onClick: () => seek(Math.max(0, player.current.currentTime - 10)),
-            'aria-label': 'Voltar 10 segundos' }, '−10 s'),
-          h('button', { type: 'button', onClick: () => { player.current.muted = !player.current.muted } },
-            muted ? 'Ativar som' : 'Silenciar'),
-          h('button', { type: 'button', onClick: toggleFullscreen }, fullscreen ? 'Sair da tela cheia' : 'Tela cheia')),
+          control(paused ? 'Reproduzir' : 'Pausar', paused ? 'play' : 'pause', togglePlayback),
+          control('Voltar 10 segundos', 'back', () => movePlayback(-10), true),
+          control('Avançar 10 segundos', 'forward', () => movePlayback(10), true),
+          control(muted ? 'Ativar som' : 'Silenciar', muted ? 'mute' : 'sound',
+            () => { player.current.muted = !player.current.muted }),
+          control(fullscreen ? 'Sair da tela cheia' : 'Tela cheia',
+            fullscreen ? 'minimize' : 'fullscreen', toggleFullscreen)),
         h('input', { ref: progress, className: 'film-progress', type: 'range', min: 0, max: 1,
           step: '.1', defaultValue: 0, disabled: true, onInput: event => seek(event.currentTarget.valueAsNumber),
           'aria-label': 'Posição de reprodução de ' + film.title }),
