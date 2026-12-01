@@ -158,10 +158,18 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
   color: #fff;
   background: rgb(0 0 0 / 78%);
   font: .875rem/1.25 system-ui, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease;
 }
 .film-controls button {
   padding: .45rem .6rem;
   min-height: 36px;
+  min-width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .15rem;
   color: inherit;
   border: 0;
   background: transparent;
@@ -171,11 +179,19 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
   background: rgb(255 255 255 / 22%);
 }
 .film-spread[inert] .film-controls { visibility: hidden; }
+.film-layer[data-touch-controls] .film-controls,
+.film-layer:has(.film-controls :focus-visible) .film-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
 @media (hover: hover) and (pointer: fine) {
-  .film-layer:not(:hover):not(:focus-within):not(:fullscreen) .film-controls {
-    opacity: 0;
-    pointer-events: none;
+  .film-layer:hover .film-controls {
+    opacity: 1;
+    pointer-events: auto;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-controls { transition: none; }
 }
 @media (pointer: coarse) {
   .film-controls button { min-height: 44px; }
