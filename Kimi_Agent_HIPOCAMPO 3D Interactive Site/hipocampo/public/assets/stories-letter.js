@@ -85,12 +85,22 @@ export function prepareStoriesLetter(section) {
     if (next === active) return
     section.dispatchEvent(new CustomEvent('hipocampo:story-selection', { bubbles: true }))
     motion?.kill()
+    const openingButton = entries[next].button
+    const followsOpenStory = active >= 0 && active < next
+    const wasVisible = openingButton.getBoundingClientRect().top < innerHeight
     active = next
     const instant = reduced.matches
     motion = gsap.timeline({ defaults: { duration: instant ? 0 : .68, ease: 'power3.inOut' },
       onComplete: () => {
         entries[active].panel.style.height = 'auto'
         ScrollTrigger.refresh()
+        // The previous text can collapse above a newly selected name.
+        const headerHeight = document.querySelector('#root > header')?.offsetHeight || 0
+        if (followsOpenStory && wasVisible && openingButton.getBoundingClientRect().bottom <= headerHeight) {
+          if (window.__hipocampoLenis) {
+            window.__hipocampoLenis.scrollTo(openingButton, { offset: -headerHeight - 16, immediate: instant, duration: .34 })
+          } else openingButton.scrollIntoView({ behavior: instant ? 'instant' : 'smooth' })
+        }
       } })
 
     entries.forEach(({ button, panel, layout }, i) => {
