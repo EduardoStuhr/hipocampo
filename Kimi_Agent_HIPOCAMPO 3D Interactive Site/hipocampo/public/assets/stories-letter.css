@@ -145,3 +145,6 @@
   .stories-aperture, .stories-index { grid-row: 2; }
   .stories-slice { display: none !important; }
 }
+@media (min-width: 768px) {
+  #relatos .stories-introduction h2 { top: 0; }
+}

@@ -83,6 +83,7 @@ export function prepareStoriesLetter(section) {
   function select(next) {
     clearTimeout(hoverTimer)
     if (next === active) return
+    section.dispatchEvent(new CustomEvent('hipocampo:story-selection', { bubbles: true }))
     motion?.kill()
     active = next
     const instant = reduced.matches
