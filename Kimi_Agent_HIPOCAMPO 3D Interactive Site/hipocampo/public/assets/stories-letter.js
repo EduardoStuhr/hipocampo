@@ -1,6 +1,6 @@
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 import { mountRelatosEnvelope } from './relatos-envelope.js'
-import { relatos } from './relatos-data.js'
+import { relatos } from './relatos-data.js?v=image-mask-1'
 
 export function prepareStoriesLetter(section) {
   const disposeEnvelope = mountRelatosEnvelope(section)
@@ -9,8 +9,9 @@ export function prepareStoriesLetter(section) {
       <h2 class="stories-static-title">Relatos</h2>
       <div class="stories-aperture" aria-hidden="true">
         <div class="stories-window">
-          <img src="/media/relatos-fotografia.png" width="440" height="615" loading="lazy" alt="">
-          <img class="stories-slice" src="/media/relatos-fotografia.png" width="440" height="615" loading="lazy" alt="">
+          <div class="stories-reel">
+            ${relatos.map(({ photo }) => `<img src="${photo}" loading="lazy" decoding="async" alt="">`).join('')}
+          </div>
         </div>
       </div>
       <div class="stories-index"></div>
@@ -19,7 +20,7 @@ export function prepareStoriesLetter(section) {
   const editorial = section.querySelector('.stories-editorial')
   const aperture = section.querySelector('.stories-aperture')
   const apertureWindow = aperture.querySelector('.stories-window')
-  const slice = aperture.querySelector('.stories-slice')
+  const reel = aperture.querySelector('.stories-reel')
   const index = section.querySelector('.stories-index')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const hover = matchMedia('(hover: hover) and (pointer: fine)')
@@ -30,7 +31,6 @@ export function prepareStoriesLetter(section) {
   let hoverTimer
   let pointerX
   let pointerY
-
 
   const entries = relatos.map(({ id, name, experience, memory }, i) => {
     const article = document.createElement('article')
@@ -60,21 +60,38 @@ export function prepareStoriesLetter(section) {
 
   const scrollMotion = gsap.matchMedia()
   scrollMotion.add('(prefers-reduced-motion: no-preference)', () => {
-    const setSlice = gsap.quickSetter(slice, 'clipPath')
-    function mask() {
-      const windowRect = apertureWindow.getBoundingClientRect()
-      const middle = windowRect.top + windowRect.height / 2
-      const boundary = [...index.children].map(row => row.getBoundingClientRect().bottom)
-        .reduce((nearest, edge) => Math.abs(edge - middle) < Math.abs(nearest - middle) ? edge : nearest, Infinity)
-      const seam = gsap.utils.clamp(0, 100, (boundary - windowRect.top) / windowRect.height * 100)
-      setSlice(`inset(${seam}% 0 0)`)
+    const setReelY = gsap.quickSetter(reel, 'y', 'px')
+    const headings = entries.map(({ button }) => button.closest('h3'))
+    const center = heading => heading.offsetTop + heading.offsetHeight / 2
+    let stops = []
+    let windowHeight = 0
+    function render(trigger) {
+      const distance = Math.max(0, trigger.scroll() - trigger.start)
+      const next = stops.findIndex(stop => stop > distance)
+      if (next < 1) {
+        setReelY(next === -1 ? -windowHeight * Math.max(0, stops.length - 1) : 0)
+        return
+      }
+      const fraction = (distance - stops[next - 1]) / (stops[next] - stops[next - 1])
+      setReelY(-windowHeight * (next - 1 + fraction))
     }
-    gsap.fromTo(apertureWindow, { '--stories-shift': '-7%' }, {
-      '--stories-shift': '7%', ease: 'none',
-      scrollTrigger: { trigger: editorial, start: 'top center', end: 'bottom center', scrub: true,
-        onUpdate: mask, onRefresh: mask },
+
+    const trigger = ScrollTrigger.create({
+      trigger: index,
+      start: () => `top+=${center(headings[0])} center`,
+      end: () => `top+=${center(headings.at(-1))} center`,
+      onUpdate: render,
+      onRefresh: self => {
+        const first = center(headings[0])
+        stops = headings.map(heading => center(heading) - first)
+        windowHeight = apertureWindow.clientHeight
+        render(self)
+      },
     })
-    return () => slice.style.removeProperty('clip-path')
+    return () => {
+      trigger.kill()
+      gsap.set(reel, { clearProps: 'transform' })
+    }
   })
 
   function select(next) {
@@ -89,8 +106,10 @@ export function prepareStoriesLetter(section) {
     const instant = reduced.matches
     motion = gsap.timeline({ defaults: { duration: instant ? 0 : .68, ease: 'power3.inOut' },
       onComplete: () => {
-        if (active >= 0) entries[active].panel.style.height = 'auto'
-        ScrollTrigger.refresh()
+        if (active >= 0) {
+          entries[active].panel.style.height = 'auto'
+          ScrollTrigger.refresh()
+        }
         // The previous text can collapse above a newly selected name.
         const headerHeight = document.querySelector('#root > header')?.offsetHeight || 0
         if (followsOpenStory && wasVisible && openingButton.getBoundingClientRect().bottom <= headerHeight) {
@@ -111,7 +130,12 @@ export function prepareStoriesLetter(section) {
       }
     })
 
-    motion.to(apertureWindow, { xPercent: instant || next < 0 ? 0 : -8, scale: instant || next < 0 ? 1 : .9 }, 0)
+    if (next >= 0) {
+      motion.to(aperture, { autoAlpha: 0, duration: instant ? 0 : .16 }, 0)
+    } else {
+      motion.call(() => ScrollTrigger.refresh(), [], instant ? 0 : .68)
+      motion.to(aperture, { autoAlpha: 1, duration: instant ? 0 : .22 }, instant ? 0 : .68)
+    }
   }
 
   entries.forEach(({ button }, i) => button.addEventListener('click', event => {
@@ -129,7 +153,11 @@ export function prepareStoriesLetter(section) {
     pointerY = event.clientY
     clearTimeout(hoverTimer)
     const next = entries.findIndex(({ button }) => button === event.target.closest('button'))
-    if (next >= 0) hoverTimer = setTimeout(() => select(next), 85)
+    if (next >= 0) hoverTimer = setTimeout(() => {
+      if (document.elementFromPoint(pointerX, pointerY)?.closest('button') === entries[next].button) {
+        select(next)
+      }
+    }, 85)
   }, { signal })
   index.addEventListener('pointerleave', () => {
     clearTimeout(hoverTimer)
