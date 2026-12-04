@@ -235,3 +235,17 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
 .film-stop { position: absolute; top: calc((100% - 100svh) * var(--stop)); pointer-events: none; }
 .film-caption h3 a { color: inherit; font: inherit; text-decoration: none; }
 .film-caption h3 a:hover, .film-caption h3 a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+
+.film-surface { position: absolute; inset: 0; }
+.film-surface:focus-visible { outline: 3px solid white; outline-offset: -4px; }
+.film-touch-menu { display: none; }
+.film-layer:fullscreen .film-surface { display: none; }
+.film-progress, .film-fallback { z-index: 2; }
+@media (any-pointer: coarse) {
+  .film-touch-menu {
+    display: block; position: absolute; top: .5rem; right: .5rem; z-index: 1;
+    min-height: 44px; padding: .4rem .8rem; border: 0; color: white;
+    background: rgb(0 0 0 / 78%); font: .9rem SquidBoy, sans-serif;
+  }
+}
+.film-layer:not(.film-playing-slot) .film-poster { visibility: visible; }
