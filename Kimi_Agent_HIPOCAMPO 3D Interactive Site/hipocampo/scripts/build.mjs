@@ -1,3 +1,5 @@
+import { films, renderFilm } from './film-pages.mjs'
+import { readJoVideo } from './jo-media.mjs'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -30,5 +32,12 @@ const html = readFileSync(path.join(projectRoot, 'index.html'), 'utf8')
   .replace(/\/assets\/team-finale\.js(?:\?[^"]*)?/, `/assets/${teamScript}`)
   .replace(/\/assets\/team-finale\.css(?:\?[^"]*)?/, `/assets/${teamStyles}`)
 writeFileSync(path.join(outputRoot, 'index.html'), html)
+
+writeFileSync(path.join(outputRoot, 'media/jo.mp4'), readJoVideo())
+for (const film of films) {
+  const directory = path.join(outputRoot, 'fotofilmes', film.slug)
+  mkdirSync(directory, { recursive: true })
+  writeFileSync(path.join(directory, 'index.html'), renderFilm(film))
+}
 
 console.log('Build estático criado em ' + outputRoot)

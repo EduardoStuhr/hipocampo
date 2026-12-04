@@ -231,3 +231,7 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
 .film-layer:fullscreen .film-poster { height: 100%; }
 .film-layer:fullscreen .film-controls { bottom: 24px; }
 .film-layer:fullscreen .film-progress { transform: none; }
+
+.film-stop { position: absolute; top: calc((100% - 100svh) * var(--stop)); pointer-events: none; }
+.film-caption h3 a { color: inherit; font: inherit; text-decoration: none; }
+.film-caption h3 a:hover, .film-caption h3 a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
