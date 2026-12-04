@@ -125,7 +125,7 @@ export function createHouseInterior({ scene, door, facade, doorway, unit, pieces
     textures.add(map)
     return { d: { w, h, tipo: 'fotografia' }, mat: { map }, fitFrame: true }
   }
-  framedSources[0] = backstagePhoto('bastidores-1', 900, 600)
+  framedSources[0] = backstagePhoto('bastidores-quadro-entrada', 900, 600)
   framedSources[1] = backstagePhoto('bastidores-2', 900, 600)
   framedSources[3] = backstagePhoto('bastidores-3', 900, 600)
   framedSources[4] = backstagePhoto('equipe', 900, 600)
@@ -142,7 +142,7 @@ export function createHouseInterior({ scene, door, facade, doorway, unit, pieces
   }
   // Swap the right rear frame and the second suspended print per client feedback.
   const secondHangingSource = framedSources[5]
-  framedSources[5] = framedSources[0]
+  framedSources[5] = backstagePhoto('bastidores-1', 900, 600)
   function framedMemory(parent, source, x, y, z, rotation) {
     const ratio = source.d.w / source.d.h
     const imageHeight = Math.min(1.46, 1.06 / ratio)
