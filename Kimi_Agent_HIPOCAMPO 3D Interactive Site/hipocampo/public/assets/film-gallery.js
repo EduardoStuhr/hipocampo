@@ -56,13 +56,21 @@ function animateFilms(track) {
   const navigation = track.querySelector('.film-navigation')
   const root = document.documentElement
   const header = document.querySelector('#root > header')
+  let lastHeaderMode
+  let headingOffset = 0
   const phone = matchMedia('(max-width: 768px)')
   const heading = track.previousElementSibling.querySelector('h2')
   header?.classList.add('film-header-transition')
+  function measureHeader() {
+    headingOffset = heading.getBoundingClientRect().top - track.getBoundingClientRect().top - (header?.offsetHeight ?? 0)
+  }
   function updateHeader({ top, bottom }) {
     const hidePhoneHeader = phone.matches && bottom > 0
-      && (top <= 1 || heading.getBoundingClientRect().top <= (header?.offsetHeight ?? 0))
+      && (top <= 1 || top + headingOffset <= 0)
     const inside = !phone.matches && top <= 1 && bottom > innerHeight * .35
+    const mode = hidePhoneHeader ? 'mobile' : inside ? 'desktop' : 'outside'
+    if (mode === lastHeaderMode) return
+    lastHeaderMode = mode
     root.classList.toggle('in-mobile-film-gallery', hidePhoneHeader)
     header?.toggleAttribute('inert', hidePhoneHeader)
     root.classList.toggle('in-film-gallery', inside)
@@ -131,6 +139,7 @@ function animateFilms(track) {
       // Without the pinned stage, pick the visible film closest to the viewport center.
       let frames = []
       const stopWatching = watchGallery(track, () => {
+        measureHeader()
         const top = track.getBoundingClientRect().top
         frames = videos.map(video => {
           const rect = video.getBoundingClientRect()
@@ -204,6 +213,7 @@ function animateFilms(track) {
     window.addEventListener('touchend', onTouchEnd, { passive: true })
     window.addEventListener('touchcancel', onTouchEnd, { passive: true })
     const stopWatching = watchGallery(track, () => {
+      measureHeader()
       stageHeight = stage.offsetHeight
       distance = track.offsetHeight - stageHeight
       const heights = layers.map(layer => layer.offsetHeight)
