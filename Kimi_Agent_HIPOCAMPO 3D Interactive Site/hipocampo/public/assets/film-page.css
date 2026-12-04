@@ -8,8 +8,8 @@ a { color: inherit; text-underline-offset: .22em; }
 .brand { font-size: 2.75rem; text-decoration: none; }
 header, .screening { background: #f5f0e6; color: #69331e; }
 .screening { padding: 1rem 4vw clamp(2rem, 6vw, 6rem); text-align: center; }
-h1 { margin-bottom: .25em; }
-video { display: block; width: min(100%, 74rem); height: auto; max-height: 75svh; object-fit: contain; margin: auto; }
+h1 { margin-bottom: .6em; }
+video { display: block; width: min(100%, 74rem, calc(75svh * var(--film-aspect))); height: auto; object-fit: contain; margin: auto; }
 .credits { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 5vw; padding: clamp(3rem, 7vw, 7rem) 5vw; text-align: center; }
 h2 { font-size: clamp(2.8rem, 5.5vw, 5rem); }
 dl, dd { margin: 0; }

@@ -26,7 +26,7 @@ export function renderFilm(film) {
   <main>
     <section class="screening" aria-labelledby="film-title">
       <h1 id="film-title">${title}</h1>
-      <video aria-label="Fotofilme ${title}" controls playsinline preload="none" width="${film.width}" height="${film.height}" poster="${film.poster}" src="${film.video}"></video>
+      <video style="--film-aspect: ${film.width} / ${film.height}" aria-label="Fotofilme ${title}" controls playsinline preload="none" width="${film.width}" height="${film.height}" poster="${film.poster}" src="${film.video}"></video>
     </section>
     <section class="credits" aria-labelledby="credits-title">
       <div><h2 id="credits-title">Ficha técnica</h2>
