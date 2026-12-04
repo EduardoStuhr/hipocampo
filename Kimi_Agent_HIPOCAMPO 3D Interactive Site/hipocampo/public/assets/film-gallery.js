@@ -3,24 +3,45 @@ import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=galeria-1'
 import { films } from './films.js'
 export { films }
 
-function watchGallery(sync) {
-  let pending = 0
-  function schedule() {
-    if (!pending) pending = requestAnimationFrame(() => { pending = 0; sync() })
+// Only the gallery near the viewport subscribes to scroll. Measure dimensions
+// on layout changes, then share one viewport read across header and playback.
+function watchGallery(track, measure, sync) {
+  let frame = 0
+  let near = false
+  let dirty = true
+  function render() {
+    frame = 0
+    if (dirty) { measure(); dirty = false }
+    sync(track.getBoundingClientRect())
   }
-  window.addEventListener('scroll', schedule, { passive: true })
-  ScrollTrigger.addEventListener('refresh', schedule)
-  window.addEventListener('resize', schedule)
-  document.addEventListener('visibilitychange', sync)
-  document.addEventListener('fullscreenchange', schedule)
-  sync()
+  function schedule() {
+    if (near && !frame) frame = requestAnimationFrame(render)
+  }
+  function invalidate() { dirty = true; schedule() }
+  const visibility = new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting
+    if (near) window.addEventListener('scroll', schedule, { passive: true })
+    else window.removeEventListener('scroll', schedule)
+    invalidate()
+    if (!near) render()
+  }, { rootMargin: '100% 0px' })
+  visibility.observe(track)
+  const sizes = new ResizeObserver(invalidate)
+  for (const el of [track, track.previousElementSibling, ...track.querySelectorAll('.film-stage,.film-layer')]) sizes.observe(el)
+  ScrollTrigger.addEventListener('refresh', invalidate)
+  window.addEventListener('resize', invalidate)
+  document.addEventListener('visibilitychange', schedule)
+  document.addEventListener('fullscreenchange', invalidate)
+  render()
   return () => {
+    visibility.disconnect()
+    sizes.disconnect()
+    ScrollTrigger.removeEventListener('refresh', invalidate)
     window.removeEventListener('scroll', schedule)
-    window.removeEventListener('resize', schedule)
-    document.removeEventListener('visibilitychange', sync)
-    document.removeEventListener('fullscreenchange', schedule)
-    ScrollTrigger.removeEventListener('refresh', schedule)
-    cancelAnimationFrame(pending)
+    window.removeEventListener('resize', invalidate)
+    document.removeEventListener('visibilitychange', schedule)
+    document.removeEventListener('fullscreenchange', invalidate)
+    cancelAnimationFrame(frame)
   }
 }
 
@@ -38,15 +59,14 @@ function animateFilms(track) {
   const phone = matchMedia('(max-width: 768px)')
   const heading = track.previousElementSibling.querySelector('h2')
   header?.classList.add('film-header-transition')
-  function updateHeader() {
-    const { top, bottom } = track.getBoundingClientRect()
+  function updateHeader({ top, bottom }) {
     const hidePhoneHeader = phone.matches && bottom > 0
       && (top <= 1 || heading.getBoundingClientRect().top <= (header?.offsetHeight ?? 0))
     const inside = !phone.matches && top <= 1 && bottom > innerHeight * .35
     root.classList.toggle('in-mobile-film-gallery', hidePhoneHeader)
     header?.toggleAttribute('inert', hidePhoneHeader)
     root.classList.toggle('in-film-gallery', inside)
-    if (!inside) {
+    if (!inside && root.classList.contains('film-navigation-open')) {
       root.classList.remove('film-navigation-open')
       navigation.setAttribute('aria-expanded', 'false')
     }
@@ -57,19 +77,22 @@ function animateFilms(track) {
     if (expanded) header?.querySelector('button[aria-controls=site-nav], a')?.focus({ preventScroll: true })
   }
   navigation.addEventListener('click', toggleNavigation)
-  const stopHeader = watchGallery(updateHeader)
   function selectVideo(candidate) {
     const fullscreen = videos.find(v => document.fullscreenElement?.contains(v) || v.webkitDisplayingFullscreen)
     const next = document.hidden ? null : fullscreen || candidate
     // Only act on a change of focus. A manual pause or unmute survives scroll updates.
     if (next === current) return
+    current?.parentElement.classList.remove('film-playing-slot')
     current?.pause()
     current = next
     if (!next) return
     if (lastFilm && lastFilm !== next) {
       lastFilm.dispatchEvent(new Event('hipocampo:film-reset'))
     }
+    next.parentElement.classList.add('film-playing-slot')
     lastFilm = next
+    const adjacent = videos[videos.indexOf(next) + 1]
+    if (adjacent && !navigator.connection?.saveData && adjacent.preload === 'none') adjacent.preload = 'metadata'
     next.play().catch(error => {
       // Some browsers require a muted resume even after a previous manual unmute.
       if (current === next && !next.muted && error.name === 'NotAllowedError') {
@@ -106,14 +129,22 @@ function animateFilms(track) {
         }
       }
       // Without the pinned stage, pick the visible film closest to the viewport center.
-      const stopWatching = watchGallery(() => {
+      let frames = []
+      const stopWatching = watchGallery(track, () => {
+        const top = track.getBoundingClientRect().top
+        frames = videos.map(video => {
+          const rect = video.getBoundingClientRect()
+          return { video, top: rect.top - top, height: rect.height }
+        })
+      }, bounds => {
+        updateHeader(bounds)
         const center = window.innerHeight / 2
         let nearest = null
         let shortest = Infinity
-        for (const video of videos) {
-          const rect = video.getBoundingClientRect()
-          const distance = Math.abs(rect.top + rect.height / 2 - center)
-          if (rect.bottom > center * .85 && rect.top < center * 1.15 && distance < shortest) {
+        for (const { video, top, height } of frames) {
+          const start = bounds.top + top
+          const distance = Math.abs(start + height / 2 - center)
+          if (start + height > center * .85 && start < center * 1.15 && distance < shortest) {
             nearest = video
             shortest = distance
           }
@@ -124,48 +155,70 @@ function animateFilms(track) {
     }
     track.classList.add('is-scrubbed')
     const layers = panels.map(panel => panel.querySelector('.film-layer'))
-    const moveX = layers.map(layer => gsap.quickSetter(layer, 'xPercent'))
-    const moveY = layers.map(layer => gsap.quickSetter(layer, 'y', 'px'))
     const clamp = gsap.utils.clamp(0, 1)
     let active = -1
     let snapTimer = 0
     let touching = false
+    let centers = []
+    let distance = 0
+    let stageHeight = 0
+    let previousOffset = NaN
+    let snap = null
+    function interrupt() {
+      clearTimeout(snapTimer)
+      snap?.kill()
+      snap = null
+    }
     function settle() {
       if (touching) return
       const offset = -track.getBoundingClientRect().top
-      const distance = track.offsetHeight - stage.offsetHeight
       if (offset <= 0 || offset >= distance || panels.length < 2) return
       const step = distance / (panels.length - 1)
       const delta = Math.round(offset / step) * step - offset
       if (Math.abs(delta) < 2) return
       const lenis = window.__hipocampoLenis
-      const target = scrollY + delta
-      if (lenis) lenis.scrollTo(target, { duration: .48, easing: gsap.parseEase('power2.inOut') })
-      else window.scrollTo({ top: target, behavior: 'smooth' })
+      const cursor = { y: scrollY }
+      snap = gsap.to(cursor, {
+        y: cursor.y + delta, duration: .25 + .18 * Math.abs(delta / step), ease: 'power2.out',
+        onUpdate() {
+          if (lenis) lenis.scrollTo(cursor.y, { immediate: true })
+          else window.scrollTo(0, cursor.y)
+        },
+        onComplete() { snap = null },
+      })
     }
     function queueSnap() {
       clearTimeout(snapTimer)
-      if (!touching) snapTimer = setTimeout(settle, 140)
+      if (!touching && !snap) snapTimer = setTimeout(settle, 125)
     }
     function onTouchStart() {
       touching = true
-      clearTimeout(snapTimer)
+      interrupt()
     }
     function onTouchEnd(event) {
       touching = event.touches.length > 0
       queueSnap()
     }
-    window.addEventListener('scroll', queueSnap, { passive: true })
+    for (const event of ['wheel', 'keydown', 'pointerdown']) window.addEventListener(event, interrupt, { passive: true })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchend', onTouchEnd, { passive: true })
     window.addEventListener('touchcancel', onTouchEnd, { passive: true })
-    const stopWatching = watchGallery(() => {
-      const bounds = track.getBoundingClientRect()
+    const stopWatching = watchGallery(track, () => {
+      stageHeight = stage.offsetHeight
+      distance = track.offsetHeight - stageHeight
+      const heights = layers.map(layer => layer.offsetHeight)
+      centers = heights.reduce((result, height, i) => {
+        result.push(i ? result[i - 1] + (heights[i - 1] + height) / 2 + 6 : 0)
+        return result
+      }, [])
+      previousOffset = NaN
+    }, bounds => {
+      updateHeader(bounds)
       if (bounds.bottom <= 0 || bounds.top >= innerHeight) {
+        interrupt()
         selectVideo(null)
         return
       }
-      const distance = track.offsetHeight - stage.offsetHeight
       if (distance <= 0) return
       const offset = -bounds.top
       const position = clamp(offset / distance) * (panels.length - 1)
@@ -174,26 +227,25 @@ function animateFilms(track) {
         active = index
         panels.forEach((panel, i) => { panel.inert = i !== active })
       }
-      // Each center is separated by half the height of each adjacent film and a narrow gutter.
-      const heights = layers.map(layer => layer.offsetHeight)
-      const centers = heights.reduce((list, height, i) => {
-        list.push(i ? list[i - 1] + (heights[i - 1] + height) / 2 + 6 : 0)
-        return list
-      }, [])
-      const before = Math.floor(position)
-      const center = gsap.utils.interpolate(centers[before], centers[Math.ceil(position)], position - before)
-      layers.forEach((_, i) => {
-        moveX[i](clamp((Math.abs(i - position) - .06) / .44) * 28)
-        moveY[i](centers[i] - center)
-      })
+      if (offset !== previousOffset) {
+        const before = Math.floor(position)
+        const center = gsap.utils.interpolate(centers[before], centers[Math.ceil(position)], position - before)
+        layers.forEach((layer, i) => {
+          const depth = clamp((Math.abs(i - position) - .06) / .44)
+          const x = depth * depth * (3 - 2 * depth) * 28
+          layer.style.transform = `translate3d(${x}%, ${centers[i] - center}px, 0)`
+        })
+        if (offset > 0 && offset < distance) queueSnap()
+        previousOffset = offset
+      }
       // Keep the current film playing throughout its active interval, even during the handoff.
-      selectVideo(offset >= -stage.offsetHeight * .25 && offset <= distance + stage.offsetHeight * .25 ? videos[active] : null)
+      selectVideo(offset >= -stageHeight * .25 && offset <= distance + stageHeight * .25 ? videos[active] : null)
     })
     return () => {
       stopWatching()
       selectVideo(null)
-      clearTimeout(snapTimer)
-      window.removeEventListener('scroll', queueSnap)
+      interrupt()
+      for (const event of ['wheel', 'keydown', 'pointerdown']) window.removeEventListener(event, interrupt)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('touchcancel', onTouchEnd)
@@ -204,7 +256,6 @@ function animateFilms(track) {
   })
   return () => {
     media.revert()
-    stopHeader()
     navigation.removeEventListener('click', toggleNavigation)
     header?.classList.remove('film-header-transition')
     header?.removeAttribute('inert')
@@ -400,6 +451,9 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
           onPlay: () => setPaused(false), onPause: () => setPaused(true), onEnded: () => setPaused(true),
           onVolumeChange: event => setMuted(event.currentTarget.muted),
           onLoadedMetadata: updateProgress, onDurationChange: updateProgress, onWaiting: updateCover, onSeeking: updateCover, onSeeked: updateCover, onError: updateCover }),
+        h('a', { className: 'film-surface', href: '/fotofilmes/' + film.slug, 'aria-label': 'Abrir fotofilme ' + film.title }),
+        h('button', { className: 'film-touch-menu', type: 'button', 'aria-label': 'Mostrar controles de ' + film.title,
+          onClick: revealControls }, 'Controles'),
         h('div', { className: 'film-controls', role: 'group', 'aria-label': 'Controles de ' + film.title },
           control(paused ? 'Reproduzir' : 'Pausar', paused ? 'play' : 'pause', togglePlayback),
           control('Voltar 10 segundos', 'back', () => movePlayback(-10), true),
