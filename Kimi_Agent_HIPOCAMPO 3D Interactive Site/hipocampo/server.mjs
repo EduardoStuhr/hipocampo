@@ -1,3 +1,7 @@
+import { films, renderFilm } from './scripts/film-pages.mjs'
+import { readJoVideo } from './scripts/jo-media.mjs'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { createServer } from 'node:http'
 import { createReadStream, readFile, stat } from 'node:fs'
 import path from 'node:path'
@@ -170,10 +174,22 @@ function serveVideo(request, response, file, cacheControl) {
   })
 }
 
+// Use the same byte-range serving path as the other local videos.
+const tempMedia = mkdtempSync(path.join(tmpdir(), 'hipocampo-media-'))
+const joVideo = path.join(tempMedia, 'jo.mp4')
+writeFileSync(joVideo, readJoVideo())
+process.on('exit', () => rmSync(tempMedia, { recursive: true, force: true }))
+
 const server = createServer((request, response) => {
   const urlObj = new URL(request.url || '/', 'http://localhost')
   const pathname = decodeURIComponent(urlObj.pathname)
-  const requestedFile = resolveRequest(request.url || '/')
+  const film = films.find(item => pathname.replace(/\/$/, '') === '/fotofilmes/' + item.slug)
+  if (film) {
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+    response.end(renderFilm(film))
+    return
+  }
+  const requestedFile = pathname === '/media/jo.mp4' ? joVideo : resolveRequest(request.url || '/')
 
   if (!requestedFile) {
     response.writeHead(403)

@@ -1,9 +1,7 @@
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=galeria-1'
 
-export const films = [
-  { id: 'ioio', title: 'Ioiô', width: 640, height: 446, opening: 7.84, poster: '/media/yolanda-capa.webp', video: '/media/yolanda.mp4' },
-  { id: 'marta-clarisse', title: 'Marta, Clarisse', width: 816, height: 576, opening: 3.04, poster: '/media/marta-clarisse-capa.webp', video: '/media/marta-clarisse.mp4' },
-]
+import { films } from './films.js'
+export { films }
 
 function watchGallery(sync) {
   let pending = 0
@@ -89,6 +87,15 @@ function animateFilms(track) {
     scrubbed: '(prefers-reduced-motion: no-preference) and (min-width: 769px) and (min-height: 460px)',
     phoneMotion: '(prefers-reduced-motion: no-preference) and (max-width: 768px)',
   }, context => {
+    // Hash targets follow natural panels on mobile and the scroll stops on desktop.
+    const anchors = track.querySelectorAll('.film-stop')
+    panels.forEach((panel, index) => {
+      const id = 'galeria-' + panel.dataset.slug
+      panel.removeAttribute('id')
+      anchors[index].removeAttribute('id')
+      const target = context.conditions.scrubbed ? anchors[index] : panel
+      target.id = id
+    })
     if (!context.conditions.scrubbed) {
       if (context.conditions.phoneMotion) {
         for (const panel of panels) {
@@ -379,9 +386,9 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
         && event.type !== 'waiting')
       if (video.error) layer.classList.add('film-failed')
     }
-    return h('article', { className: 'film-spread' },
+    return h('article', { className: 'film-spread', 'data-slug': film.slug },
       h('div', { className: 'film-caption' },
-        h('h3', { id: 'film-' + film.id }, film.title),
+        h('h3', { id: 'film-' + film.id }, h('a', { href: '/fotofilmes/' + film.slug }, film.title)),
         film.author && h('p', null, film.author),
         film.description && h('p', null, film.description)),
       h('div', { className: 'film-layer', 'data-touch-controls': touchControls || undefined,
@@ -417,6 +424,8 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
         h('h2', null, h('span', { className: 'film-heading-initial' }, 'F'), 'otofilmes'),
         h('p', null, 'Aqui você pode assistir aos fotofilmes realizados pelos participantes do Hipocampo. Cada um conta uma história diferente.')),
       h('div', { ref: track, className: 'film-track client-film', style: { '--film-count': collection.length } },
+        collection.map((film, index) => h('span', { className: 'film-stop', key: film.id,
+          style: { '--stop': index / Math.max(1, collection.length - 1) }, 'aria-hidden': true })),
         h('button', { className: 'film-navigation', type: 'button', 'aria-expanded': 'false',
           'aria-controls': 'site-nav' }, 'Menu'),
         h('div', { className: 'film-stage' }, collection.map(film => h(Film, { key: film.id, film })))))
