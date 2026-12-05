@@ -8,11 +8,13 @@ def run(pw, webkit):
     engine = pw.webkit if webkit else pw.chromium
     path = os.getenv("WEBKIT_PATH" if webkit else "CHROMIUM_PATH")
     browser = engine.launch(executable_path=path)
-    page = browser.new_page(**pw.devices["iPhone 13" if webkit else "Pixel 7"])
-    page.set_default_timeout(90000 if webkit else 30000)
     base = os.getenv("BASE_URL", "http://127.0.0.1:4173")
     try:
-        for slug in ("ioio", "marta-clarisse", "jo"):
+        for slug in ("ioio", "marta-clarisse", "jo", "tereza", "neuza"):
+            # Each feature case exercises a direct entry and its own return.
+            # Previous hash traversals must not seed the next case.
+            page = browser.new_page(**pw.devices["iPhone 13" if webkit else "Pixel 7"])
+            page.set_default_timeout(90000 if webkit else 30000)
             page.goto(base + "/#galeria-" + slug, wait_until="commit")
             panel = page.locator('[data-slug="' + slug + '"]')
             video = panel.locator("video")
@@ -82,6 +84,7 @@ def run(pw, webkit):
                 return bounds.bottom > 0 && bounds.top < innerHeight
             }""", arg=slug)
             print(engine.name, slug, "OK", flush=True)
+            page.close()
     finally:
         browser.close()
 

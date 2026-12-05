@@ -1,5 +1,5 @@
 import { films, renderFilm } from './film-pages.mjs'
-import { readJoVideo } from './jo-media.mjs'
+import { packagedFilmVideos } from './jo-media.mjs'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -59,7 +59,9 @@ const release = createHash('sha256').update(output).digest('hex').slice(0, 12)
 writeFileSync(path.join(outputRoot, 'index.html'), output.replace(
   'name="hipocampo-release" content="development"', `name="hipocampo-release" content="${release}"`))
 
-writeFileSync(path.join(outputRoot, 'media/jo.mp4'), readJoVideo())
+for (const [filename, video] of packagedFilmVideos()) {
+  writeFileSync(path.join(outputRoot, 'media', filename), video)
+}
 // Keep Ioiô's markup and player assets in step across deployments. Its
 // circular controller must always execute after the matching GSAP runtime.
 const controls = writeVersionedAsset('film-controls.js')

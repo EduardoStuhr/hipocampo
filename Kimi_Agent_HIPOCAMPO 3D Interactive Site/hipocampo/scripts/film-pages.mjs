@@ -1,4 +1,4 @@
-import { films, sharedFilmSheet } from '../public/assets/films.js'
+import { films } from '../public/assets/films.js'
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const link = film => '/fotofilmes/' + encodeURIComponent(film.slug)
@@ -8,7 +8,7 @@ export function renderFilm(film, assets = {}) {
   const index = films.indexOf(film)
   const title = escape(film.title)
   const gallery = '/#galeria-' + film.slug
-  const credits = sharedFilmSheet.credits.map(([role, names]) =>
+  const credits = film.credits.map(([role, names]) =>
     '<div><dt>' + escape(role) + '</dt>' + names.map(name => '<dd>' + escape(name) + '</dd>').join('') + '</div>').join('')
   const adjacent = (other, label) => other
     ? '<a href="' + link(other) + '"><small>' + label + '</small>' + escape(other.title) + '</a>' : ''
@@ -41,7 +41,7 @@ export function renderFilm(film, assets = {}) {
     <section class="credits${film.documents ? ' immersive' : ''}" aria-labelledby="credits-title">
       ${film.documents ? '<div class="journey"><div class="spread">' : ''}
       <div class="credit-copy">${film.documents ? '' : `<h1 class="work-name">${title}</h1>`}<h2 id="credits-title">Ficha técnica</h2>
-      <dl>${credits}</dl></div>
+      ${credits ? '<dl>' + credits + '</dl>' : '<p>Créditos a confirmar.</p>'}</div>
       ${film.documents ? `<div class="stage">
         <div class="aperture" aria-label="Mídias de ${title}">
           <figure class="slide">${video}</figure>${images}
