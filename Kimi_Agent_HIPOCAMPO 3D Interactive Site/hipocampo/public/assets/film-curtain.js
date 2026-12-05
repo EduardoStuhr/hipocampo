@@ -1,5 +1,3 @@
-// A document scroll track drives a repeating timeline. One physical player
-// stays mounted, including when the last photograph hands back to the film.
 (() => {
   function mount() {
     const { gsap, ScrollTrigger } = window
@@ -8,7 +6,6 @@
     const journey = document.querySelector('.journey')
     const stage = journey.querySelector('.stage')
     const slides = [...journey.querySelectorAll('.slide')]
-    const output = journey.querySelector('output')
     const video = journey.querySelector('video')
     const opening = document.querySelector('.opening')
     const photo = opening.querySelector('img')
@@ -16,12 +13,10 @@
     const media = gsap.matchMedia()
     const controller = new AbortController()
     const listen = (el, name, fn) => el.addEventListener(name, fn, { signal: controller.signal, passive: true })
-    // A single native pass ends on the original video. Previous/next can
-    // wrap indefinitely, without rebasing the visitor's document scroll.
-    journey.style.setProperty('--travel', (count * 58) + 'svh')
     const aperture = stage.querySelector('.aperture')
     for (const slide of slides) {
       const sheet = slide.firstElementChild
+      slide.style.setProperty('--edge-image', 'url("' + (sheet.poster || sheet.src) + '")')
       slide.style.setProperty('--aspect', Number(sheet.getAttribute('width')) / Number(sheet.getAttribute('height')))
     }
     document.documentElement.classList.add('curtain-ready')
@@ -42,24 +37,17 @@
     }, { threshold: .15 })
     observer.observe(stage)
     listen(document, 'visibilitychange', playback)
-    let trigger
     const wrap = gsap.utils.wrap(0, count)
-    for (const button of journey.querySelectorAll('[data-step]')) {
-      listen(button, 'click', () => {
-        const direction = Number(button.dataset.step)
-        let step = active + direction
-        if (step < 0) step = count - 1
-        window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * step / count, behavior: 'instant' })
-        ScrollTrigger.update()
-      })
-    }
     media.add({ all: 'all', reduced: '(prefers-reduced-motion: reduce)', mouse: '(hover: hover) and (pointer: fine)' }, ctx => {
       const { reduced, mouse } = ctx.conditions
       const playhead = { phase: 0 }
-      const timeline = gsap.timeline({ paused: true })
       const heights = []
+      let frameHeight = 0
       function measure() {
-        aperture.style.setProperty('--aperture-height', aperture.clientHeight + 'px')
+        dock = Math.round(scrollY + stage.getBoundingClientRect().top)
+        frameHeight = aperture.clientHeight
+        stride = Math.max(200, frameHeight * .65)
+        aperture.style.setProperty('--aperture-height', frameHeight + 'px')
         slides.forEach((slide, i) => { heights[i] = slide.offsetHeight })
       }
       function paint() {
@@ -78,33 +66,144 @@
         const y = []
         y[from] = -span * t
         y[next] = y[from] + span
-        const previous = wrap(from - 1)
-        y[previous] = y[from] - half[from] - half[previous]
-        for (let n = 2; n < count - 1; n++) {
+        for (let n = 2; n < count; n++) {
           const i = wrap(from + n), before = wrap(i - 1)
           y[i] = y[before] + half[before] + half[i]
         }
+        const circumference = half.reduce((sum, h) => sum + 2*h, 0) - overlap
         slides.forEach((slide, i) => {
+          // Recycle at the far side of the ring. On tall phones a sheet
+          // can span both edges; paint its opposite tip without a second player.
+          if (!circumference) return
+          y[i] -= Math.round(y[i] / circumference) * circumference
+          const opposite = y[i] > 0 ? -circumference : circumference
+          const tipVisible = Math.abs(y[i] + opposite) < frameHeight / 2 + half[i]
+          slide.classList.toggle('has-edge', tipVisible)
+          if (tipVisible) slide.style.setProperty('--edge-y', opposite / scales[i] + 'px')
           const inset = (1 - scales[i]) * 85
           slide.style.transform = `translate3d(${inset}%,${y[i] - heights[i]/2}px,0) scale(${scales[i]})`
           slide.style.zIndex = i === selected ? 2 : 1
         })
         if (selected !== active) {
           active = selected
-          output.value = (active + 1) + ' / ' + count
           slides.forEach((slide, i) => { slide.inert = i !== active })
           playback()
         }
       }
-      timeline.to(playhead, { phase: count, duration: count, ease: 'none', onUpdate: paint })
-      measure()
-      trigger = ScrollTrigger.create({
-        trigger: journey, animation: timeline, scrub: true,
-        start: () => 'top+=' + (getComputedStyle(stage).position === 'sticky' ? journey.querySelector('.credit-copy').offsetHeight : 0) + ' top',
-        end: () => 'bottom ' + stage.offsetHeight + 'px',
-        onRefresh() { measure(); paint() },
+      // Only the docked spread consumes vertical gestures. Above it and below
+      // it, the browser owns the document scroll (including the footer).
+      let dock = 0
+      let stride = 1
+      let target = 0
+      let streak = 0
+      let lastWheel = -Infinity
+      let direction = 0
+      let distance = 0
+      let counted = false
+      let leaving = false
+      const handlers = new AbortController()
+      const on = (name, callback, passive = true) =>
+        window.addEventListener(name, callback, { signal: handlers.signal, passive })
+      const docked = () => Math.abs(scrollY - dock) < 2
+      function turn(pixels) {
+        target += pixels / stride
+        if (reduced) {
+          playhead.phase = target
+          paint()
+        } else easePhase(target)
+      }
+      const easePhase = gsap.quickTo(playhead, 'phase', {
+        duration: .28, ease: 'power3.out', onUpdate: paint,
       })
+      function exit() {
+        leaving = true
+        streak = 0
+        opening.setAttribute('tabindex', '-1')
+        opening.focus({ preventScroll: true })
+        window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })
+      }
+      function resetGesture() { direction = 0; distance = 0; counted = false }
+      function gesture(dy) {
+        const sign = Math.sign(dy)
+        if (sign !== direction) {
+          distance = 0
+          counted = false
+          direction = sign
+        }
+        distance += Math.abs(dy)
+        if (!counted && distance >= 18) {
+          counted = true
+          streak = sign < 0 ? streak + 1 : 0
+          if (streak >= 3) { exit(); return }
+        }
+        turn(dy)
+      }
+      function engage(dy) {
+        if (leaving || document.fullscreenElement) return false
+        if (docked()) return true
+        if (dy > 0 && scrollY < dock && scrollY + dy >= dock) {
+          window.scrollTo({ top: dock, behavior: 'instant' })
+          streak = 0
+          return true
+        }
+        return false
+      }
+      on('wheel', e => {
+        if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return
+        const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)
+        if (!engage(dy)) return
+        e.preventDefault()
+        if (e.timeStamp - lastWheel > 170) resetGesture()
+        lastWheel = e.timeStamp
+        gesture(dy)
+      }, false)
+      let touchY = null
+      let touchX = 0
+      on('touchstart', e => {
+        touchY = e.touches.length === 1 ? e.touches[0].clientY : null
+        touchX = e.touches[0].clientX
+        resetGesture()
+      })
+      on('touchmove', e => {
+        if (touchY === null || e.touches.length !== 1) return
+        const point = e.touches[0]
+        const dy = touchY - point.clientY
+        const dx = touchX - point.clientX
+        touchY = point.clientY
+        touchX = point.clientX
+        if (!dy || Math.abs(dx) > Math.abs(dy) || !e.cancelable || !engage(dy)) return
+        e.preventDefault()
+        gesture(dy)
+      }, false)
+      on('keydown', e => {
+        if (!docked() || e.altKey || e.ctrlKey || e.metaKey || document.fullscreenElement) return
+        if (e.key === 'Escape') { e.preventDefault(); exit(); return }
+        if (e.target.closest('video,button,a,input')) return
+        const steps = { ArrowUp: -1, PageUp: -1, ArrowDown: 1, PageDown: 1 }
+        if (steps[e.key]) { e.preventDefault(); turn(steps[e.key] * stride) }
+      }, false)
+      let lastY = scrollY
+      let entering = false
+      on('scroll', () => {
+        // A native touch fling started on the opening can cross the entire
+        // dock in one frame. Finish that entry before accepting loop input.
+        if (!leaving && lastY < dock - 1 && scrollY > dock + 1 &&
+            !document.activeElement.closest('#film-nav')) {
+          window.scrollTo({ top: dock, behavior: 'instant' })
+        }
+        entering = scrollY > lastY
+        lastY = scrollY
+        if (scrollY < 1) leaving = false
+        if (!docked()) streak = 0
+      })
+      on('scrollend', () => {
+        if (leaving) { leaving = false; return }
+        if (entering && scrollY < dock - 1 && scrollY > dock - stride * .55)
+          window.scrollTo({ top: dock, behavior: reduced ? 'instant' : 'smooth' })
+      })
+      measure()
       const sizes = new ResizeObserver(() => { measure(); paint() })
+      sizes.observe(opening)
       sizes.observe(aperture)
       sizes.observe(journey.querySelector('.credit-copy'))
       paint()
@@ -126,6 +225,8 @@
           scrollTrigger: { trigger: opening, start: 'top top', end: 'bottom top', scrub: true } })
       }
       return () => {
+        handlers.abort()
+        easePhase.tween.kill()
         pointer.abort()
         sizes.disconnect()
       }
