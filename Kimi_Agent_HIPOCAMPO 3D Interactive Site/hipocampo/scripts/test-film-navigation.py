@@ -31,11 +31,16 @@ def gesture(page, cdp, delta, steps=6):
         point = {"x": x, "y": y - delta * i / steps}
         cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [point]})
         page.wait_for_timeout(25)
+    # End a measured drag at rest so a later gesture doesn't inherit a fling.
+    page.wait_for_timeout(75)
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
 
 def check_house(page):
-    page.locator("#casa").evaluate("el => el.scrollIntoView({block:'center'})")
+    page.locator("#casa").evaluate('''el => {
+        const r = el.getBoundingClientRect()
+        __hipocampoLenis.scrollTo(scrollY + r.top + (r.height - innerHeight)/2, {immediate:true})
+    }''')
     page.wait_for_function("document.querySelector('#casa').houseJourney?.inspect().prepared", timeout=75000)
     for progress in (0.35, 0.67, 0.4):
         page.evaluate("""async p => {
@@ -73,6 +78,9 @@ def run(p):
         cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
     page.goto(BASE + "/", wait_until="domcontentloaded")
     page.wait_for_function("window.__hipocampoLenis && document.querySelector('#fotofilmes .film-surface')")
+    runtimes = page.evaluate("""() => [...new Set(performance.getEntriesByType('resource')
+        .filter(r => new URL(r.name).pathname === '/assets/index-BXEErpTi.js').map(r => r.name))]""")
+    assert len(runtimes) == 1, runtimes
     action = "click" if desktop else "tap"
     snapshots = []
     for i in range(12):
@@ -80,6 +88,8 @@ def run(p):
         panel = page.locator(f'[data-slug="{slug}"]')
         # Approach a different stop without navigating to a fragment. The
         # history entry must be set by the real title or surface activation.
+        if desktop:
+            page.keyboard.press("Shift")  # release any pending desktop snap
         page.evaluate("""slug => {
             const el = document.getElementById('galeria-' + slug)
             const player = el.matches('article') && el.querySelector('video')
@@ -141,13 +151,14 @@ def run(p):
             finally:
                 cdp.send("Runtime.releaseObject", {"objectId": window_id})
         print(PROFILE, i+1, slug, round(error, 2), counts, flush=True)
-        snapshots.append(counts)
+        snapshots.append({**counts, "slug": slug})
         if desktop:
             before = page.evaluate("scrollY")
             page.mouse.wheel(0, 460)
             page.wait_for_function("y => scrollY > y + 20", arg=before)
             page.mouse.wheel(0, -460)
-            page.wait_for_timeout(650)
+            page.wait_for_timeout(200)
+            page.wait_for_function("!__hipocampoLenis.isScrolling")
         else:
             for delta, steps in ((185, 12), (-260, 4), (130, 5)):
                 before = page.evaluate("scrollY")
@@ -158,8 +169,8 @@ def run(p):
                 page.wait_for_function("([y,d]) => (scrollY-y)*Math.sign(d)>5", arg=[before, delta])
                 page.wait_for_timeout(110)
     # Compare like-for-like after lazy sections reach the same lifecycle state.
-    for state in {s["house"] for s in snapshots}:
-        group = [s for s in snapshots if s["house"] == state]
+    for slug, state in {(s["slug"], s["house"]) for s in snapshots}:
+        group = [s for s in snapshots if s["slug"] == slug and s["house"] == state]
         for key in ("input", "triggers", "timelines", "pins"):
             if key in group[0]:
                 values = [s[key] for s in group]
