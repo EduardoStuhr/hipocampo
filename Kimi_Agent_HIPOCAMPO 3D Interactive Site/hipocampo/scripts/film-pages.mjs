@@ -7,6 +7,7 @@ export { films }
 export function renderFilm(film, assets = {}) {
   const index = films.indexOf(film)
   const title = escape(film.title)
+  const { opening } = film
   const gallery = '/#galeria-' + film.slug
   const credits = film.credits.map(([role, names]) =>
     '<div><dt>' + escape(role) + '</dt>' + names.map(name => '<dd>' + escape(name) + '</dd>').join('') + '</div>').join('')
@@ -27,22 +28,22 @@ export function renderFilm(film, assets = {}) {
   <link rel="stylesheet" href="/assets/${assets.controlsStyle || 'film-controls.css'}">
   <script type="module" src="/assets/${assets.player || 'film-detail-player.js'}"></script>
   <script defer src="/assets/${assets.navigation || 'film-navigation.js?v=gallery-return-1'}"></script>
-  ${film.documents ? `<script defer src="/assets/${assets.opening || 'ioio-opening.js'}"></script>
+  ${opening ? `<script defer src="/assets/${assets.opening || 'ioio-opening.js'}"></script>
   ${assets.curtain ? '' : '<script defer src="/assets/vendor/gsap.min.js"></script>'}
   <script defer src="/assets/${assets.curtain || 'film-curtain.js'}"></script>` : ''}
 </head>
 <body>
   <main>
-    ${film.documents ? `<section class="opening" aria-labelledby="film-title">
-      <img src="${film.openingPhoto}" width="1280" height="851" fetchpriority="high" alt="Câmera Olympus-Pen entre fotografias antigas">
-      <video class="opening-motion" poster="${film.openingPhoto}" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="/media/ioio/abertura.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)"></video>
-      <h1 id="film-title">IOIÔ</h1>
+    ${opening ? `<section class="opening opening--${film.slug}" aria-labelledby="film-title">
+      <img src="${opening.poster}" width="${opening.width}" height="${opening.height}" fetchpriority="high" alt="${escape(opening.alt)}">
+      <video class="opening-motion"${opening.desktopVideo ? ` data-desktop-src="${opening.desktopVideo}"` : ''} poster="${opening.poster}" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="${opening.video}" type="video/mp4" media="(prefers-reduced-motion: no-preference)"></video>
+      <h1 id="film-title">${escape(opening.title || film.title)}</h1>
     </section>` : ''}
-    <section class="credits${film.documents ? ' immersive' : ''}" aria-labelledby="credits-title">
-      ${film.documents ? '<div class="journey"><div class="spread">' : ''}
-      <div class="credit-copy">${film.documents ? '' : `<h1 class="work-name">${title}</h1>`}<h2 id="credits-title">Ficha técnica</h2>
+    <section class="credits${opening ? ' immersive immersive--' + film.slug : ''}" aria-labelledby="credits-title">
+      ${opening ? '<div class="journey"><div class="spread">' : ''}
+      <div class="credit-copy">${opening ? '' : `<h1 class="work-name">${title}</h1>`}<h2 id="credits-title">Ficha técnica</h2>
       ${credits ? '<dl>' + credits + '</dl>' : '<p>Créditos a confirmar.</p>'}</div>
-      ${film.documents ? `<div class="stage">
+      ${opening ? `<div class="stage">
         <div class="aperture" aria-label="Mídias de ${title}">
           <figure class="slide">${video}</figure>${images}
         </div>
@@ -50,7 +51,7 @@ export function renderFilm(film, assets = {}) {
       </div></div></div>` : `<div class="film-detail-player">${video}</div>`}
     </section>
   </main>
-  <nav id="film-nav" tabindex="-1" aria-label="Navegação entre fotofilmes">${adjacent(films[index - 1], 'Fotofilme anterior')}${film.documents ? '' : `<a href="${gallery}">Voltar à galeria</a>`}${adjacent(films[index + 1], 'Próximo fotofilme')}</nav>
+  <nav id="film-nav" tabindex="-1" aria-label="Navegação entre fotofilmes">${adjacent(films[index - 1], 'Fotofilme anterior')}${opening ? '' : `<a href="${gallery}">Voltar à galeria</a>`}${adjacent(films[index + 1], 'Próximo fotofilme')}</nav>
 </body>
 </html>`
 }

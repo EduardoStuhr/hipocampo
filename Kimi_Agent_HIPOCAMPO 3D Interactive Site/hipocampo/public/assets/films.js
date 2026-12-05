@@ -21,7 +21,11 @@ export const films = [
   {
     id: 'ioio', slug: 'ioio', title: 'Ioiô', width: 640, height: 446,
     credits: ioioCredits,
-    openingPhoto: '/media/ioio/olympus-pen.jpg',
+    opening: {
+      poster: '/media/ioio/olympus-pen.jpg',
+      width: 1280, height: 851, alt: 'Câmera Olympus-Pen entre fotografias antigas',
+      video: '/media/ioio/abertura.mp4', desktopVideo: '/media/ioio/abertura-desktop.mp4',
+    },
     documents: [
       { src: '/media/ioio/documento.jpg', alt: 'Documento sobre o acidente de Benedito de Oliveira', width: 1080, height: 441 },
       { src: '/media/ioio/grupo.jpg', alt: 'Fotografia antiga de um grupo de mulheres ao ar livre', width: 1280, height: 895 },
@@ -35,6 +39,18 @@ export const films = [
       'Lara Guimarães', 'Caio Guilherme', 'Lia Benevides', 'Mariana Altamiro',
       'Letícia Bordin', 'Lucas Gabriel', 'Maria Clara', 'Matheus Guima',
     ]),
+    opening: {
+      poster: '/media/marta-clarisse/abertura.webp',
+      width: 1280, height: 720, alt: '',
+      video: '/media/marta-clarisse/abertura.mp4',
+    },
+    documents: [
+      { src: '/media/marta-clarisse/oratorio.webp', alt: 'Imagem religiosa em um oratório', width: 1600, height: 1149 },
+      { src: '/media/marta-clarisse/livros.webp', alt: 'Livros, óculos e xícara', width: 1600, height: 918 },
+      { src: '/media/marta-clarisse/discos.webp', alt: 'Capas de discos, incluindo uma de Cartola', width: 1600, height: 1215 },
+      { src: '/media/marta-clarisse/retrato.webp', alt: 'Fotografia antiga de duas mulheres', width: 1119, height: 1600 },
+      { src: '/media/marta-clarisse/cartas.webp', alt: 'Porta-retratos antigos e cartas manuscritas', width: 1600, height: 918 },
+    ],
     video: '/media/marta-clarisse.mp4', poster: '/media/marta-clarisse-capa.webp',
   },
   {

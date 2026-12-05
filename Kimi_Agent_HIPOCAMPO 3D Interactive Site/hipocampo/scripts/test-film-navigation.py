@@ -160,7 +160,7 @@ def run(p):
             page.wait_for_load_state("load")
         getattr(panel.locator("h3 a" if i % 4 == 3 else ".film-surface"), action)()
         page.wait_for_url(lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/" + slug)
-        if slug == "ioio":
+        if slug in ("ioio", "marta-clarisse"):
             page.wait_for_selector("html.curtain-ready", state="attached")
             if i == 0:
                 page.wait_for_function("document.querySelector('.opening-motion').currentTime > 0", timeout=15000)
@@ -171,14 +171,15 @@ def run(p):
             page.wait_for_function("Math.abs(document.querySelector('.stage').getBoundingClientRect().top) < 2")
             page.wait_for_timeout(450)
             original = page.locator(".slide:not([inert])").inner_html()
-            if webkit:
-                page.keyboard.press("PageDown")
-            else:
-                gesture(page, cdp if not desktop else None, 320)
-            page.wait_for_function("s => document.querySelector('.slide:not([inert])').innerHTML !== s", arg=original)
+            if slug == "ioio":
+                if webkit:
+                    page.keyboard.press("PageDown")
+                else:
+                    gesture(page, cdp if not desktop else None, 320)
+                page.wait_for_function("s => document.querySelector('.slide:not([inert])').innerHTML !== s", arg=original)
         if slug == "marta-clarisse":
-            page.locator("main video").evaluate("async video => {video.muted = true; await video.play()}")
-            page.wait_for_function("document.querySelector('main video').currentTime > .25")
+            page.locator(".stage video").evaluate("async video => {video.muted = true; await video.play()}")
+            page.wait_for_function("document.querySelector('.stage video').currentTime > .25")
         page.evaluate("""addEventListener('pagehide', () => {
             const probe = new WheelEvent('wheel', { deltaY: 3000, cancelable: true })
             sessionStorage.setItem('film-exit-clean', String(window.dispatchEvent(probe)
