@@ -1,6 +1,6 @@
 // Página 5 — "vestígios": entra logo após a página 4 (#sobre).
 import { n as gsap } from './index-BXEErpTi.js?v=fotofilme-1'
-import { mountStoryPalette } from './story-palette.js?v=fotofilme-1'
+import { mountStoryPalette } from './story-palette.js?v=gallery-return-1'
 import { measurePhotoLayout, positionPhoto } from './camera-photo-layout.js?v=layout-restore-1'
 
 const PHOTO_LIFETIME = 5000
@@ -166,7 +166,9 @@ function mountCamera(section) {
       }
     })
   }
-  const cleanup = () => {
+  const cleanup = event => {
+    if (event.persisted) return
+    window.removeEventListener('pagehide', cleanup)
     destroyed = true
     near.disconnect()
     resize.disconnect()
@@ -177,7 +179,7 @@ function mountCamera(section) {
     loaded.clear()
   }
   shutter.addEventListener('click', generate)
-  window.addEventListener('pagehide', cleanup, { once: true })
+  window.addEventListener('pagehide', cleanup)
 }
 
 function buildSection() {

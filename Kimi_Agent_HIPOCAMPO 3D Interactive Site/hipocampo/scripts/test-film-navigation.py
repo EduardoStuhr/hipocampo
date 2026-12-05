@@ -1,0 +1,202 @@
+"""Exercise a running Home and its generated film pages with Playwright.
+
+BASE_URL, CHROMIUM_PATH and TEST_PROFILE (android, iphone, desktop, slow)
+select the server, optional Chrome binary and device profile respectively.
+"""
+import os
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+BASE = os.getenv("BASE_URL", "http://127.0.0.1:4173").rstrip("/")
+PROFILE = os.getenv("TEST_PROFILE", "android")
+SLUGS = ["ioio", "marta-clarisse", "jo"]
+CENTER_ERROR = """slug => {
+    const video = document.querySelector('[data-slug="' + slug + '"] video')
+    if (!video) return Infinity
+    const r = video.getBoundingClientRect()
+    return Math.abs(r.top + (r.height - innerHeight) / 2)
+}"""
+
+
+def gesture(page, cdp, delta, steps=6):
+    if cdp is None:
+        page.mouse.wheel(0, delta)
+        return
+    x = page.viewport_size["width"] * 0.5
+    y = page.viewport_size["height"] * (0.7 if delta > 0 else 0.3)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for i in range(1, steps + 1):
+        point = {"x": x, "y": y - delta * i / steps}
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [point]})
+        page.wait_for_timeout(25)
+    # End a measured drag at rest so a later gesture doesn't inherit a fling.
+    page.wait_for_timeout(75)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def check_house(page):
+    page.locator("#casa").evaluate('''el => {
+        const r = el.getBoundingClientRect()
+        __hipocampoLenis.scrollTo(scrollY + r.top + (r.height - innerHeight)/2, {immediate:true})
+    }''')
+    page.wait_for_function("document.querySelector('#casa').houseJourney?.inspect().prepared", timeout=75000)
+    for progress in (0.35, 0.67, 0.4):
+        page.evaluate("""async p => {
+            const {t:st} = await import('/assets/index-BXEErpTi.js?v=galeria-1')
+            const trigger = st.getById('hipocampo-house')
+            window.__hipocampoLenis.scrollTo(trigger.start + p * (trigger.end-trigger.start), {immediate:true})
+        }""", progress)
+        page.wait_for_function("""p => {
+            const state = document.querySelector('#casa').houseJourney.inspect()
+            return state.visible && state.renderedFrames > 0 && Math.abs(state.progress - p) < .035
+        }""", arg=progress, timeout=20000)
+
+
+def run(p):
+    webkit = PROFILE == "iphone"
+    desktop = PROFILE == "desktop"
+    proxy = {"server": os.environ["BROWSER_PROXY"], "bypass": "localhost,127.0.0.1"} if os.getenv("BROWSER_PROXY") else None
+    if webkit:
+        browser = p.webkit.launch(proxy=proxy)
+    else:
+        browser = p.chromium.launch(proxy=proxy, executable_path=os.getenv("CHROMIUM_PATH"),
+                                    ignore_default_args=["--disable-back-forward-cache"],
+                                    args=["--enable-unsafe-swiftshader"])
+    device = {"viewport": {"width": 1366, "height": 768}} if desktop else p.devices["iPhone 13" if webkit else "Pixel 7"]
+    context = browser.new_context(**device, ignore_https_errors=bool(proxy))
+    context.add_init_script("addEventListener('pageshow', e => window.fromPageCache = e.persisted)")
+    page = context.new_page()
+    if webkit:
+        page.set_default_timeout(120000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: errors.append(f"{message.text} {message.location['url']}") if message.type == "error" else None)
+    cdp = None if webkit else context.new_cdp_session(page)
+    if PROFILE == "slow":
+        cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+    page.goto(BASE + "/", wait_until="domcontentloaded")
+    page.wait_for_function("window.__hipocampoLenis && document.querySelector('#fotofilmes .film-surface')")
+    runtimes = page.evaluate("""() => [...new Set(performance.getEntriesByType('resource')
+        .filter(r => new URL(r.name).pathname === '/assets/index-BXEErpTi.js').map(r => r.name))]""")
+    assert len(runtimes) == 1, runtimes
+    action = "click" if desktop else "tap"
+    snapshots = []
+    for i in range(12):
+        slug = SLUGS[i % 3]
+        panel = page.locator(f'[data-slug="{slug}"]')
+        # Approach a different stop without navigating to a fragment. The
+        # history entry must be set by the real title or surface activation.
+        if desktop:
+            page.keyboard.press("Shift")  # release any pending desktop snap
+        page.evaluate("""slug => {
+            const el = document.getElementById('galeria-' + slug)
+            const player = el.matches('article') && el.querySelector('video')
+            const r = (player || el).getBoundingClientRect()
+            __hipocampoLenis.scrollTo(scrollY + r.top + (player ? (r.height - innerHeight)/2 : 0), {immediate:true})
+        }""", slug)
+        if desktop:
+            page.wait_for_function("slug => !document.querySelector('[data-slug=' + slug + ']').inert", arg=slug)
+        getattr(panel.locator("h3 a" if i % 4 == 3 else ".film-surface"), action)()
+        page.wait_for_url(lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/" + slug)
+        if slug == "ioio":
+            page.wait_for_selector("html.curtain-ready", state="attached")
+            if i == 0:
+                page.wait_for_function("document.querySelector('.opening-motion').currentTime > 0", timeout=15000)
+            if webkit:
+                page.locator(".stage").evaluate("el => el.scrollIntoView({block:'start'})")
+            else:
+                page.mouse.wheel(0, 3200)
+            page.wait_for_function("Math.abs(document.querySelector('.stage').getBoundingClientRect().top) < 2")
+            page.wait_for_timeout(450)
+            original = page.locator(".slide:not([inert])").inner_html()
+            if webkit:
+                page.keyboard.press("PageDown")
+            else:
+                gesture(page, cdp if not desktop else None, 320)
+            page.wait_for_function("s => document.querySelector('.slide:not([inert])').innerHTML !== s", arg=original)
+        if slug == "marta-clarisse":
+            page.locator("main video").evaluate("async video => {video.muted = true; await video.play()}")
+            page.wait_for_function("document.querySelector('main video').currentTime > .25")
+        page.evaluate("""addEventListener('pagehide', () => {
+            const probe = new WheelEvent('wheel', { deltaY: 3000, cancelable: true })
+            sessionStorage.setItem('film-exit-clean', String(window.dispatchEvent(probe)
+                && [...document.querySelectorAll('main video')].every(v => v.paused)))
+        }, { once: true })""")
+        if i % 2:
+            page.go_back(wait_until="commit")
+        else:
+            getattr(page.get_by_role("link", name="Voltar à galeria"), action)()
+        page.wait_for_url(lambda url: urlsplit(url).fragment == "galeria-" + slug)
+        page.wait_for_function(f"slug => ({CENTER_ERROR})(slug) < 3", arg=slug)
+        page.wait_for_timeout(550)
+        error = page.evaluate(CENTER_ERROR, slug)
+        assert error < 3, (slug, error)
+        assert page.evaluate("sessionStorage.getItem('film-exit-clean')") == "true"
+        assert page.evaluate("!__hipocampoLenis.isStopped && !document.documentElement.classList.contains('mobile-scroll-locked')")
+        counts = page.evaluate("""async () => {
+            const {n:g, t:st} = await import('/assets/index-BXEErpTi.js?v=galeria-1')
+            const triggers = st.getAll()
+            return {cached: window.fromPageCache, triggers: triggers.length,
+                timelines: g.globalTimeline.getChildren(true, false, true).length,
+                pins: document.querySelectorAll('.pin-spacer').length,
+                house: document.querySelector('#casa').dataset.houseState}
+        }""")
+        if cdp:
+            window_id = cdp.send("Runtime.evaluate", {"expression": "window"})["result"]["objectId"]
+            try:
+                listeners = cdp.send("DOMDebugger.getEventListeners", {"objectId": window_id})["listeners"]
+                counts["input"] = sum(x["type"] in ("wheel", "touchstart", "touchmove", "touchend") for x in listeners)
+            finally:
+                cdp.send("Runtime.releaseObject", {"objectId": window_id})
+        print(PROFILE, i+1, slug, round(error, 2), counts, flush=True)
+        snapshots.append({**counts, "slug": slug})
+        if desktop:
+            before = page.evaluate("scrollY")
+            page.mouse.wheel(0, 460)
+            page.wait_for_function("y => scrollY > y + 20", arg=before)
+            page.mouse.wheel(0, -460)
+            page.wait_for_timeout(200)
+            page.wait_for_function("!__hipocampoLenis.isScrolling")
+        else:
+            for delta, steps in ((185, 12), (-260, 4), (130, 5)):
+                before = page.evaluate("scrollY")
+                if webkit:
+                    page.keyboard.press("ArrowDown" if delta > 0 else "ArrowUp")
+                else:
+                    gesture(page, cdp, delta, steps)
+                page.wait_for_function("([y,d]) => (scrollY-y)*Math.sign(d)>5", arg=[before, delta])
+                page.wait_for_timeout(110)
+    # Compare like-for-like after lazy sections reach the same lifecycle state.
+    for slug, state in {(s["slug"], s["house"]) for s in snapshots}:
+        group = [s for s in snapshots if s["slug"] == slug and s["house"] == state]
+        for key in ("input", "triggers", "timelines", "pins"):
+            if key in group[0]:
+                values = [s[key] for s in group]
+                assert max(values) - min(values) <= 1, (key, values)
+    page.keyboard.press("Shift")
+    check_house(page)
+    print(PROFILE, "3D camera advanced and reversed", flush=True)
+    # Also exercise the persisted lifecycle on engines that evict WebGL
+    # documents. Keep the prepared renderer and the camera shutter operational.
+    same_house = page.evaluate("""() => {
+        const section = document.querySelector('#casa'), journey = section.houseJourney
+        dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true}))
+        dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}))
+        return section.houseJourney === journey
+    }""")
+    assert same_house
+    page.locator(".page5-shutter").evaluate("el => el.click()")
+    page.wait_for_selector("#page5-revealed-photos img", state="attached")
+    page.goto(BASE + "/fotofilmes/marta-clarisse")
+    getattr(page.get_by_role("link", name="Próximo fotofilme", exact=False), action)()
+    getattr(page.get_by_role("link", name="Voltar à galeria"), action)()
+    page.wait_for_function(f"slug => ({CENTER_ERROR})(slug) < 3", arg="jo")
+    assert not errors, errors
+    browser.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        run(playwright)

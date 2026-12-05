@@ -14,8 +14,11 @@ export function mountStoryPalette(about, camera) {
     onToggle: syncHeader, onRefresh: syncHeader,
   })
   syncHeader(range)
-  window.addEventListener('pagehide', () => {
+  const cleanup = event => {
+    if (event.persisted) return
+    window.removeEventListener('pagehide', cleanup)
     range.kill()
     header.removeAttribute('data-story-tone')
-  }, { once: true })
+  }
+  window.addEventListener('pagehide', cleanup)
 }

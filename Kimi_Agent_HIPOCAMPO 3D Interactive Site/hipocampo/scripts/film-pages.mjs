@@ -24,6 +24,7 @@ export function renderFilm(film, assets = {}) {
   <meta name="description" content="Assista a ${title}, fotofilme do projeto Hipocampo, e conheça a ficha técnica.">
   <link rel="icon" href="/favicon-hipocampo-rounded.png">
   <link rel="stylesheet" href="/assets/${assets.style || 'film-page.css'}">
+  <script defer src="/assets/film-navigation.js?v=gallery-return-1"></script>
   ${film.documents ? `<script defer src="/assets/${assets.opening || 'ioio-opening.js'}"></script>
   ${assets.curtain ? '' : '<script defer src="/assets/vendor/gsap.min.js"></script>'}
   <script defer src="/assets/${assets.curtain || 'film-curtain.js'}"></script>` : ''}

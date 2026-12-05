@@ -227,6 +227,8 @@ function animateFilms(track) {
       queueSnap()
     }
     for (const event of ['wheel', 'keydown', 'pointerdown']) window.addEventListener(event, interrupt, { passive: true })
+    track.addEventListener('hipocampo:align-film', interrupt)
+    window.addEventListener('pagehide', interrupt)
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchend', onTouchEnd, { passive: true })
     window.addEventListener('touchcancel', onTouchEnd, { passive: true })
@@ -274,6 +276,8 @@ function animateFilms(track) {
       selectVideo(null)
       interrupt()
       for (const event of ['wheel', 'keydown', 'pointerdown']) window.removeEventListener(event, interrupt)
+      track.removeEventListener('hipocampo:align-film', interrupt)
+      window.removeEventListener('pagehide', interrupt)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('touchcancel', onTouchEnd)
@@ -282,6 +286,7 @@ function animateFilms(track) {
       gsap.set(layers, { clearProps: 'transform' })
     }
   })
+  window.dispatchEvent(new Event('hipocampo:gallery-ready'))
   return () => {
     media.revert()
     navigation.removeEventListener('click', toggleNavigation)
@@ -302,6 +307,15 @@ const controlIcons = {
   mute: 'M4 9h4l5-4v14l-5-4H4z M16 10l5 5m0-5l-5 5',
   fullscreen: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
   minimize: 'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5',
+}
+
+function rememberFilm(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+  const link = event.target.closest('a[href^="/fotofilmes/"]')
+  if (!link || (link.target && link.target !== '_self')) return
+  const slug = link.closest('.film-spread').dataset.slug
+  // Identify this particular return, even if the visitor arrived at Home via another film.
+  history.replaceState({ ...history.state, hipocampoReturnFilm: slug }, '', '#galeria-' + slug)
 }
 
 export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, useState }) {
@@ -525,7 +539,7 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
       h('div', { className: 'film-heading' },
         h('h2', null, h('span', { className: 'film-heading-initial' }, 'F'), 'otofilmes'),
         h('p', null, 'Aqui você pode assistir aos fotofilmes realizados pelos participantes do Hipocampo. Cada um conta uma história diferente.')),
-      h('div', { ref: track, className: 'film-track client-film', style: { '--film-count': collection.length } },
+      h('div', { ref: track, className: 'film-track client-film', onClick: rememberFilm, style: { '--film-count': collection.length } },
         collection.map((film, index) => h('span', { className: 'film-stop', key: film.id,
           style: { '--stop': index / Math.max(1, collection.length - 1) }, 'aria-hidden': true })),
         h('button', { className: 'film-navigation', type: 'button', 'aria-expanded': 'false',

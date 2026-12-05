@@ -367,7 +367,51 @@ function initializeHeroMotion() {
   let activeAnchorTarget = null
   let anchorCorrectionPending = false
 
+  // Desktop film stops describe the sticky stage's scroll distance. In the
+  // natural layout the visible player, below its caption, is the return target.
+  function anchorPosition(target) {
+    const player = target.matches('.film-spread') && target.querySelector('video')
+    const bounds = (player || target).getBoundingClientRect()
+    return scrollY + bounds.top + (player ? (bounds.height - innerHeight) / 2 : 0)
+  }
+
+  function takeFilmReturn() {
+    if (!history.state?.hipocampoReturnFilm) return ''
+    const { hipocampoReturnFilm, ...state } = history.state
+    history.replaceState(state, '')
+    return '#galeria-' + hipocampoReturnFilm
+  }
+  const entry = performance.getEntriesByType('navigation')[0]
+  let filmHash = takeFilmReturn() || (entry?.type !== 'back_forward' && location.hash.startsWith('#galeria-') ? location.hash : '')
+  let filmFrame = 0
+  let alignedPosition = null
+  const alignFilm = () => {
+    filmFrame = 0
+    const target = document.getElementById(filmHash.slice(1))
+    const track = target?.closest('.film-track')
+    if (!track) return
+    const position = anchorPosition(target)
+    // A refresh with unchanged geometry must not undo subsequent scrolling,
+    // including scrolling initiated by assistive technology.
+    if (alignedPosition !== null && Math.abs(position - alignedPosition) < 1) return
+    track.dispatchEvent(new Event('hipocampo:align-film'))
+    lenis.resize()
+    lenis.scrollTo(position, { immediate: true })
+    alignedPosition = Math.abs(scrollY - position) < 2 ? position : null
+    ScrollTrigger.update()
+  }
+  const scheduleFilm = () => {
+    if (filmHash && !filmFrame && !document.hidden) filmFrame = requestAnimationFrame(alignFilm)
+  }
   const scrollToHash = (hash, immediate = false) => {
+    if (hash.startsWith('#galeria-')) {
+      activeAnchorTarget = null
+      filmHash = hash
+      alignedPosition = null
+      scheduleFilm()
+      return true
+    }
+    filmHash = ''
     const target = hash && hash !== '#'
       ? document.querySelector(hash)
       : document.documentElement
@@ -415,6 +459,10 @@ function initializeHeroMotion() {
   const onHashChange = () => scrollToHash(window.location.hash)
 
   const clearAnchorLock = () => {
+    cancelAnimationFrame(filmFrame)
+    filmFrame = 0
+    alignedPosition = null
+    filmHash = ''
     activeAnchorTarget = null
   }
 
@@ -456,6 +504,9 @@ function initializeHeroMotion() {
   setPointerListening(true)
   window.addEventListener('resize', onResize, { passive: true })
   window.addEventListener('hashchange', onHashChange)
+  window.addEventListener('hipocampo:gallery-ready', scheduleFilm)
+  ScrollTrigger.addEventListener('refresh', scheduleFilm)
+  scheduleFilm()
   window.addEventListener('hipocampo:story-selection', releaseStoriesAnchor)
   window.addEventListener('wheel', clearAnchorLock, { passive: true })
   window.addEventListener('touchstart', clearAnchorLock, { passive: true })
@@ -468,13 +519,15 @@ function initializeHeroMotion() {
     lenis.resize()
     ScrollTrigger.refresh()
 
-    if (window.location.hash) {
+    if (window.location.hash && !window.location.hash.startsWith('#galeria-')) {
       scrollToHash(window.location.hash, true)
     }
   })
 
   const onPageShow = event => {
-    if (!event.persisted) return
+    alignedPosition = null
+    if (!event.persisted) { scheduleFilm(); return }
+    filmHash = takeFilmReturn()
     previousTick = null
     gsap.ticker.add(lenisTicker)
     lenis.resize()
@@ -487,6 +540,7 @@ function initializeHeroMotion() {
     else gsap.ticker.add(lenisTicker)
   }
   const cleanup = event => {
+    clearAnchorLock()
     if (event?.persisted) { gsap.ticker.remove(lenisTicker); previousTick = null; onPointerLeave(); return }
     gsap.ticker.remove(renderPointerEffect)
     gsap.ticker.remove(resizeOnTicker)
@@ -504,6 +558,8 @@ function initializeHeroMotion() {
     setPointerListening(false)
     window.removeEventListener('resize', onResize)
     window.removeEventListener('hashchange', onHashChange)
+    window.removeEventListener('hipocampo:gallery-ready', scheduleFilm)
+    ScrollTrigger.removeEventListener('refresh', scheduleFilm)
     window.removeEventListener('hipocampo:story-selection', releaseStoriesAnchor)
     window.removeEventListener('wheel', clearAnchorLock)
     window.removeEventListener('touchstart', clearAnchorLock)
