@@ -34,7 +34,7 @@ nav small { display: block; font-size: .85rem; }
 .credit-copy { padding: 1rem; }
 .slide { margin: 0; }
 .slide img, .slide video { display: block; width: 100%; height: auto; }
-.loop-exit { display: none; }
+.loop-exit { display: inline-block; }
 
 .curtain-ready .spread { position: relative; }
 .curtain-ready .stage { height: 100vh; height: 100dvh; }

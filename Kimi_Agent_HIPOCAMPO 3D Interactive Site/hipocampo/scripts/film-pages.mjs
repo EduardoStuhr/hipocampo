@@ -25,7 +25,6 @@ export function renderFilm(film) {
   <link rel="icon" href="/favicon-hipocampo-rounded.png">
   <link rel="stylesheet" href="/assets/film-page.css">
   ${film.documents ? `<script defer src="/assets/vendor/gsap.min.js"></script>
-  <script defer src="/assets/vendor/ScrollTrigger.min.js"></script>
   <script defer src="/assets/film-curtain.js"></script>` : ''}
 </head>
 <body>
@@ -47,7 +46,7 @@ export function renderFilm(film) {
       </div></div></div>` : video}
     </section>
   </main>
-  <nav id="film-nav" tabindex="-1" aria-label="Navegação entre fotofilmes">${adjacent(films[index - 1], 'Fotofilme anterior')}<a href="${gallery}">Voltar à galeria</a>${adjacent(films[index + 1], 'Próximo fotofilme')}</nav>
+  <nav id="film-nav" tabindex="-1" aria-label="Navegação entre fotofilmes">${adjacent(films[index - 1], 'Fotofilme anterior')}${film.documents ? '' : `<a href="${gallery}">Voltar à galeria</a>`}${adjacent(films[index + 1], 'Próximo fotofilme')}</nav>
 </body>
 </html>`
 }
