@@ -1,8 +1,7 @@
 (() => {
   function mount() {
-    const { gsap, ScrollTrigger } = window
-    if (!gsap || !ScrollTrigger) return () => {}
-    gsap.registerPlugin(ScrollTrigger)
+    const { gsap } = window
+    if (!gsap) return () => {}
     const journey = document.querySelector('.journey')
     const stage = journey.querySelector('.stage')
     const slides = [...journey.querySelectorAll('.slide')]
@@ -67,7 +66,7 @@
     media.add({ all: 'all', reduced: '(prefers-reduced-motion: reduce)' }, ctx => {
       const { reduced } = ctx.conditions
       const playhead = { phase: 0 }
-      const heights = []
+      const heights = [], scales = [], half = [], y = []
       let frameHeight = 0
       function measure() {
         dock = Math.round(scrollY + stage.getBoundingClientRect().top)
@@ -75,6 +74,7 @@
         stride = Math.max(200, frameHeight * .65)
         aperture.style.setProperty('--aperture-height', frameHeight + 'px')
         slides.forEach((slide, i) => { heights[i] = slide.offsetHeight })
+        if (state === 'loop') window.scrollTo({ top: dock, behavior: 'instant' })
       }
       function paint() {
         const phase = wrap(playhead.phase)
@@ -85,11 +85,12 @@
         const selected = t < .5 ? from : next
         // Place actual image edges together, including adjacent sheets at
         // rest. Only the aperture clips. The selected sheet is never masked.
-        const scales = slides.map((_, i) => i === from ? 1 - .045*t : i === next ? .955 + .045*t : .955)
-        const half = heights.map((height, i) => height * scales[i] / 2)
+        for (let i = 0; i < count; i++) {
+          scales[i] = i === from ? 1 - .045*t : i === next ? .955 + .045*t : .955
+          half[i] = heights[i] * scales[i] / 2
+        }
         const overlap = 12 * Math.sin(Math.PI*t)
         const span = half[from] + half[next] - overlap
-        const y = []
         y[from] = -span * t
         y[next] = y[from] + span
         for (let n = 2; n < count; n++) {
@@ -108,7 +109,7 @@
           if (tipVisible) slide.style.setProperty('--edge-y', opposite / scales[i] + 'px')
           const inset = (1 - scales[i]) * 85
           slide.style.transform = `translate3d(${inset}%,${y[i] - heights[i]/2}px,0) scale(${scales[i]})`
-          slide.style.zIndex = i === selected ? 2 : 1
+          if (active !== selected) slide.style.zIndex = i === selected ? 2 : 1
         })
         if (selected !== active) {
           active = selected
@@ -126,11 +127,35 @@
       let direction = 0
       let distance = 0
       let counted = false
-      let leaving = false
+      let state = 'opening'
+      let alignment
+      function align(destination, moving, settled) {
+        alignment?.kill()
+        state = moving
+        const cursor = { y: scrollY }
+        const finish = () => {
+          window.scrollTo({ top: destination(), behavior: 'instant' })
+          state = settled
+        }
+        if (reduced) { finish(); return }
+        alignment = gsap.to(cursor, {
+          y: destination(), duration: .38, ease: 'power3.out',
+          onUpdate: () => window.scrollTo({ top: cursor.y, behavior: 'instant' }),
+          onComplete: finish,
+        })
+      }
+      function enter() {
+        if (document.activeElement.closest('#film-nav')) {
+          stage.tabIndex = -1
+          stage.focus({ preventScroll: true })
+        }
+        streak = 0
+        resetGesture()
+        align(() => dock, 'entering', 'loop')
+      }
       const handlers = new AbortController()
       const on = (name, callback, passive = true) =>
         window.addEventListener(name, callback, { signal: handlers.signal, passive })
-      const docked = () => Math.abs(scrollY - dock) < 2
       function turn(pixels) {
         target += pixels / stride
         if (reduced) {
@@ -142,11 +167,10 @@
         duration: .28, ease: 'power3.out', onUpdate: paint,
       })
       function exit() {
-        leaving = true
         streak = 0
         opening.setAttribute('tabindex', '-1')
         opening.focus({ preventScroll: true })
-        window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })
+        align(() => 0, 'leaving', 'opening')
       }
       function resetGesture() { direction = 0; distance = 0; counted = false }
       function gesture(dy) {
@@ -160,25 +184,27 @@
         if (!counted && distance >= 18) {
           counted = true
           streak = sign < 0 ? streak + 1 : 0
-          if (streak >= 3) { exit(); return }
+          if (state === 'loop' && streak >= 3) { exit(); return }
         }
         turn(dy)
       }
       function engage(dy) {
-        if (leaving || document.fullscreenElement) return false
-        if (docked()) return true
-        if (dy > 0 && scrollY < dock && scrollY + dy >= dock) {
-          window.scrollTo({ top: dock, behavior: 'instant' })
-          streak = 0
-          return true
+        if (document.fullscreenElement) return false
+        if (state === 'leaving') {
+          if (dy <= 0) return true
+          // A fresh downward gesture can interrupt the tail of the exit tween.
+          alignment?.kill()
+          state = 'opening'
         }
-        return false
+        if (state === 'opening' && dy > 0 && scrollY + dy >= dock - frameHeight * .16) enter()
+        return state === 'entering' || state === 'loop'
       }
       on('wheel', e => {
         if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return
         const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)
         if (!engage(dy)) return
         e.preventDefault()
+        if (state !== 'loop') return
         if (e.timeStamp - lastWheel > 170) resetGesture()
         lastWheel = e.timeStamp
         gesture(dy)
@@ -199,33 +225,29 @@
         touchX = point.clientX
         if (!dy || Math.abs(dx) > Math.abs(dy) || !e.cancelable || !engage(dy)) return
         e.preventDefault()
-        gesture(dy)
+        if (state === 'loop') gesture(dy)
       }, false)
       on('keydown', e => {
-        if (!docked() || e.altKey || e.ctrlKey || e.metaKey || document.fullscreenElement) return
+        if ((state !== 'loop' && state !== 'entering') || e.altKey || e.ctrlKey || e.metaKey || document.fullscreenElement) return
         if (e.key === 'Escape') { e.preventDefault(); exit(); return }
         if (e.target.closest('video,button,a,input')) return
         const steps = { ArrowUp: -1, PageUp: -1, ArrowDown: 1, PageDown: 1 }
         if (steps[e.key]) { e.preventDefault(); turn(steps[e.key] * stride) }
       }, false)
       let lastY = scrollY
-      let entering = false
       on('scroll', () => {
-        // A native touch fling started on the opening can cross the entire
-        // dock in one frame. Finish that entry before accepting loop input.
-        if (!leaving && lastY < dock - 1 && scrollY > dock + 1 &&
-            !document.activeElement.closest('#film-nav')) {
-          window.scrollTo({ top: dock, behavior: 'instant' })
+        const position = scrollY
+        const down = position > lastY
+        lastY = position
+        if (document.activeElement.closest('#film-nav')) {
+          alignment?.kill()
+          state = 'opening'
+          return
         }
-        entering = scrollY > lastY
-        lastY = scrollY
-        if (scrollY < 1) leaving = false
-        if (!docked()) streak = 0
-      })
-      on('scrollend', () => {
-        if (leaving) { leaving = false; return }
-        if (entering && scrollY < dock - 1 && scrollY > dock - stride * .55)
-          window.scrollTo({ top: dock, behavior: reduced ? 'instant' : 'smooth' })
+        if (state === 'opening' && down && position >= dock - frameHeight * .16) enter()
+        // Native inertia can outlive the touch that started above the panel.
+        if (state === 'loop' && position !== dock)
+          window.scrollTo({ top: dock, behavior: 'instant' })
       })
       measure()
       const sizes = new ResizeObserver(() => { measure(); paint() })
@@ -234,6 +256,7 @@
       sizes.observe(journey.querySelector('.credit-copy'))
       paint()
       return () => {
+        alignment?.kill()
         handlers.abort()
         easePhase.tween.kill()
         sizes.disconnect()
