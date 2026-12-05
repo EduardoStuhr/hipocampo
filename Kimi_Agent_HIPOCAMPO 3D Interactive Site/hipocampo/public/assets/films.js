@@ -73,6 +73,17 @@ export const films = [
     credits: workshopCredits('Guilherme Brandão', 'Guilherme Brandão', [
       'Clara Loureiro', 'Gabriel Rafael', 'Gabi Cella', 'Giulia Miranda', 'Joao Siqueira', 'Nicolly Novais',
     ]),
-    video: '/media/neuza.mp4', poster: '/media/neuza-capa.webp',
+    opening: {
+      poster: '/media/neuza/abertura.webp',
+      width: 1280, height: 720, alt: '',
+      video: '/media/neuza/abertura.mp4', preload: 'auto',
+    },
+    documents: [
+      { src: '/media/neuza/oculos.jpg', alt: 'Óculos sobre um desenho, em preto e branco', width: 2048, height: 1361 },
+      { src: '/media/neuza/caixa-musical.jpg', alt: 'Caixa musical com manivela vermelha', width: 2048, height: 1361 },
+      { src: '/media/neuza/cinzeiro.jpg', alt: 'Cinzeiro ao lado de imagens impressas', width: 2048, height: 1361 },
+      { src: '/media/neuza/retrato.jpg', alt: 'Fotografia antiga de um homem carregando uma criança nos ombros', width: 1004, height: 1349 },
+    ],
+    video: '/media/neuza.mp4', poster: '/media/neuza-capa.webp', videoPreload: 'none',
   },
 ]

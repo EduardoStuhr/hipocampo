@@ -13,7 +13,7 @@ export function renderFilm(film, assets = {}) {
     '<div><dt>' + escape(role) + '</dt>' + names.map(name => '<dd>' + escape(name) + '</dd>').join('') + '</div>').join('')
   const adjacent = (other, label) => other
     ? '<a href="' + link(other) + '"><small>' + label + '</small>' + escape(other.title) + '</a>' : ''
-  const video = `<video aria-label="Fotofilme ${title}" controls muted playsinline preload="metadata" width="${film.width}" height="${film.height}" poster="${film.poster}" src="${film.video}"></video>`
+  const video = `<video aria-label="Fotofilme ${title}" controls muted playsinline preload="${film.videoPreload || 'metadata'}" width="${film.width}" height="${film.height}" poster="${film.poster}" src="${film.video}"></video>`
   const images = (film.documents || []).map(image =>
     `<figure class="slide"><img src="${image.src}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"></figure>`).join('')
   return `<!doctype html>

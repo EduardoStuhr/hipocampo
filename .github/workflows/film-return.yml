@@ -28,7 +28,8 @@ jobs:
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
           python scripts/test-film-navigation.py
           python scripts/test-ioio-entry.py
-          python scripts/test-marta-opening.py
+          python scripts/test-film-opening.py
+          FILM_SLUG=neuza python scripts/test-film-opening.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -70,4 +71,7 @@ jobs:
           (cd dist && python -m RangeHTTPServer 4173) > /tmp/hipocampo-mobile.log 2>&1 &
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
           if [ "$TEST_PROFILE" != desktop ]; then python scripts/test-film-controls.py; fi
-          if [ "$TEST_ENGINE" != chromium ]; then python scripts/test-marta-opening.py; fi
+          if [ "$TEST_ENGINE" != chromium ]; then
+            python scripts/test-film-opening.py
+            FILM_SLUG=neuza python scripts/test-film-opening.py
+          fi

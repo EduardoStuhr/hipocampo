@@ -3,7 +3,8 @@ import os
 from playwright.sync_api import sync_playwright
 
 BASE = os.getenv("BASE_URL", "http://localhost:4173")
-ROUTE = BASE.rstrip("/") + "/fotofilmes/marta-clarisse/"
+SLUG = os.getenv("FILM_SLUG", "marta-clarisse")
+ROUTE = BASE.rstrip("/") + f"/fotofilmes/{SLUG}/"
 PLAYING = """() => {
     const v = document.querySelector('.opening-motion')
     return v && !v.paused && v.currentTime > .18 && v.classList.contains('is-playing')
@@ -33,7 +34,7 @@ def test_opening(browser, profile, index, fault=None):
               window.IntersectionObserver = class extends NativeIO {
                 constructor(callback, options) {
                   super((entries, observer) => {
-                    const filtered = entries.filter(e => !e.target.matches('.opening--marta-clarisse'));
+                    const filtered = entries.filter(e => !e.target.matches('.opening'));
                     if (filtered.length) callback(filtered, observer);
                   }, options);
                 }
@@ -72,6 +73,44 @@ def test_opening(browser, profile, index, fault=None):
         context.close()
 
 
+def test_neuza_journey(browser):
+    context = browser.new_context(viewport={"width": 1366, "height": 768})
+    try:
+        page = context.new_page()
+        page.goto(ROUTE)
+        page.wait_for_function(PLAYING)
+        assert page.locator(".aperture img").evaluate_all(
+            "images => images.map(img => img.getAttribute('src').split('/').pop())"
+        ) == ["oculos.jpg", "caixa-musical.jpg", "cinzeiro.jpg", "retrato.jpg"]
+        assert page.locator(".slide video").get_attribute("src") == "/media/neuza.mp4"
+        aligned = "document.documentElement.dataset.curtainState === 'loop'"
+        active = "[...document.querySelectorAll('.slide')].findIndex(el => !el.inert)"
+        page.mouse.wheel(0, 3200)
+        page.wait_for_function(aligned)
+        page.wait_for_function("document.querySelector('.opening-motion').paused")
+        assert page.evaluate("Math.abs(document.querySelector('.stage').getBoundingClientRect().top) < 2")
+        assert page.locator(".slide .film-controls").count() == 1
+        for _ in range(25):
+            current = page.evaluate(active)
+            page.keyboard.press("PageDown")
+            page.wait_for_function(f"({active}) === {(current + 1) % 5}")
+        current = page.evaluate(active)
+        page.keyboard.press("PageUp")
+        page.wait_for_function(f"({active}) === {(current - 1) % 5}")
+        for gesture in range(3):
+            page.mouse.wheel(0, -95)
+            if gesture < 2:
+                page.wait_for_timeout(230)
+                assert page.evaluate(aligned)
+        page.wait_for_function("scrollY === 0")
+        page.wait_for_function(PLAYING)
+        page.mouse.wheel(0, 3200)
+        page.wait_for_function(aligned)
+        print("neuza: 5 ciclos, rolagem reversa e retorno por 3 gestos OK", flush=True)
+    finally:
+        context.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         mode = os.getenv("TEST_ENGINE", "chromium")
@@ -88,4 +127,6 @@ if __name__ == "__main__":
         if mode == "chromium":
             for fault in ("no-first-observation", "policy"):
                 test_opening(browser, profiles[0], 0, fault)
+        if mode == "chromium" and SLUG == "neuza":
+            test_neuza_journey(browser)
         browser.close()
