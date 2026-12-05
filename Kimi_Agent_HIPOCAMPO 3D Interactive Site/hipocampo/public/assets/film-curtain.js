@@ -46,8 +46,8 @@
     observer.observe(stage)
     listen(document, 'visibilitychange', playback)
     const wrap = gsap.utils.wrap(0, count)
-    media.add({ all: 'all', reduced: '(prefers-reduced-motion: reduce)' }, ctx => {
-      const { reduced } = ctx.conditions
+    media.add({ all: 'all', mobile: '(max-width: 768px)', reduced: '(prefers-reduced-motion: reduce)' }, ctx => {
+      const { mobile, reduced } = ctx.conditions
       let current = 0
       let pressure = 0
       const parked = []
@@ -75,10 +75,12 @@
         // Place actual image edges together, including adjacent sheets at
         // rest. Only the aperture clips. The selected sheet is never masked.
         for (let i = 0; i < count; i++) {
-          scales[i] = i === from ? 1 - .045*t : i === next ? .955 + .045*t : .955
+          scales[i] = mobile
+            ? 1
+            : (i === from ? 1 - .045*t : i === next ? .955 + .045*t : .955)
           half[i] = heights[i] * scales[i] / 2
         }
-        const overlap = 12 * Math.sin(Math.PI*t)
+        const overlap = mobile ? 0 : 12 * Math.sin(Math.PI*t)
         const span = half[from] + half[next] - overlap
         y[from] = -span * t
         y[next] = y[from] + span
@@ -102,7 +104,7 @@
             edge[i] = tipVisible
           }
           if (tipVisible) slide.style.setProperty('--edge-y', opposite / scales[i] + 'px')
-          const inset = (1 - scales[i]) * 85
+          const inset = mobile ? 0 : (1 - scales[i]) * 85
           slide.style.transform = `translate3d(${inset}%,${y[i] - heights[i]/2}px,0) scale(${scales[i]})`
 
         })
@@ -204,7 +206,7 @@
         if (!counted && distance >= 18) {
           counted = true
           streak = sign < 0 ? streak + 1 : 0
-          if (state === 'loop' && streak >= 3) { exit(); return }
+          if (state === 'loop' && streak >= (mobile ? 2 : 3)) { exit(); return }
         }
         turn(dy)
       }
@@ -231,9 +233,13 @@
       }, false)
       let touchY = null
       let touchX = 0
+      let touchVelocity = 0
+      let lastTouchTime = 0
       on('touchstart', e => {
         touchY = e.touches.length === 1 ? e.touches[0].clientY : null
         touchX = e.touches[0].clientX
+        touchVelocity = 0
+        lastTouchTime = e.timeStamp
         resetGesture()
       })
       on('touchmove', e => {
@@ -241,12 +247,22 @@
         const point = e.touches[0]
         const dy = touchY - point.clientY
         const dx = touchX - point.clientX
+        const dt = Math.max(1, e.timeStamp - lastTouchTime)
         touchY = point.clientY
         touchX = point.clientX
+        lastTouchTime = e.timeStamp
         if (!dy || Math.abs(dx) > Math.abs(dy) || !e.cancelable || !engage(dy)) return
         e.preventDefault()
+        touchVelocity = dy / dt
         if (state === 'loop') gesture(dy)
       }, false)
+      on('touchend', () => {
+        if (mobile && state === 'loop' && Math.abs(touchVelocity) > .18) {
+          turn(Math.max(-frameHeight * .75, Math.min(frameHeight * .75, touchVelocity * 160)))
+        }
+        touchY = null
+        touchVelocity = 0
+      })
       on('keydown', e => {
         if ((state !== 'loop' && state !== 'entering') || e.altKey || e.ctrlKey || e.metaKey || document.fullscreenElement) return
         if (e.key === 'Escape') { e.preventDefault(); exit(); return }

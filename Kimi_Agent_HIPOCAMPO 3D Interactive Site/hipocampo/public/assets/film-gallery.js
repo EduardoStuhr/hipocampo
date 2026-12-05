@@ -474,7 +474,27 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
           onPlay: () => setPaused(false), onPause: () => setPaused(true), onEnded: () => setPaused(true),
           onVolumeChange: event => setMuted(event.currentTarget.muted),
           onLoadedMetadata: updateProgress, onDurationChange: updateProgress, onWaiting: updateCover, onSeeking: updateCover, onSeeked: updateCover, onError: updateCover }),
-        h('a', { className: 'film-surface', href: '/fotofilmes/' + film.slug, 'aria-label': 'Abrir fotofilme ' + film.title }),
+        h('a', {
+          className: 'film-surface',
+          href: '/fotofilmes/' + film.slug,
+          'aria-label': 'Abrir fotofilme ' + film.title,
+          onPointerDown: event => {
+            event.currentTarget.dataset.tapX = String(event.clientX)
+            event.currentTarget.dataset.tapY = String(event.clientY)
+            event.currentTarget.dataset.tapMoved = '0'
+          },
+          onPointerMove: event => {
+            const dx = event.clientX - Number(event.currentTarget.dataset.tapX || 0)
+            const dy = event.clientY - Number(event.currentTarget.dataset.tapY || 0)
+            if (Math.hypot(dx, dy) > 10) event.currentTarget.dataset.tapMoved = '1'
+          },
+          onClick: event => {
+            if (event.currentTarget.dataset.tapMoved === '1') {
+              event.preventDefault()
+              event.currentTarget.dataset.tapMoved = '0'
+            }
+          },
+        }),
         h('button', { className: 'film-touch-menu', type: 'button', 'aria-label': 'Mostrar controles de ' + film.title,
           onClick: revealControls }, 'Controles'),
         h('div', { className: 'film-controls', role: 'group', 'aria-label': 'Controles de ' + film.title },
