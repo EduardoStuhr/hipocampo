@@ -42,7 +42,7 @@ export const films = [
     opening: {
       poster: '/media/marta-clarisse/abertura.webp',
       width: 1280, height: 720, alt: '',
-      video: '/media/marta-clarisse/abertura.mp4',
+      video: '/media/marta-clarisse/abertura.mp4', preload: 'auto',
     },
     documents: [
       { src: '/media/marta-clarisse/oratorio.webp', alt: 'Imagem religiosa em um oratório', width: 1600, height: 1149 },

@@ -36,8 +36,9 @@ export function renderFilm(film, assets = {}) {
   <main>
     ${opening ? `<section class="opening opening--${film.slug}" aria-labelledby="film-title">
       <img src="${opening.poster}" width="${opening.width}" height="${opening.height}" fetchpriority="high" alt="${escape(opening.alt)}">
-      <video class="opening-motion"${opening.desktopVideo ? ` data-desktop-src="${opening.desktopVideo}"` : ''} poster="${opening.poster}" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="${opening.video}" type="video/mp4" media="(prefers-reduced-motion: no-preference)"></video>
+      <video class="opening-motion"${opening.desktopVideo ? ` data-desktop-src="${opening.desktopVideo}"` : ''} poster="${opening.poster}" autoplay muted loop playsinline preload="${opening.preload || 'none'}" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="${opening.video}" type="video/mp4" media="(prefers-reduced-motion: no-preference)"></video>
       <h1 id="film-title">${escape(opening.title || film.title)}</h1>
+      ${opening.preload === 'auto' ? '<button class="opening-play" type="button" hidden>Reproduzir vídeo de abertura</button>' : ''}
     </section>` : ''}
     <section class="credits${opening ? ' immersive immersive--' + film.slug : ''}" aria-labelledby="credits-title">
       ${opening ? '<div class="journey"><div class="spread">' : ''}
