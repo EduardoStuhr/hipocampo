@@ -188,7 +188,9 @@ def run(p):
             page.go_back(wait_until="commit")
         else:
             getattr(page.get_by_role("link", name="Voltar à galeria"), action)()
-        page.wait_for_url(lambda url: urlsplit(url).fragment == "galeria-" + slug)
+        # A bfcache restore delivers pageshow without a second load event.
+        page.wait_for_function("slug => location.hash === '#galeria-' + slug && typeof window.fromPageCache === 'boolean'", arg=slug)
+        print("pageshow", slug, page.evaluate("window.fromPageCache"), flush=True)
         page.wait_for_function(f"slug => ({CENTER_ERROR})(slug) < 3", arg=slug)
         page.wait_for_timeout(550)
         error = page.evaluate(CENTER_ERROR, slug)

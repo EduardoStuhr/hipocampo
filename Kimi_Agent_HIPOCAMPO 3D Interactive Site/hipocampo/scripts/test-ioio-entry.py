@@ -15,6 +15,12 @@ def check_entry(browser, width, fast):
         page.wait_for_selector(".curtain-ready", state="attached")
         assert page.get_by_role("link", name="Voltar à galeria").count() == 1
         if fast:
+            initial = page.locator(".slide").first.evaluate("el => el.style.transform")
+            page.mouse.wheel(0, 3200)
+            # A single stroke must both dock the page and start the ring.
+            page.wait_for_function("old => document.querySelector('.slide').style.transform !== old", arg=initial)
+            page.mouse.wheel(0, -50)
+            page.wait_for_function("scrollY === 0")
             page.mouse.wheel(0, 3200)
         else:
             for _ in range(24):
@@ -34,6 +40,9 @@ def check_entry(browser, width, fast):
         page.wait_for_function("scrollY === 0")
         page.mouse.wheel(0, 3200)
         assert_aligned(page)
+        for _ in range(20):
+            page.mouse.wheel(0, -24)
+        page.wait_for_function("scrollY === 0")
     finally:
         page.close()
 
