@@ -203,16 +203,25 @@ def run(p):
             return {cached: window.fromPageCache, triggers: triggers.length,
                 timelines: g.globalTimeline.getChildren(true, false, true).length,
                 pins: document.querySelectorAll('.pin-spacer').length,
+                houseCanvases: document.querySelectorAll('#casa .page3-canvas').length,
                 house: document.querySelector('#casa').dataset.houseState}
         }""")
         if cdp:
-            window_id = cdp.send("Runtime.evaluate", {"expression": "window"})["result"]["objectId"]
+            window_id = cdp.send("Runtime.evaluate", {"expression": "window", "objectGroup": "film-input-audit"})["result"]["objectId"]
             try:
                 listeners = cdp.send("DOMDebugger.getEventListeners", {"objectId": window_id})["listeners"]
-                counts["input"] = sum(x["type"] in ("wheel", "touchstart", "touchmove", "touchend") for x in listeners)
+                inputs = [x for x in listeners if x["type"] in ("wheel", "touchstart", "touchmove", "touchend")]
+                # Chromium lists isolated worlds too. Playwright installs a
+                # touchstart/touchend hit-test interceptor when it binds a frame.
+                # Report those separately so only site-owned inputs are compared.
+                counts["testInterceptors"] = sum("_hitTargetInterceptor" in x["handler"]["description"] for x in inputs)
+                counts["input"] = len(inputs) - counts["testInterceptors"]
+                if i in (0, 11):
+                    print("Input handlers", [(x["type"], x["handler"]["description"][:90]) for x in inputs], flush=True)
             finally:
-                cdp.send("Runtime.releaseObject", {"objectId": window_id})
+                cdp.send("Runtime.releaseObjectGroup", {"objectGroup": "film-input-audit"})
         print(PROFILE, i+1, slug, round(error, 2), counts, flush=True)
+        assert counts["houseCanvases"] <= 1, counts
         snapshots.append({**counts, "slug": slug})
         if desktop:
             before = page.evaluate("scrollY")
