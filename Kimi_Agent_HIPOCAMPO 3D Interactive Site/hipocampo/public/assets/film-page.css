@@ -123,39 +123,31 @@ nav small { display: block; font-size: .85rem; }
 html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
 
 /* Keep the longer title and the full credit list inside the editorial frame. */
-.opening--marta-clarisse h1,
-.opening--neuza h1 {
+:is(.opening--marta-clarisse, .opening--neuza, .opening--tereza) h1 {
   top: max(2.8%, .12em);
   color: #fff;
   font-size: min(10.4vw, 21.6svh);
   max-width: 93%;
   line-height: 1.05;
 }
-.immersive--marta-clarisse .slide,
-.immersive--neuza .slide {
+:is(.immersive--marta-clarisse, .immersive--neuza, .immersive--tereza) .slide {
   --sheet-width: 100%;
 }
-.curtain-ready .immersive--marta-clarisse .slide,
-.curtain-ready .immersive--neuza .slide {
+.curtain-ready :is(.immersive--marta-clarisse, .immersive--neuza, .immersive--tereza) .slide {
   margin-inline: auto;
   left: 0;
   right: 0;
 }
 @media (min-width: 769px) and (max-height: 860px) {
-  .immersive--marta-clarisse .credit-copy,
-  .immersive--neuza .credit-copy { padding: .5rem 1rem 2.4rem; }
-  .immersive--marta-clarisse dl > div,
-  .immersive--neuza dl > div { margin-top: .45rem; }
+  :is(.immersive--marta-clarisse, .immersive--neuza, .immersive--tereza) .credit-copy { padding: .5rem 1rem 2.4rem; }
+  :is(.immersive--marta-clarisse, .immersive--neuza, .immersive--tereza) dl > div { margin-top: .45rem; }
 }
 @media (min-width: 769px) and (max-height: 650px) {
-  .immersive--marta-clarisse dl,
-  .immersive--neuza dl { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1rem; }
+  :is(.immersive--marta-clarisse, .immersive--neuza, .immersive--tereza) dl { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1rem; }
 }
 @media (max-width: 768px) {
-  .opening--marta-clarisse,
-  .opening--neuza { aspect-ratio: 16 / 9; }
-  .opening--marta-clarisse h1,
-  .opening--neuza h1 { font-size: min(10.4vw, 16.8svh); }
+  :is(.opening--marta-clarisse, .opening--neuza, .opening--tereza) { aspect-ratio: 16 / 9; }
+  :is(.opening--marta-clarisse, .opening--neuza, .opening--tereza) h1 { font-size: min(10.4vw, 16.8svh); }
 }
 
 .opening-play {
