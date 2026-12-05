@@ -102,7 +102,7 @@ function animateFilms(track) {
   }
   navigation.addEventListener('click', toggleNavigation)
   function selectVideo(candidate, autoplay = true) {
-    const fullscreen = videos.find(v => document.fullscreenElement?.contains(v) || v.webkitDisplayingFullscreen)
+    const fullscreen = videos.find(v => document.fullscreenElement?.contains(v) || v.webkitDisplayingFullscreen || v.parentElement.hasAttribute('data-film-expanded'))
     const next = document.hidden ? null : fullscreen || candidate
     // Only act on a change of focus. A manual pause or unmute survives scroll updates.
     if (next === current) return

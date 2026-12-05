@@ -87,6 +87,8 @@ def check_entry(browser, run):
             assert before["nodes"] == after["nodes"]
             assert after["timelines"] <= before["timelines"] + 1
             print("20 ciclos e 10 reentradas", before, after, flush=True)
+        if run == 3:
+            page.locator(".slide .film-controls button").first.focus()
         page.keyboard.press("Escape")
         page.wait_for_function("scrollY === 0")
         print("Ioiô", run + 1, "OK", flush=True)

@@ -40,10 +40,18 @@ def run(pw, webkit):
             assert abs(page.evaluate("scrollY") - y) < 3
             bar.get_by_role("button", name="Reproduzir", exact=True).tap()
             bar.get_by_role("button", name="Pausar", exact=True).wait_for()
-            if video.evaluate("v=>!!v.parentElement.requestFullscreen || !!v.webkitEnterFullscreen"):
-                bar.get_by_role("button", name="Tela cheia", exact=True).tap()
-                page.wait_for_function("document.fullscreenElement || [...document.querySelectorAll('video')].some(v=>v.webkitDisplayingFullscreen)")
-                page.evaluate("document.fullscreenElement ? document.exitFullscreen() : [...document.querySelectorAll('video')].find(v=>v.webkitDisplayingFullscreen).webkitExitFullscreen()")
+            bar.get_by_role("button", name="Tela cheia", exact=True).tap()
+            page.wait_for_function("""() => document.fullscreenElement ||
+                [...document.querySelectorAll('video')].some(v => v.webkitDisplayingFullscreen) ||
+                [...document.querySelectorAll('[data-film-expanded]')].some(layer => {
+                    const r=layer.getBoundingClientRect()
+                    return Math.abs(r.top)<2 && r.width>=innerWidth-2 && r.height>=innerHeight-2
+                })""")
+            if video.evaluate("v=>!!v.webkitDisplayingFullscreen"):
+                video.evaluate("v=>v.webkitExitFullscreen()")
+            else:
+                bar.get_by_role("button", name="Sair da tela cheia", exact=True).tap()
+            page.wait_for_function("!document.fullscreenElement && !document.querySelector('[data-film-expanded]')")
             panel.locator(".film-surface").tap(position={"x": 30, "y": 30})
             page.wait_for_url(lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/" + slug, wait_until="commit")
             assert page.get_by_role("heading", name="Ficha técnica").count() == 1

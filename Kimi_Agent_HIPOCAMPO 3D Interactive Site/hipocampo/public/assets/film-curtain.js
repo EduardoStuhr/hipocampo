@@ -225,8 +225,9 @@
       function inEntryRegion(position) {
         return position >= dock - frameHeight * .18 && position < dock + frameHeight * .5
       }
+      const playerExpanded = () => document.fullscreenElement || video.webkitDisplayingFullscreen || video.parentElement.hasAttribute('data-film-expanded')
       function engage(dy, freshGesture) {
-        if (suspended || document.hidden || document.fullscreenElement) return false
+        if (suspended || document.hidden || playerExpanded()) return false
         if (state === 'leaving') {
           if (dy < 0) return true
           alignment?.kill()
@@ -296,7 +297,7 @@
         touchVelocity = 0
       })
       on('keydown', e => {
-        if ((state !== 'loop' && state !== 'entering') || e.altKey || e.ctrlKey || e.metaKey || document.fullscreenElement) return
+        if ((state !== 'loop' && state !== 'entering') || e.altKey || e.ctrlKey || e.metaKey || playerExpanded()) return
         if (e.key === 'Escape') { e.preventDefault(); exit(); return }
         if (e.target.closest('video,button,a,input,.film-controls')) return
         const steps = { ArrowUp: -1, PageUp: -1, ArrowDown: 1, PageDown: 1 }

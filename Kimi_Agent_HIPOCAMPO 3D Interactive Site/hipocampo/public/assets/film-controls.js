@@ -134,17 +134,58 @@ export function mountFilmControls(video, title) {
   const sound = button('Ativar som', 'mute', () => { video.muted = !video.muted })
   const syncSound = () => sound(video.muted ? 'Ativar som' : 'Silenciar', video.muted ? 'mute' : 'sound')
   bar.append(time)
+  let placeholder
+  function closeExpanded() {
+    if (!layer.hasAttribute('data-film-expanded')) return
+    if (layer.hasAttribute('popover')) {
+      layer.hidePopover()
+      layer.removeAttribute('popover')
+    }
+    layer.removeAttribute('data-film-expanded')
+    placeholder?.remove()
+    placeholder = null
+    syncScreen()
+  }
+  function expandInViewport() {
+    // Some mobile WebKit ports expose webkitEnterFullscreen even when the
+    // platform cannot present video. Keep the same player and its position.
+    if (getComputedStyle(layer).position !== 'absolute') {
+      placeholder = document.createElement('div')
+      placeholder.style.height = layer.offsetHeight + 'px'
+      placeholder.setAttribute('aria-hidden', 'true')
+      layer.before(placeholder)
+    }
+    layer.setAttribute('data-film-expanded', '')
+    if (layer.showPopover) {
+      layer.setAttribute('popover', 'manual')
+      layer.showPopover()
+    }
+    syncScreen()
+  }
   const screen = button('Tela cheia', 'fullscreen', async () => {
+    if (layer.hasAttribute('data-film-expanded')) { closeExpanded(); return }
+    if (document.fullscreenElement === layer) { await document.exitFullscreen(); return }
     try {
-      if (document.fullscreenElement === layer) await document.exitFullscreen()
-      else if (layer.requestFullscreen) await layer.requestFullscreen()
-      else if (video.webkitEnterFullscreen) { video.controls = true; video.webkitEnterFullscreen() }
+      if (layer.requestFullscreen && document.fullscreenEnabled) { await layer.requestFullscreen(); return }
+      if (video.webkitEnterFullscreen && video.webkitSupportsFullscreen !== false) {
+        video.controls = true
+        video.webkitEnterFullscreen()
+        return
+      }
     } catch { video.controls = false }
+    expandInViewport()
   })
   const syncScreen = () => {
-    const full = document.fullscreenElement === layer || video.webkitDisplayingFullscreen
+    const full = document.fullscreenElement === layer || video.webkitDisplayingFullscreen || layer.hasAttribute('data-film-expanded')
     screen(full ? 'Sair da tela cheia' : 'Tela cheia', full ? 'minimize' : 'fullscreen')
   }
+  listen(document, 'keydown', event => {
+    if (event.key !== 'Escape' || !layer.hasAttribute('data-film-expanded')) return
+    event.preventDefault()
+    event.stopPropagation()
+    closeExpanded()
+  })
+  listen(window, 'pagehide', closeExpanded)
   listen(document, 'fullscreenchange', syncScreen)
   listen(video, 'webkitbeginfullscreen', syncScreen)
   listen(video, 'webkitendfullscreen', () => { video.controls = false; syncScreen() })
@@ -165,7 +206,7 @@ export function mountFilmControls(video, title) {
   })
   listen(input, 'input', () => seek(input.valueAsNumber))
   for (const type of ['click', 'pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'keydown']) {
-    listen(bar, type, event => event.stopPropagation())
+    listen(bar, type, event => { if (event.key !== 'Escape') event.stopPropagation() })
   }
   listen(bar, 'pointerdown', () => layer.closest('.film-track')?.dispatchEvent(new Event('hipocampo:align-film')))
   bar.append(input)
@@ -175,6 +216,7 @@ export function mountFilmControls(video, title) {
   syncPlay()
   syncSound()
   return () => {
+    closeExpanded()
     controller.abort()
     seekSource?.controller.abort()
     if (seekSource?.url) URL.revokeObjectURL(seekSource.url)

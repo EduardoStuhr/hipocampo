@@ -37,3 +37,22 @@
 .film-detail-player { position: relative; }
 .film-layer:fullscreen, .film-detail-player:fullscreen, .slide:fullscreen { background: black; }
 .film-layer:fullscreen video, .film-detail-player:fullscreen video, .slide:fullscreen video { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+
+html:has([data-film-expanded]) { overflow: hidden; }
+[data-film-expanded] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  background: black;
+  touch-action: none;
+}
+[data-film-expanded] .film-surface, [data-film-expanded] .film-poster { display: none; }
+[data-film-expanded] video { width: 100% !important; height: 100% !important; max-height: none; object-fit: contain; }
