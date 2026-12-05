@@ -124,7 +124,9 @@ html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
 
 /* Keep the longer title and the full credit list inside the editorial frame. */
 .opening--marta-clarisse h1 {
-  font-size: min(13vw, 27svh);
+  top: max(2.8%, .12em);
+  color: #fff;
+  font-size: min(10.4vw, 21.6svh);
   max-width: 93%;
   line-height: 1.05;
 }
@@ -145,5 +147,17 @@ html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
 }
 @media (max-width: 768px) {
   .opening--marta-clarisse { aspect-ratio: 16 / 9; }
-  .opening--marta-clarisse h1 { font-size: min(13vw, 21svh); }
+  .opening--marta-clarisse h1 { font-size: min(10.4vw, 16.8svh); }
+}
+
+.opening-play {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  padding: .65rem 1rem;
+  font: inherit;
+  color: #fff;
+  background: #201810;
+  border: 1px solid currentColor;
+  cursor: pointer;
 }

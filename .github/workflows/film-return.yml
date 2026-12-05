@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm run build
-      - run: python -m pip install playwright
+      - run: python -m pip install playwright rangehttpserver==1.4.0
       - name: Navegar no build com o Chrome completo e registrar o bfcache
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
@@ -24,9 +24,11 @@ jobs:
           REQUIRE_BFCACHE: '1'
           EVIDENCE_DIR: artifacts/retorno
         run: |
-          python -m http.server 4173 --directory dist > /tmp/hipocampo-server.log 2>&1 &
+          (cd dist && python -m RangeHTTPServer 4173) > /tmp/hipocampo-server.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
           python scripts/test-film-navigation.py
           python scripts/test-ioio-entry.py
+          python scripts/test-marta-opening.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,6 +46,9 @@ jobs:
           - os: macos-15
             browser: webkit
             profile: iphone
+          - os: ubuntu-latest
+            browser: firefox
+            profile: desktop
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults:
@@ -56,11 +61,13 @@ jobs:
           python-version: '3.12'
       - run: npm run build
       - run: python -m pip install playwright rangehttpserver==1.4.0
-      - run: python -m playwright install ${{ matrix.browser }}
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Verificar a reprodução e os controles por toque
         env:
           TEST_PROFILE: ${{ matrix.profile }}
+          TEST_ENGINE: ${{ matrix.browser }}
         run: |
           (cd dist && python -m RangeHTTPServer 4173) > /tmp/hipocampo-mobile.log 2>&1 &
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
-          python scripts/test-film-controls.py
+          if [ "$TEST_PROFILE" != desktop ]; then python scripts/test-film-controls.py; fi
+          if [ "$TEST_ENGINE" != chromium ]; then python scripts/test-marta-opening.py; fi

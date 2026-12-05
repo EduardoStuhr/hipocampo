@@ -14,3 +14,9 @@ Keep the house camera driven by the bounded current ScrollTrigger progress; asyn
 Prepare WebGL resources near their preceding chapter in yielding slices, promoting work only when visible; this prevents GPU work from blocking the opening.
 Use three hysteretic renderer quality tiers and preserve original source textures and composition; sustained measured load, not a single hitch, selects a lower drawing buffer.
 Preserve mounted DOM and animation state on persisted pagehide, suspending invisible work instead; bfcache restoration must not return a torn-down page.
+
+## Primeira inicialização obrigatória
+
+Toda funcionalidade deve operar corretamente desde sua primeira inicialização. Isso vale para vídeos de abertura, autoplay, animações GSAP e ScrollTrigger, casa 3D, bola branca, scroll infinito, galerias, transições, controles de mídia e novos fotofilmes.
+
+Todo PR deve incluir testes de primeira abertura com cache vazio em contextos novos. Verifique o comportamento antes de atualizar a página, voltar a visitá-la, rolar novamente ou fazer uma interação que a funcionalidade não prevê. Testes executados apenas após a inicialização anterior não satisfazem este requisito.
