@@ -1,5 +1,6 @@
 """Verify cold autoplay, loop rollover and the accessible fallback."""
 import os
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 BASE = os.getenv("BASE_URL", "http://localhost:4173")
@@ -145,7 +146,10 @@ def test_journey(browser):
             page.get_by_role("link", name="Voltar à galeria").click()
             page.wait_for_url("**/#galeria-tereza")
             page.locator('[data-slug="tereza"] .film-surface').click()
-            page.wait_for_url("**/fotofilmes/tereza*")
+            page.wait_for_url(
+                lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/tereza",
+                wait_until="commit",
+            )
             page.wait_for_function(PLAYING)
             page.mouse.wheel(0, 3200)
             page.wait_for_function(aligned)
