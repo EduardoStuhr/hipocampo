@@ -22,7 +22,6 @@ export const films = [
     id: 'ioio', slug: 'ioio', title: 'Ioiô', width: 640, height: 446,
     credits: ioioCredits,
     opening: {
-      title: 'IOIÔ',
       poster: '/media/ioio/olympus-pen.jpg',
       width: 1280, height: 851, alt: 'Câmera Olympus-Pen entre fotografias antigas',
       video: '/media/ioio/abertura.mp4', desktopVideo: '/media/ioio/abertura-desktop.mp4',
