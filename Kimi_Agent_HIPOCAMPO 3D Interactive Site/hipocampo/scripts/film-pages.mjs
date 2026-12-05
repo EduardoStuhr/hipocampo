@@ -32,7 +32,8 @@ export function renderFilm(film) {
   <main>
     ${film.documents ? `<section class="opening" aria-labelledby="film-title">
       <img src="${film.openingPhoto}" width="1280" height="851" fetchpriority="high" alt="Câmera Olympus-Pen entre fotografias antigas">
-      <h1 id="film-title">IOIO</h1>
+      <video class="opening-motion" data-src="/media/ioio/abertura.mp4" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <h1 id="film-title">IOIÔ</h1>
     </section>` : ''}
     <section class="credits${film.documents ? ' immersive' : ''}" aria-labelledby="credits-title">
       ${film.documents ? '<div class="journey"><div class="spread">' : ''}
