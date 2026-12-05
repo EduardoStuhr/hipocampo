@@ -109,11 +109,18 @@ def test_journey(browser):
         page.wait_for_function("document.querySelector('.opening-motion').paused")
         assert page.evaluate("Math.abs(document.querySelector('.stage').getBoundingClientRect().top) < 2")
         assert page.locator(".slide .film-controls").count() == 1
-        page.wait_for_function("[...document.querySelectorAll('.aperture img')].every(i => i.complete && i.naturalWidth)")
-        for _ in range(cycles * count):
+        for step in range(cycles * count):
             current = page.evaluate(active)
+            upcoming = (current + 1) % count
             page.keyboard.press("PageDown")
-            page.wait_for_function(f"({active}) === {(current + 1) % count}")
+            page.wait_for_function(f"({active}) === {upcoming}")
+            if upcoming and step < count:
+                # Offscreen slides are lazy-loaded. Check the real image
+                # when its slide reaches the centre of the aperture.
+                page.wait_for_function("""index => {
+                    const image = document.querySelectorAll('.slide')[index].querySelector('img');
+                    return image.complete && image.naturalWidth > 0;
+                }""", arg=upcoming)
         current = page.evaluate(active)
         page.keyboard.press("PageUp")
         page.wait_for_function(f"({active}) === {(current - 1) % count}")
