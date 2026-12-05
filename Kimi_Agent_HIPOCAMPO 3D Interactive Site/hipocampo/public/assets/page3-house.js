@@ -98,7 +98,13 @@ async function mount(section, controller, onFailure, onProgress) {
     renderer.dispose()
     renderer.forceContextLoss()
   })
-  const renderBudget = createRenderBudget(renderer)
+  const renderBudget = createRenderBudget(renderer, {
+    minPixelRatio: .55,
+    onQualityChange: ({ shadowSize }) => {
+      archive.setShadowSize(shadowSize)
+      renderer.shadowMap.needsUpdate = true
+    },
+  })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = .95

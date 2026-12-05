@@ -4,7 +4,7 @@ export function createRenderBudget(renderer, { maxPixelRatio = 1.25, minPixelRat
   let width = 1, height = 1
   let maximum = Math.min(window.devicePixelRatio || 1, maxPixelRatio)
   let level = 0
-  const tiers = () => [maximum, Math.min(maximum, Math.max(minPixelRatio, maxPixelRatio * .8)), Math.min(maximum, minPixelRatio)]
+  const tiers = () => [maximum, Math.min(maximum, Math.sqrt(maximum * minPixelRatio)), Math.min(maximum, minPixelRatio)]
   let ratio = maximum, last = null, slow = 0, fast = 0, changedAt = -Infinity
   let adjustments = 0
   const apply = nextLevel => {

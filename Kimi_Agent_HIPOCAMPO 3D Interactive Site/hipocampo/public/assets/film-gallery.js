@@ -34,8 +34,10 @@ function watchGallery(track, measure, sync) {
   function invalidate() { dirty = true; schedule() }
   const visibility = new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting
-    if (near) window.addEventListener('scroll', schedule, { passive: true })
-    else window.removeEventListener('scroll', schedule)
+    if (near) {
+      window.addEventListener('scroll', schedule, { passive: true })
+      for (const video of track.querySelectorAll('video[preload="none"]')) video.preload = 'metadata'
+    } else window.removeEventListener('scroll', schedule)
     invalidate()
     if (!near) render()
   }, { rootMargin: '100% 0px' })
@@ -326,7 +328,7 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
       h('div', { className: 'film-layer' },
         h('img', { className: 'film-poster', src: film.poster, alt: '', loading: 'lazy', decoding: 'async', width: film.width, height: film.height }),
         h('video', { ref: player, className: 'film-screen', muted: true, playsInline: true,
-          preload: 'metadata', poster: film.poster, src: film.video, width: film.width, height: film.height,
+          preload: 'none', poster: film.poster, src: film.video, width: film.width, height: film.height,
           'aria-labelledby': 'film-' + film.id, onTimeUpdate: updateCover, onPlaying: updateCover,
           onLoadedData: updateCover, onSeeked: updateCover, onError: updateCover }),
         h('a', {
