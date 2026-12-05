@@ -7,8 +7,8 @@ description: Diagnostica build e execução do repositório HIPOCAMPO, seus HTML
 
 ## Fatos do repositório e evolução local
 - Projeto GitHub `santosrangelbeatriz/hipocampo`.
-- Diretório da aplicação: `Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo/`.
-- Existe também `Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo.html` (HTML independente).
+- Diretório da aplicação: `hipocampo/`.
+- Existe também `hipocampo/hipocampo.html` (HTML independente).
 - Versão original do `hipocampo/index.html` referenciava `/src/main.js` ausente da árvore GitHub inicial; Live Server mostra HTML sem estilos quando assets/script ausentes.
 - Em capturas posteriores do workspace aparecem `public/assets/index-*.css`, JS da aplicação e JS da instalação 3D, `scripts/`, `server.mjs`, `dist/` e SquidBoy; NÃO presuma que todos estejam commitados no remoto.
 
