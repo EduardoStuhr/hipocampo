@@ -108,7 +108,7 @@ def run(p):
     desktop = PROFILE == "desktop"
     proxy = {"server": os.environ["BROWSER_PROXY"], "bypass": "localhost,127.0.0.1"} if os.getenv("BROWSER_PROXY") else None
     if webkit:
-        browser = p.webkit.launch(proxy=proxy)
+        browser = p.webkit.launch(proxy=proxy, executable_path=os.getenv("WEBKIT_PATH"))
     else:
         browser = p.chromium.launch(proxy=proxy, executable_path=os.getenv("CHROMIUM_PATH"),
                                     ignore_default_args=["--disable-back-forward-cache"],

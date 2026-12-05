@@ -1,0 +1,59 @@
+"""Exercise the visible controls and the separate navigation surface on touch layouts."""
+import os
+from playwright.sync_api import sync_playwright
+
+
+def run(pw, webkit):
+    engine = pw.webkit if webkit else pw.chromium
+    path = os.getenv("WEBKIT_PATH" if webkit else "CHROMIUM_PATH")
+    browser = engine.launch(executable_path=path)
+    page = browser.new_page(**pw.devices["iPhone 13" if webkit else "Pixel 7"])
+    base = os.getenv("BASE_URL", "http://127.0.0.1:4173")
+    try:
+        for slug in ("ioio", "marta-clarisse", "jo"):
+            page.goto(base + "/#galeria-" + slug, wait_until="domcontentloaded")
+            panel = page.locator('[data-slug="' + slug + '"]')
+            video = panel.locator("video")
+            video.wait_for()
+            bar = panel.locator(".film-controls")
+            bar.get_by_role("button", name="Pausar", exact=True).wait_for(timeout=20000)
+            page.wait_for_function("""slug => {
+                const v = document.querySelector('[data-slug="'+slug+'"] video')
+                return v.currentTime > 0 && v.parentElement.classList.contains('has-picture')
+            }""", arg=slug)
+            assert page.locator(".film-screen").evaluate_all("vs=>vs.filter(v=>!v.paused).length") == 1
+            assert panel.locator(".film-poster").evaluate("e=>getComputedStyle(e).visibility") == "hidden"
+            page.keyboard.press("Shift")
+            y = page.evaluate("scrollY")
+            bar.get_by_role("button", name="Pausar", exact=True).tap()
+            progress = bar.get_by_role("slider")
+            for fraction in (.65, .2):
+                rect = progress.bounding_box()
+                page.touchscreen.tap(rect["x"] + rect["width"] * fraction, rect["y"] + rect["height"] / 2)
+                page.wait_for_function("""([slug,f])=>{
+                    const v=document.querySelector('[data-slug="'+slug+'"] video')
+                    return !v.seeking && Math.abs(v.currentTime/v.duration-f)<.06 && v.paused
+                }""", arg=[slug, fraction])
+            assert "/" in bar.locator(".film-time").inner_text()
+            assert abs(page.evaluate("scrollY") - y) < 3
+            bar.get_by_role("button", name="Reproduzir", exact=True).tap()
+            bar.get_by_role("button", name="Pausar", exact=True).wait_for()
+            if video.evaluate("v=>!!v.parentElement.requestFullscreen || !!v.webkitEnterFullscreen"):
+                bar.get_by_role("button", name="Tela cheia", exact=True).tap()
+                page.wait_for_function("document.fullscreenElement || [...document.querySelectorAll('video')].some(v=>v.webkitDisplayingFullscreen)")
+                page.evaluate("document.fullscreenElement ? document.exitFullscreen() : [...document.querySelectorAll('video')].find(v=>v.webkitDisplayingFullscreen).webkitExitFullscreen()")
+            panel.locator(".film-surface").tap(position={"x": 30, "y": 30})
+            page.wait_for_url("**/fotofilmes/" + slug + "*")
+            assert page.get_by_role("heading", name="Ficha técnica").count() == 1
+            assert page.locator(".credits .film-controls").count() == 1
+            assert page.locator(".opening .film-controls").count() == 0
+            page.get_by_role("link", name="Voltar à galeria").tap()
+            page.wait_for_function("slug=>location.hash==='#galeria-'+slug", arg=slug)
+            print(engine.name, slug, "OK", flush=True)
+    finally:
+        browser.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        run(pw, os.getenv("TEST_PROFILE") == "iphone")

@@ -62,7 +62,10 @@ writeFileSync(path.join(outputRoot, 'index.html'), output.replace(
 writeFileSync(path.join(outputRoot, 'media/jo.mp4'), readJoVideo())
 // Keep Ioiô's markup and player assets in step across deployments. Its
 // circular controller must always execute after the matching GSAP runtime.
+const controls = writeVersionedAsset('film-controls.js')
 const filmAssets = {
+  controlsStyle: writeVersionedAsset('film-controls.css'),
+  player: writeVersionedAsset('film-detail-player.js', assetText('film-detail-player.js').replace('./film-controls.js', './' + controls)),
   navigation: writeVersionedAsset('film-navigation.js'),
   opening: writeVersionedAsset('ioio-opening.js'),
   curtain: writeVersionedAsset('film-curtain.js', assetText('vendor/gsap.min.js') + '\n;\n' + assetText('film-curtain.js')),

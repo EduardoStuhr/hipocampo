@@ -172,6 +172,7 @@ export async function warmScene(renderer, scene, camera, signal, options) {
   options?.onProgress?.('warmup', 0, taskCount)
   try {
     await yieldScenePreparation(signal, options)
+    if (options?.stopWhen?.()) return
     renderer.setSize(64, 64, false)
     // First warm the depth/shadow passes with a cheap colour pass. Submitting
     // every lit material together stalls some GPUs even after compileAsync.
@@ -190,6 +191,7 @@ export async function warmScene(renderer, scene, camera, signal, options) {
         sliceStarted = performance.now()
       }
       signal?.throwIfAborted()
+      if (options?.stopWhen?.()) return
       object.visible = true
       object.frustumCulled = false
       renderer.render(scene, camera)

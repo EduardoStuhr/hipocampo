@@ -19,12 +19,12 @@
     }
     document.documentElement.classList.add('curtain-ready')
     let active = -1
-    let resume = false
+    let resume = !matchMedia('(prefers-reduced-motion: reduce)').matches
     let visible = false
     function playback() {
       if (active !== 0 || !visible || document.hidden) {
         if (!video.paused) { resume = true; video.pause() }
-      } else if (resume) {
+      } else if (resume && !video.dataset.manualPause) {
         resume = false
         video.play().catch(() => {})
       }
@@ -125,16 +125,23 @@
       let dock = 0
       let stride = 1
       let target = current
-      let upwardTravel = 0
+      let upwardGestures = 0
+      let gestureTravel = 0
+      let lastWheel = -Infinity
       let state = wasDocked ? 'loop' : 'opening'
+      function setState(next) {
+        state = next
+        document.documentElement.dataset.curtainState = next
+      }
+      setState(state)
       let alignment
       function align(destination, moving, settled) {
         alignment?.kill()
-        state = moving
+        setState(moving)
         const cursor = { y: scrollY }
         const finish = () => {
           window.scrollTo({ top: destination(), behavior: 'instant' })
-          state = settled
+          setState(settled)
         }
         if (reduced) { finish(); return }
         alignment = gsap.to(cursor, {
@@ -148,7 +155,7 @@
           stage.tabIndex = -1
           stage.focus({ preventScroll: true })
         }
-        upwardTravel = 0
+        upwardGestures = gestureTravel = 0
         align(() => dock, 'entering', 'loop')
       }
       const handlers = new AbortController()
@@ -209,35 +216,38 @@
       })
       document.addEventListener('visibilitychange', motionVisibility, { signal: handlers.signal })
       function exit() {
-        upwardTravel = 0
+        upwardGestures = gestureTravel = 0
         target = current
         opening.setAttribute('tabindex', '-1')
         opening.focus({ preventScroll: true })
         align(() => 0, 'leaving', 'opening')
       }
-      function engage(dy) {
+      function inEntryRegion(position) {
+        return position >= dock - frameHeight * .18 && position < dock + frameHeight * .5
+      }
+      function engage(dy, freshGesture) {
         if (suspended || document.hidden || document.fullscreenElement) return false
         if (state === 'leaving') {
           if (dy < 0) return true
           alignment?.kill()
-          state = 'opening'
+          setState('opening')
         }
         if (state === 'opening') {
           const remaining = dock - scrollY
-          if (dy <= 0 || remaining < -2 || dy < remaining - frameHeight * .16) return false
+          if (dy <= 0 || !(inEntryRegion(scrollY) || (remaining > 0 && dy >= remaining - frameHeight * .18))) return false
           enter()
           // Spend the approach on the document; give the panel a small
           // immediate response even if the wheel only crossed the threshold.
           dy = Math.max(Math.min(dy, 16), dy - Math.max(0, remaining))
         }
-        if (state === 'entering' && dy < 0) {
-          exit()
-          return true
+        if (freshGesture || dy > 0) gestureTravel = 0
+        if (dy > 0) upwardGestures = 0
+        if (dy < 0) {
+          const previous = gestureTravel
+          gestureTravel -= dy
+          if (previous < 18 && gestureTravel >= 18) upwardGestures++
         }
-        // Pixel distance works with line/page wheels, high-frequency pads and
-        // fingers. A continuous upward sweep can always reach the opening.
-        upwardTravel = dy < 0 ? upwardTravel - dy : 0
-        if (upwardTravel >= Math.max(120, Math.min(frameHeight * .42, 300))) {
+        if (upwardGestures === 3) {
           exit()
         } else {
           const limit = state === 'entering' ? stride * .22 : stride
@@ -247,16 +257,19 @@
         return true
       }
       on('wheel', e => {
-        if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return
+        if (e.target.closest?.('.film-controls') || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return
         const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)
-        if (e.cancelable && engage(dy)) e.preventDefault()
+        const fresh = e.timeStamp - lastWheel > 170
+        lastWheel = e.timeStamp
+        if (e.cancelable && engage(dy, fresh)) e.preventDefault()
       }, false)
       let touchY = null
       let touchX = 0
       let touchVelocity = 0
       let lastTouchTime = 0
       on('touchstart', e => {
-        touchY = e.touches.length === 1 ? e.touches[0].clientY : null
+        gestureTravel = 0
+        touchY = !e.target.closest?.('.film-controls') && e.touches.length === 1 ? e.touches[0].clientY : null
         touchX = e.touches[0].clientX
         touchVelocity = 0
         lastTouchTime = e.timeStamp
@@ -285,7 +298,7 @@
       on('keydown', e => {
         if ((state !== 'loop' && state !== 'entering') || e.altKey || e.ctrlKey || e.metaKey || document.fullscreenElement) return
         if (e.key === 'Escape') { e.preventDefault(); exit(); return }
-        if (e.target.closest('video,button,a,input')) return
+        if (e.target.closest('video,button,a,input,.film-controls')) return
         const steps = { ArrowUp: -1, PageUp: -1, ArrowDown: 1, PageDown: 1 }
         if (steps[e.key]) { e.preventDefault(); turn(steps[e.key] * stride) }
       }, false)
@@ -297,20 +310,30 @@
         lastY = position
         if (document.activeElement.closest('#film-nav')) {
           alignment?.kill()
-          state = 'opening'
+          setState('opening')
           return
         }
-        if (state === 'opening' && down && position >= dock - frameHeight * .16 && lastPosition < dock) enter()
+        if (state === 'opening' && down && (inEntryRegion(position) ||
+            (lastPosition < dock && position >= dock))) enter()
         // A scrollbar drag, keyboard navigation or native fling may leave
         // the dock. Yield to it instead of fighting each scroll event.
-        if (state === 'loop' && Math.abs(position - dock) > 2) state = 'opening'
+        if (state === 'loop' && Math.abs(position - dock) > 2) {
+          if (inEntryRegion(position)) enter()
+          else setState('opening')
+        }
       })
-      measure()
-      const sizes = new ResizeObserver(() => { measure(); paint() })
+      function syncLayout() {
+        measure()
+        paint()
+        if (state === 'opening' && scrollY > 0 && inEntryRegion(scrollY) &&
+            !document.activeElement.closest('#film-nav')) enter()
+      }
+      syncLayout()
+      const sizes = new ResizeObserver(syncLayout)
       sizes.observe(opening)
       sizes.observe(aperture)
       sizes.observe(journey.querySelector('.credit-copy'))
-      paint()
+      document.fonts?.ready.then(() => { if (!handlers.signal.aborted) syncLayout() })
       return () => {
         savedPhase = wrap(current)
         wasDocked = state === 'loop' || state === 'entering'
@@ -323,6 +346,7 @@
     return () => {
       prepare.disconnect()
       observer.disconnect(); controller.abort(); media.revert(); video.pause()
+      delete document.documentElement.dataset.curtainState
       document.documentElement.classList.remove('curtain-ready')
     }
   }

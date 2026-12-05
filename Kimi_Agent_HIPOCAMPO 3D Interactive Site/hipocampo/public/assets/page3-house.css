@@ -68,8 +68,8 @@
 .page3-preview-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .page3-preview-map img { position: absolute; object-fit: contain; }
 .page3-render { z-index: 1; opacity: 0; transition: opacity .35s ease; }
-#casa[data-house-state="ready"] .page3-render { opacity: 1; }
-#casa[data-house-state="ready"] .page3-preview { opacity: 0; }
+#casa.has-house-frame .page3-render { opacity: 1; }
+#casa.has-house-frame .page3-preview { opacity: 0; }
 #casa.is-house-outside:not(.is-reduced-motion) .page3-preview { visibility: hidden; }
 #casa.has-house-look .page3-render { pointer-events: auto; }
 .page3-caption { z-index: 2; }

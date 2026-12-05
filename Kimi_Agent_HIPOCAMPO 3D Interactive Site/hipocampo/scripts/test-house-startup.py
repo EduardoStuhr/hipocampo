@@ -90,7 +90,7 @@ async def main():
  async with async_playwright()as pw:
   options={'executable_path':os.environ['CHROMIUM_PATH']} if os.getenv('CHROMIUM_PATH') else {}
   b=await pw.chromium.launch(**options,headless=True,args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-  for name,opts in [('normal',{}),('unexpected-abort',{'mode':'abort-error'}),('timeout',{'mode':'timeout'}),('slow',{'mode':'slow'}),('texture-once',{'mode':'once'}),('persistent-fallback',{'mode':'persistent'}),('loss-warmup',{'mode':'loss'}),('loss-runtime',{'mode':'runtime'}),('mobile',{'mobile':True}),('reduced',{'reduced':True}),('cpu4x',{'cpu':4})]:
+  for name,opts in [('normal',{}),('unexpected-abort',{'mode':'abort-error'}),('timeout',{'mode':'timeout'}),('slow',{'mode':'slow'}),('texture-once',{'mode':'once'}),('persistent-fallback',{'mode':'persistent'}),('loss-warmup',{'mode':'loss'}),('loss-runtime',{'mode':'runtime'}),('mobile',{'mobile':True}),('reduced',{'reduced':True}),('cpu4x',{'cpu':4}),('cpu6x',{'cpu':6})]:
    if not os.getenv('HOUSE_TEST_CASES') or name in os.environ['HOUSE_TEST_CASES'].split(','): await run(b,name,**opts)
   await b.close()
 asyncio.run(main())
