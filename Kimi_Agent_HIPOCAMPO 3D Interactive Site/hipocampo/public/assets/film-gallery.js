@@ -9,10 +9,19 @@ function watchGallery(track, measure, sync) {
   let frame = 0
   let near = false
   let dirty = true
+  let trackTop = 0
+  let height = 0
   function render() {
     frame = 0
-    if (dirty) { measure(); dirty = false }
-    sync(track.getBoundingClientRect())
+    if (dirty) {
+      measure()
+      const bounds = track.getBoundingClientRect()
+      trackTop = scrollY + bounds.top
+      height = bounds.height
+      dirty = false
+    }
+    const top = trackTop - scrollY
+    sync({ top, bottom: top + height })
   }
   function schedule() {
     if (near && !frame) frame = requestAnimationFrame(render)
@@ -27,7 +36,7 @@ function watchGallery(track, measure, sync) {
   }, { rootMargin: '100% 0px' })
   visibility.observe(track)
   const sizes = new ResizeObserver(invalidate)
-  for (const el of [track, track.previousElementSibling, ...track.querySelectorAll('.film-stage,.film-layer')]) sizes.observe(el)
+  for (const el of [document.body, track, track.previousElementSibling, ...track.querySelectorAll('.film-stage,.film-layer')]) sizes.observe(el)
   ScrollTrigger.addEventListener('refresh', invalidate)
   window.addEventListener('resize', invalidate)
   document.addEventListener('visibilitychange', schedule)
@@ -128,29 +137,29 @@ function animateFilms(track) {
       target.id = id
     })
     if (!context.conditions.scrubbed) {
-      if (context.conditions.phoneMotion) {
-        for (const panel of panels) {
-          gsap.fromTo(panel, { opacity: .78 }, {
-            opacity: 1, ease: 'none',
-            scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 65%', scrub: true },
-          })
-        }
-      }
       // Without the pinned stage, pick the visible film closest to the viewport center.
       let frames = []
       const stopWatching = watchGallery(track, () => {
         measureHeader()
         const top = track.getBoundingClientRect().top
-        frames = videos.map(video => {
+        frames = videos.map((video, i) => {
           const rect = video.getBoundingClientRect()
-          return { video, top: rect.top - top, height: rect.height }
+          return { video, panel: panels[i], panelTop: panels[i].getBoundingClientRect().top - top, top: rect.top - top, height: rect.height }
         })
       }, bounds => {
         updateHeader(bounds)
         const center = window.innerHeight / 2
         let nearest = null
         let shortest = Infinity
-        for (const { video, top, height } of frames) {
+        for (const frame of frames) {
+          const { video, top, height } = frame
+          if (context.conditions.phoneMotion) {
+            const progress = gsap.utils.clamp(0, 1, (innerHeight - bounds.top - frame.panelTop) / (.35 * innerHeight))
+            if (progress !== frame.progress) {
+              frame.panel.style.opacity = .78 + .22 * progress
+              frame.progress = progress
+            }
+          }
           const start = bounds.top + top
           const distance = Math.abs(start + height / 2 - center)
           if (start + height > center * .85 && start < center * 1.15 && distance < shortest) {
@@ -160,7 +169,11 @@ function animateFilms(track) {
         }
         selectVideo(nearest)
       })
-      return () => { stopWatching(); selectVideo(null) }
+      return () => {
+        stopWatching()
+        panels.forEach(panel => panel.style.removeProperty('opacity'))
+        selectVideo(null)
+      }
     }
     track.classList.add('is-scrubbed')
     const layers = panels.map(panel => panel.querySelector('.film-layer'))
