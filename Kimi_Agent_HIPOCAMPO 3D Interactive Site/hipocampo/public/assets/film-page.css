@@ -122,3 +122,29 @@ nav small { display: block; font-size: .85rem; }
 
 /* Keep a slow or blocked script from expanding a document beyond the viewport. */
 html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
+
+/* Keep the longer title and the full credit list inside the editorial frame. */
+.opening--marta-clarisse h1 {
+  font-size: min(13vw, 27svh);
+  max-width: 93%;
+  line-height: 1.05;
+}
+.immersive--marta-clarisse .slide {
+  --sheet-width: 100%;
+}
+.curtain-ready .immersive--marta-clarisse .slide {
+  margin-inline: auto;
+  left: 0;
+  right: 0;
+}
+@media (min-width: 769px) and (max-height: 860px) {
+  .immersive--marta-clarisse .credit-copy { padding: .5rem 1rem 2.4rem; }
+  .immersive--marta-clarisse dl > div { margin-top: .45rem; }
+}
+@media (min-width: 769px) and (max-height: 650px) {
+  .immersive--marta-clarisse dl { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1rem; }
+}
+@media (max-width: 768px) {
+  .opening--marta-clarisse { aspect-ratio: 16 / 9; }
+  .opening--marta-clarisse h1 { font-size: min(13vw, 21svh); }
+}
