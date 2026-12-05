@@ -317,6 +317,12 @@ export function createHouseInterior({ scene, door, facade, doorway, unit, pieces
     prepareStaticLighting: (signal, onProgress) => staticLighting.prepare(signal, onProgress),
     staticLightingDirty: () => staticLighting.isDirty(),
     isSettled: () => pendulums.every(p => Math.abs(p.velocity) < .001 && Math.abs(p.angle - (p.rest || 0)) < .0005),
+    setShadowSize(size) {
+      if (daylight.shadow.mapSize.x === size) return
+      daylight.shadow.mapSize.set(size, size)
+      daylight.shadow.map?.dispose()
+      daylight.shadow.map = null
+    },
     setPaper(color) { exitMaterial.color.copy(color) },
     resize(aspect) {
       const nextWidth = aspect < .8 ? 3.65 : width

@@ -8,7 +8,11 @@ backLink.addEventListener('click', event => {
   const previous = navigation?.entries().find(entry => entry.index === navigation.currentEntry.index - 1)
   if (previous?.url !== backLink.href) return
   event.preventDefault()
-  history.back()
+  // Unlike history.back(), traversal by key reports an aborted request.
+  // Keep the deep link usable when the cached Home entry cannot be restored.
+  navigation.traverseTo(previous.key).committed.catch(() => {
+    if (document.visibilityState !== 'hidden') location.assign(backLink.href)
+  })
 })
 
 window.addEventListener('pagehide', () => {

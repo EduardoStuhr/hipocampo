@@ -8,7 +8,7 @@ import { createHouseInterior } from './house-interior.js?v=quadro-entrada-1'
 import { fitHouseDoorway } from './house-doorway.js?v=door-fit-1'
 import { createHouseLook } from './house-look.js?v=phone-gestures-1'
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
-import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js?v=house-gpu-2'
+import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js?v=house-staged-upload'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -29,6 +29,11 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const lerp = (a, b, t) => a + (b - a) * t
 const setOpacity = (element, value) => { const opacity = String(value); if (element.style.opacity !== opacity) element.style.opacity = opacity }
+
+function updateCaptions(a, b, p) {
+  setOpacity(a, smooth(.015, .05, p) * (1 - smooth(.15, .20, p)))
+  setOpacity(b, smooth(.23, .27, p) * (1 - smooth(.31, .34, p)))
+}
 
 function buildSection() {
   const section = document.createElement('section')
@@ -72,7 +77,7 @@ async function mount(section, controller, onFailure, onProgress) {
   controller.signal.addEventListener('abort', cancelled, { once: true })
   try {
   const manifest = await untilAborted(loadManifest(), controller.signal)
-  const preparationOptions = { isUrgent: () => {
+  const preparationOptions = { allowDuringScroll: true, isUrgent: () => {
     const rect = section.getBoundingClientRect()
     return rect.top < innerHeight && rect.bottom > 0
   }, onProgress }
@@ -93,7 +98,13 @@ async function mount(section, controller, onFailure, onProgress) {
     renderer.dispose()
     renderer.forceContextLoss()
   })
-  const renderBudget = createRenderBudget(renderer)
+  const renderBudget = createRenderBudget(renderer, {
+    minPixelRatio: .55,
+    onQualityChange: ({ shadowSize }) => {
+      archive.setShadowSize(shadowSize)
+      renderer.shadowMap.needsUpdate = true
+    },
+  })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = .95
@@ -162,6 +173,8 @@ async function mount(section, controller, onFailure, onProgress) {
     const seed = Math.sin(i * 91.7) * 0.5 + 0.5
     return { d, group, mesh, mat, center, anchorLocal, house, dir: dir.normalize(), phase: i * 0.73, seed }
   })
+  const exteriorTextures = textureReady.slice()
+  const uploadedExterior = new Set()
   const housePiece = pieces.find((p) => p.d.tipo === 'casa')
   const others = pieces.filter((p) => p !== housePiece)
 
@@ -263,8 +276,9 @@ async function mount(section, controller, onFailure, onProgress) {
   }
 
   let target = 0, progress = 0, visible = false, raf = 0, lastFrame = 0
-  let page3Intersecting = false, staticDirty = true, prepared = false
+  let page3Intersecting = false, staticDirty = true, prepared = false, canDraw = false
   let lastInteraction = performance.now()
+  let hasDrawn = false
   const wake = () => {
     staticDirty = true
     lastInteraction = performance.now()
@@ -282,7 +296,7 @@ async function mount(section, controller, onFailure, onProgress) {
     trigger: section, start: 'top top', end: 'bottom bottom',
     onUpdate: (st) => {
       target = houseScrollProgress(st.progress)
-      if (prepared) updateRenderActivity()
+      if (canDraw) updateRenderActivity()
       if (target <= 0.0005 && !reduced) {
         setMapCovered(false)
         canvas.style.opacity = '0'
@@ -292,7 +306,7 @@ async function mount(section, controller, onFailure, onProgress) {
       target = houseScrollProgress(st.progress)
       measureStart()
       updatePaperColor()
-      if (prepared) wake()
+      if (canDraw) wake()
     },
   })
   disposers.push(() => { scroll.kill(); cancelAnimationFrame(raf); setMapCovered(false) })
@@ -439,13 +453,14 @@ async function mount(section, controller, onFailure, onProgress) {
     renderer.setClearColor(0xffffff, reduced ? 1 : smooth(0.0, 0.05, p))
 
     // Disjoint intervals prevent the two phrases from cross-fading over each other.
-    setOpacity(capA, reduced ? 0 : smooth(.015, .05, p) * (1 - smooth(.15, .20, p)))
-    setOpacity(capB, reduced ? 0 : smooth(.23, .27, p) * (1 - smooth(.31, .34, p)))
+    updateCaptions(capA, capB, reduced ? 0 : p)
     renderer.toneMappingExposure = lerp(.95, 1.35, leave)
     if (!reduced && p >= .995) {
       renderer.setClearColor(exitPaper, 1)
       renderer.clear()
     } else renderer.render(scene, camera)
+    hasDrawn = true
+    section.classList.add('has-house-frame')
     if (reduced || target > 0.0005) {
       setOpacity(canvas, reduced ? 1 : 1 - smooth(.97, 1, p))
       if (!reduced) setMapCovered(true)
@@ -460,25 +475,9 @@ async function mount(section, controller, onFailure, onProgress) {
     }
   }
 
-  // Race all preparation against cancellation, including a hung image or shader.
-  await untilAborted((async () => {
-    onProgress('textures', loadedTextures, textureReady.length)
-    await Promise.all(textureReady)
-    await archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total))
-    await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 1 })
-    await yieldScenePreparation(controller.signal, preparationOptions)
-    const warmupCamera = camera.clone()
-    warmupCamera.position.set(0, 0, fitZ())
-    warmupCamera.lookAt(0, 0, 0)
-    scene.updateMatrixWorld(true)
-    await warmScene(renderer, scene, warmupCamera, controller.signal, { ...preparationOptions, batchWarmup: true })
-  })(), controller.signal)
-  controller.signal.throwIfAborted()
-  resize()
-  prepared = true
   const updateRenderActivity = () => {
     const wasVisible = visible
-    visible = prepared && page3Intersecting && !document.hidden && heroFinished() && (reduced || target > .0005)
+    visible = canDraw && page3Intersecting && !document.hidden && heroFinished() && (reduced || target > .0005)
     setPointerListening(visible && !reduced)
     if (visible && !wasVisible) {
       // The reading map is sticky. Capture its actual position once at the
@@ -495,6 +494,9 @@ async function mount(section, controller, onFailure, onProgress) {
     if (!visible) look.suspend()
     if (!visible || reduced) setMapCovered(false)
   }
+  const bounds = section.getBoundingClientRect()
+  page3Intersecting = bounds.bottom > 0 && bounds.top < innerHeight
+  updateRenderActivity()
   const page3Observer = new IntersectionObserver((entries) => {
     page3Intersecting = entries[0].isIntersecting
     updateRenderActivity()
@@ -517,6 +519,48 @@ async function mount(section, controller, onFailure, onProgress) {
   }
   motionPreference.addEventListener('change', changeMotion)
   disposers.push(() => motionPreference.removeEventListener('change', changeMotion))
+  // Race all preparation against cancellation, including a hung image or shader.
+  await untilAborted((async () => {
+    onProgress('textures', loadedTextures, textureReady.length)
+    // The facade can move as soon as its own textures and lighting are ready.
+    // Archive photos, material compilation and warm-up continue independently.
+    const firstFrame = Promise.all([
+      Promise.all(exteriorTextures),
+      archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total)),
+    ]).then(async ([textures]) => {
+      // Stage the exterior uploads before the first interactive render.
+      // Yield after each submission to let the scroll-driven preview paint.
+      for (const texture of textures) {
+        await yieldScenePreparation(controller.signal, preparationOptions)
+        controller.signal.throwIfAborted()
+        renderer.initTexture(texture)
+        uploadedExterior.add(texture)
+      }
+      controller.signal.throwIfAborted()
+      canDraw = true
+      updateRenderActivity()
+    })
+    await Promise.all([firstFrame, ...textureReady])
+    await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 2, uploadedTextures: uploadedExterior })
+    await yieldScenePreparation(controller.signal, preparationOptions)
+    const warmupCamera = camera.clone()
+    warmupCamera.position.set(0, 0, fitZ())
+    warmupCamera.lookAt(0, 0, 0)
+    scene.updateMatrixWorld(true)
+    // An actual visible frame exercises the pipelines. Never resize or mask a
+    // live scene to render the offscreen samples.
+    if (!page3Intersecting && !hasDrawn) {
+      canDraw = false
+      updateRenderActivity()
+      await warmScene(renderer, scene, warmupCamera, controller.signal, {
+        ...preparationOptions, batchWarmup: true, stopWhen: () => page3Intersecting,
+      })
+    }
+  })(), controller.signal)
+  controller.signal.throwIfAborted()
+  resize()
+  prepared = canDraw = true
+  updateRenderActivity()
   // Preparation changes no document geometry. Refreshing all pinned sections
   // here used to force layout in the middle of the first scroll.
   ScrollTrigger.update()
@@ -532,6 +576,11 @@ async function mount(section, controller, onFailure, onProgress) {
 }
 
 function populatePreview(section, manifest) {
+  const fragments = []
+  const facade = manifest.pieces.find(piece => piece.tipo === 'casa')
+  const profile = fitHouseDoorway(facade, UNIT, (x, y) => new THREE.Vector3(x / UNIT, -y / UNIT, 0))
+  const doorX = profile.center.x * UNIT / manifest.width
+  const eyeY = -(profile.floorY + 1.55) * UNIT / manifest.height
   const preview = section.querySelector('.page3-preview')
   const map = document.createElement('div')
   map.className = 'page3-preview-map'
@@ -552,6 +601,7 @@ function populatePreview(section, manifest) {
     }
     const image = document.createElement('img')
     image.src = piece.src
+    image.decode().catch(() => {})
     image.alt = ''
     image.decoding = 'async'
     image.draggable = false
@@ -560,9 +610,18 @@ function populatePreview(section, manifest) {
       width: `${piece.w / manifest.width * 100}%`, height: `${piece.h / manifest.height * 100}%`,
     })
     map.append(image)
+    if (piece !== facade) {
+      const x = piece.center.xPct - 50, y = piece.center.yPct - 50
+      const length = Math.hypot(x * manifest.width, y * manifest.height) || 1
+      const seed = .5 + .5 * Math.sin(manifest.pieces.indexOf(piece) * 91.7)
+      const spread = (1.2 + seed * 2.4) * 90
+      fragments.push({ image, x: spread * x / length, y: spread * y / length, angle: -(seed - .5) * .6 })
+    }
   }
   map.prepend(svg)
   preview.replaceChildren(map)
+  return { map, svg, fragments, facade, doorX, eyeY, mapHeight: manifest.height }
+
 }
 
 function init() {
@@ -575,13 +634,31 @@ function init() {
   // Keep the existing artwork on screen until WebGL can take over. This layer
   // uses cached small map images; it never blocks scrolling or adds UI copy.
   let previewGeometry = null
+  let previewArtwork
   let previewWasActive = false
-  const positionPreview = progress => {
-    const map = section.querySelector('.page3-preview-map')
-    if (!map || !previewGeometry) return
-    const g = previewGeometry, t = smooth(0, .18, progress)
-    const scale = Math.min(innerWidth * .72, innerHeight * .8 * 671 / 960) / g.width
-    map.style.transform = `translate(${(innerWidth / 2 - g.left - g.width / 2) * t}px, ${(innerHeight / 2 - g.top - g.height / 2) * t}px) scale(${lerp(1, scale, t)})`
+  const capA = section.querySelector('.page3-caption--a'), capB = section.querySelector('.page3-caption--b')
+  const positionPreview = p => {
+    if (!previewArtwork || !previewGeometry || section.classList.contains('has-house-frame')) return
+    const { map, svg, fragments, facade, doorX, eyeY, mapHeight } = previewArtwork
+    const g = previewGeometry
+    const focus = smooth(0, .34, p), approach = smooth(.11, .34, p)
+    const spread = smooth(.02, .35, p), fade = 1 - smooth(.24, .42, p)
+    // Project the original collage around its photographed doorway as the
+    // camera approaches. All measurements come from the last layout pass.
+    const focal = g.vh / (2 * Math.tan(THREE.MathUtils.degToRad(lerp(42, g.vw < 760 ? 64 : 48, smooth(.12, .43, p))) / 2))
+    const unitScale = g.height / mapHeight * UNIT
+    const zoom = focal / (lerp(focal / unitScale, 4.8, focus) * unitScale)
+    const x = lerp(facade.center.xPct / 100, doorX, approach)
+    const y = lerp(facade.center.yPct / 100, eyeY, approach)
+    const dx = lerp(g.left + g.width / 2 - g.vw / 2, (.5 - x) * g.width, focus) * zoom
+    const dy = lerp(g.top + g.height / 2 - g.vh / 2, (.5 - y) * g.height, focus) * zoom
+    map.style.transform = `translate3d(${g.vw / 2 - g.left - g.width / 2 + dx}px,${g.vh / 2 - g.top - g.height / 2 + dy}px,0) scale(${zoom})`
+    for (const f of fragments) {
+      f.image.style.transform = `translate3d(${f.x * g.width * spread}px,${f.y * g.height * spread}px,0) rotate(${f.angle * spread}rad)`
+      setOpacity(f.image, fade)
+    }
+    setOpacity(svg, 1 - smooth(.14, .32, p))
+    updateCaptions(capA, capB, p)
   }
   const measurePreview = () => {
     const previewMap = section.querySelector('.page3-preview-map')
@@ -596,7 +673,7 @@ function init() {
     const top = style.position === 'sticky'
       ? Math.min(Number.parseFloat(style.top) || 0, innerHeight - height)
       : r.top - section.getBoundingClientRect().top + (r.height - height) / 2
-    previewGeometry = { width, height, left, top }
+    previewGeometry = { width, height, left, top, vw: innerWidth, vh: innerHeight }
     Object.assign(previewMap.style, { width: `${width}px`, height: `${height}px`, left: `${left}px`, top: `${top}px` })
     positionPreview(previewScroll?.progress || 0)
   }
@@ -605,7 +682,7 @@ function init() {
     if (active && !previewWasActive) measurePreview()
     previewWasActive = active
     section.classList.toggle('is-house-outside', st.progress <= .0005 || st.progress >= .97)
-    if (section.dataset.houseState !== 'ready') positionPreview(st.progress)
+    positionPreview(st.progress)
   }
   let previewScroll
   const ensurePreviewScroll = () => {
@@ -626,14 +703,13 @@ function init() {
     active?.abort()
     if (preparation.inspect().disposed) preparation = createHousePreparation(project)
     preparation.retry()
-    section.innerHTML = buildSection().innerHTML
+    if (attempt) {
+      // A lost WebGL context requires a fresh canvas. Keep the decoded artwork.
+      section.querySelector('.page3-canvas').replaceWith(buildSection().querySelector('.page3-canvas'))
+      section.classList.remove('has-house-frame')
+    }
     section.dataset.houseState = 'loading'
     const controller = active = new AbortController()
-    loadManifest().then(manifest => {
-      if (active !== controller || controller.signal.aborted) return
-      populatePreview(section, manifest)
-      measurePreview()
-    }).catch(() => {})
     ensurePreviewScroll()
     // A finite deadline covers stalled fetches, image decoding and shader compilation.
     deadline = armDeadline(controller)
@@ -644,7 +720,9 @@ function init() {
       window.clearTimeout(deadline)
       controller.abort(error)
       section.querySelector('.page3-canvas').style.opacity = '0'
+      section.classList.remove('has-house-frame')
       section.dataset.houseState = 'error'
+      positionPreview(previewScroll.progress)
       if (attempt++ < 1) retryTimer = window.setTimeout(start, 600)
       else preparation.dispose()
     }
@@ -661,6 +739,7 @@ function init() {
     window.clearTimeout(deadline)
     if (event.persisted) return
     approach.disconnect()
+    window.removeEventListener('resize', measurePreview)
     window.clearTimeout(retryTimer)
     active?.abort()
     preparation.dispose()
@@ -677,13 +756,14 @@ function init() {
   // Populate the non-WebGL artwork immediately, but defer renderer creation,
   // HD textures and shader compilation until the preceding chapter approaches.
   section.dataset.houseState = 'pending'
-  loadManifest().then(manifest => { populatePreview(section, manifest); measurePreview() }).catch(() => {})
+  loadManifest().then(manifest => { previewArtwork = populatePreview(section, manifest); measurePreview() }).catch(() => {})
   ensurePreviewScroll()
   const approach = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting) || active) return
     approach.disconnect()
     start()
   }, { rootMargin: `${Math.round(innerHeight)}px 0px` })
+  approach.observe(project)
   approach.observe(section)
   return true
 }

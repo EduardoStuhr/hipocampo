@@ -66,6 +66,10 @@ assert.ok(islands.calls.every(r => r >= .65 && r <= 1))
 islands.tick(16.7, 1800)
 assert.equal(islands.budget.inspect().pixelRatio, 1, 'recovery must respect configured maximum')
 
+window.devicePixelRatio = 1
+const desktop = fixture({ minPixelRatio: .55 })
+desktop.tick(40, 300)
+assert.equal(desktop.budget.inspect().pixelRatio, .55, 'a standard-density display must reach the low tier')
 window.devicePixelRatio = .6
 islands.budget.resize(800, 600)
 islands.tick(100, 90)

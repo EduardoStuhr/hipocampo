@@ -15,10 +15,16 @@ async def run(browser,name,mode='',mobile=False,reduced=False,cpu=1):
  p=await c.new_page();errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
  await p.add_init_script("window.__renderers=[]")
  async def instrument(route):
-  res=await route.fetch();body=(await res.text()).replace('  const renderBudget = createRenderBudget(renderer)', '  window.__renderers.push(renderer);\n  const renderBudget = createRenderBudget(renderer)', 1)
+  res=await route.fetch();body=(await res.text()).replace('  const renderBudget = createRenderBudget(', '  window.__renderers.push(renderer);\n  const renderBudget = createRenderBudget(', 1)
   if mode=='abort-error': body=body.replace('    await prepareSceneMaterials(', "    if (!window.__abortOnce) { window.__abortOnce = true; throw new DOMException('Injected preparation abort', 'AbortError') }\n    await prepareSceneMaterials(",1)
   await route.fulfill(response=res,body=body)
  await p.route('**/assets/page3-house.js?*',instrument)
+ release_exterior=asyncio.Event()
+ if mode=='bridge':
+  async def hold_exterior(route):
+   await release_exterior.wait()
+   await route.continue_()
+  await p.route('**/images/map/peca-01-hd.webp',hold_exterior)
  calls=0;allow=False
  async def texture(route):
   nonlocal calls
@@ -31,6 +37,10 @@ async def run(browser,name,mode='',mobile=False,reduced=False,cpu=1):
   await p.add_init_script('''(()=>{let used=false;const original=window.setTimeout;window.setTimeout=function(fn,ms,...args){if(ms===45000&&!used){used=true;ms=1800}return original.call(this,fn,ms,...args)}})()''')
  if mode=='loss':
   await p.add_init_script('''(()=>{let used=false;const P=WebGL2RenderingContext.prototype,original=P.clientWaitSync;P.clientWaitSync=function(...args){if(!used&&this.canvas.className==='page3-canvas'){used=true;setTimeout(()=>this.getExtension('WEBGL_lose_context').loseContext(),0);return this.TIMEOUT_EXPIRED}return original.apply(this,args)}})()''')
+ if mode=='network':
+  cd=await c.new_cdp_session(p)
+  await cd.send('Network.enable')
+  await cd.send('Network.emulateNetworkConditions',{'offline':False,'latency':120,'downloadThroughput':500000,'uploadThroughput':125000})
  if cpu!=1:
   cd=await c.new_cdp_session(p);await cd.send('Emulation.setCPUThrottlingRate',{'rate':cpu})
  await p.goto(os.getenv('HOUSE_TEST_URL','http://127.0.0.1:4173/'),wait_until='domcontentloaded')
@@ -40,6 +50,20 @@ async def run(browser,name,mode='',mobile=False,reduced=False,cpu=1):
  await go(.6)
  await p.wait_for_function("window.__renderers.length>0")
  await p.wait_for_timeout(500)
+ if mode=='bridge':
+  await p.wait_for_selector('.page3-preview-map img',state='attached')
+  async def pose(at):
+   await go(at)
+   await p.wait_for_function("""at=>{
+    const section=document.querySelector('#casa'), stage=section.getBoundingClientRect()
+    return Math.abs(-stage.top/(stage.height-innerHeight)-at)<.01 && !section.classList.contains('has-house-frame')
+   }""",arg=at)
+   return await p.evaluate("""()=>{const map=document.querySelector('.page3-preview-map')
+    return [map.style.transform,map.querySelector('img').style.transform,Number(document.querySelector('.page3-caption--b').style.opacity)]}""")
+  first=await pose(.20);middle=await pose(.26);late=await pose(.30);reverse=await pose(.26)
+  assert first[:2]!=middle[:2] and middle[:2]!=late[:2] and middle==reverse,(first,middle,late,reverse)
+  assert first[2]==0 and late[2]>.95,(first,late)
+  release_exterior.set()
  if mode=='slow':
   await p.wait_for_timeout(1000)
   assert await p.locator('#casa').get_attribute('data-house-state')=='loading'
@@ -90,7 +114,7 @@ async def main():
  async with async_playwright()as pw:
   options={'executable_path':os.environ['CHROMIUM_PATH']} if os.getenv('CHROMIUM_PATH') else {}
   b=await pw.chromium.launch(**options,headless=True,args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-  for name,opts in [('normal',{}),('unexpected-abort',{'mode':'abort-error'}),('timeout',{'mode':'timeout'}),('slow',{'mode':'slow'}),('texture-once',{'mode':'once'}),('persistent-fallback',{'mode':'persistent'}),('loss-warmup',{'mode':'loss'}),('loss-runtime',{'mode':'runtime'}),('mobile',{'mobile':True}),('reduced',{'reduced':True}),('cpu4x',{'cpu':4})]:
+  for name,opts in [('normal',{}),('bridge',{'mode':'bridge'}),('unexpected-abort',{'mode':'abort-error'}),('timeout',{'mode':'timeout'}),('slow',{'mode':'slow'}),('texture-once',{'mode':'once'}),('persistent-fallback',{'mode':'persistent'}),('loss-warmup',{'mode':'loss'}),('loss-runtime',{'mode':'runtime'}),('mobile',{'mobile':True}),('reduced',{'reduced':True}),('cpu4x',{'cpu':4}),('cpu6x',{'cpu':6}),('slow-network',{'mode':'network'})]:
    if not os.getenv('HOUSE_TEST_CASES') or name in os.environ['HOUSE_TEST_CASES'].split(','): await run(b,name,**opts)
   await b.close()
 asyncio.run(main())

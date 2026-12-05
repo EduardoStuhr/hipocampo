@@ -50,7 +50,7 @@ room.root.traverse(o=>{
  assert.equal(o.material.stencilWrite,true)
  assert(fs.existsSync(new URL(`../public/images/house-backstage/${name.replace('house-backstage-','')}.webp`,import.meta.url)))
 })
-assert.deepEqual(backstage.map(t=>t.name).sort(),['house-backstage-bastidores-1','house-backstage-bastidores-1','house-backstage-bastidores-2','house-backstage-bastidores-3','house-backstage-bastidores-4','house-backstage-equipe'])
+assert.deepEqual(backstage.map(t=>t.name).sort(),['house-backstage-bastidores-1','house-backstage-bastidores-2','house-backstage-bastidores-3','house-backstage-bastidores-4','house-backstage-bastidores-quadro-entrada','house-backstage-equipe'])
 assert.deepEqual(backstage.map(t=>Math.round(t.z*20)/20).sort((a,b)=>a-b),[-11.15,-7.3,-7.3,-4.8,-3.4,-3.4])
 assert(backstage.some(t=>t.name==='house-backstage-bastidores-1'&&Math.abs(t.z+11.15)<.02))
 assert.deepEqual(client.map(t=>t.name).sort(),['house-client-photo-1','house-client-photo-2'])

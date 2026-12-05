@@ -56,7 +56,7 @@ export async function prepareSceneMaterials(renderer, scene, camera, textures, s
   scene.traverse(object => {
     const surfaces = (Array.isArray(object.material) ? object.material : [object.material]).filter(Boolean)
     surfaces.forEach(material => {
-      Object.values(material).forEach(value => { if (value?.isTexture) uploads.add(value) })
+      Object.values(material).forEach(value => { if (value?.isTexture && !options?.uploadedTextures?.has(value)) uploads.add(value) })
     })
     if (surfaces.some(material => !materials.has(material))) {
       objects.push(object)
@@ -172,6 +172,7 @@ export async function warmScene(renderer, scene, camera, signal, options) {
   options?.onProgress?.('warmup', 0, taskCount)
   try {
     await yieldScenePreparation(signal, options)
+    if (options?.stopWhen?.()) return
     renderer.setSize(64, 64, false)
     // First warm the depth/shadow passes with a cheap colour pass. Submitting
     // every lit material together stalls some GPUs even after compileAsync.
@@ -190,6 +191,7 @@ export async function warmScene(renderer, scene, camera, signal, options) {
         sliceStarted = performance.now()
       }
       signal?.throwIfAborted()
+      if (options?.stopWhen?.()) return
       object.visible = true
       object.frustumCulled = false
       renderer.render(scene, camera)
