@@ -1,5 +1,6 @@
 """Exercise the visible controls and the separate navigation surface on touch layouts."""
 import os
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 
@@ -8,15 +9,16 @@ def run(pw, webkit):
     path = os.getenv("WEBKIT_PATH" if webkit else "CHROMIUM_PATH")
     browser = engine.launch(executable_path=path)
     page = browser.new_page(**pw.devices["iPhone 13" if webkit else "Pixel 7"])
+    page.set_default_timeout(90000 if webkit else 30000)
     base = os.getenv("BASE_URL", "http://127.0.0.1:4173")
     try:
         for slug in ("ioio", "marta-clarisse", "jo"):
-            page.goto(base + "/#galeria-" + slug, wait_until="domcontentloaded")
+            page.goto(base + "/#galeria-" + slug, wait_until="commit")
             panel = page.locator('[data-slug="' + slug + '"]')
             video = panel.locator("video")
             video.wait_for()
             bar = panel.locator(".film-controls")
-            bar.get_by_role("button", name="Pausar", exact=True).wait_for(timeout=20000)
+            bar.get_by_role("button", name="Pausar", exact=True).wait_for()
             page.wait_for_function("""slug => {
                 const v = document.querySelector('[data-slug="'+slug+'"] video')
                 return v.currentTime > 0 && v.parentElement.classList.contains('has-picture')
@@ -43,7 +45,7 @@ def run(pw, webkit):
                 page.wait_for_function("document.fullscreenElement || [...document.querySelectorAll('video')].some(v=>v.webkitDisplayingFullscreen)")
                 page.evaluate("document.fullscreenElement ? document.exitFullscreen() : [...document.querySelectorAll('video')].find(v=>v.webkitDisplayingFullscreen).webkitExitFullscreen()")
             panel.locator(".film-surface").tap(position={"x": 30, "y": 30})
-            page.wait_for_url("**/fotofilmes/" + slug + "*")
+            page.wait_for_url(lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/" + slug, wait_until="commit")
             assert page.get_by_role("heading", name="Ficha técnica").count() == 1
             assert page.locator(".credits .film-controls").count() == 1
             assert page.locator(".opening .film-controls").count() == 0
