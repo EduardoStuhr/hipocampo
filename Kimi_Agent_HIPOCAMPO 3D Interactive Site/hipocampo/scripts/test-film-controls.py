@@ -58,8 +58,29 @@ def run(pw, webkit):
             page.locator(".credits .film-controls").wait_for(state="attached")
             assert page.locator(".credits .film-controls").count() == 1
             assert page.locator(".opening .film-controls").count() == 0
+            if not webkit and slug == "ioio":
+                # Exercise the actual Chromium traversal rejection path.
+                page.evaluate("""() => navigation.addEventListener('navigate', event => {
+                    if (event.navigationType === 'traverse') {
+                        window.__blockedReturn = true
+                        event.preventDefault()
+                    }
+                }, {once: true})""")
+                page.evaluate("""() => window.addEventListener('pagehide', () => {
+                    if (window.__blockedReturn) sessionStorage.setItem('returnFallbackTest', 'passed')
+                }, {once: true})""")
             page.get_by_role("link", name="Voltar à galeria").tap()
             page.wait_for_function("slug=>location.hash==='#galeria-'+slug", arg=slug)
+            if not webkit and slug == "ioio":
+                assert page.evaluate("sessionStorage.getItem('returnFallbackTest')") == "passed"
+            # Let this return reach its actual viewport target before
+            # starting the next film's independent navigation case.
+            page.wait_for_function("""slug => {
+                const film = document.querySelector('[data-slug="'+slug+'"] video')
+                if (!film) return false
+                const bounds = film.getBoundingClientRect()
+                return bounds.bottom > 0 && bounds.top < innerHeight
+            }""", arg=slug)
             print(engine.name, slug, "OK", flush=True)
     finally:
         browser.close()

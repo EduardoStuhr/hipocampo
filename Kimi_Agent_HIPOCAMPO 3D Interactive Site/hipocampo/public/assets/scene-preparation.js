@@ -56,7 +56,7 @@ export async function prepareSceneMaterials(renderer, scene, camera, textures, s
   scene.traverse(object => {
     const surfaces = (Array.isArray(object.material) ? object.material : [object.material]).filter(Boolean)
     surfaces.forEach(material => {
-      Object.values(material).forEach(value => { if (value?.isTexture) uploads.add(value) })
+      Object.values(material).forEach(value => { if (value?.isTexture && !options?.uploadedTextures?.has(value)) uploads.add(value) })
     })
     if (surfaces.some(material => !materials.has(material))) {
       objects.push(object)

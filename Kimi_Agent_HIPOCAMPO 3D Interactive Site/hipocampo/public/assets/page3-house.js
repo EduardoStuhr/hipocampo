@@ -8,7 +8,7 @@ import { createHouseInterior } from './house-interior.js?v=quadro-entrada-1'
 import { fitHouseDoorway } from './house-doorway.js?v=door-fit-1'
 import { createHouseLook } from './house-look.js?v=phone-gestures-1'
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
-import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js?v=house-gpu-2'
+import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js?v=house-staged-upload'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -174,6 +174,7 @@ async function mount(section, controller, onFailure, onProgress) {
     return { d, group, mesh, mat, center, anchorLocal, house, dir: dir.normalize(), phase: i * 0.73, seed }
   })
   const exteriorTextures = textureReady.slice()
+  const uploadedExterior = new Set()
   const housePiece = pieces.find((p) => p.d.tipo === 'casa')
   const others = pieces.filter((p) => p !== housePiece)
 
@@ -277,6 +278,7 @@ async function mount(section, controller, onFailure, onProgress) {
   let target = 0, progress = 0, visible = false, raf = 0, lastFrame = 0
   let page3Intersecting = false, staticDirty = true, prepared = false, canDraw = false
   let lastInteraction = performance.now()
+  let hasDrawn = false
   const wake = () => {
     staticDirty = true
     lastInteraction = performance.now()
@@ -457,6 +459,7 @@ async function mount(section, controller, onFailure, onProgress) {
       renderer.setClearColor(exitPaper, 1)
       renderer.clear()
     } else renderer.render(scene, camera)
+    hasDrawn = true
     section.classList.add('has-house-frame')
     if (reduced || target > 0.0005) {
       setOpacity(canvas, reduced ? 1 : 1 - smooth(.97, 1, p))
@@ -522,15 +525,23 @@ async function mount(section, controller, onFailure, onProgress) {
     // The facade can move as soon as its own textures and lighting are ready.
     // Archive photos, material compilation and warm-up continue independently.
     const firstFrame = Promise.all([
-      ...exteriorTextures,
+      Promise.all(exteriorTextures),
       archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total)),
-    ]).then(() => {
+    ]).then(async ([textures]) => {
+      // Stage the exterior uploads before the first interactive render.
+      // Yield after each submission to let the scroll-driven preview paint.
+      for (const texture of textures) {
+        await yieldScenePreparation(controller.signal, preparationOptions)
+        controller.signal.throwIfAborted()
+        renderer.initTexture(texture)
+        uploadedExterior.add(texture)
+      }
       controller.signal.throwIfAborted()
       canDraw = true
       updateRenderActivity()
     })
     await Promise.all([firstFrame, ...textureReady])
-    await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 6 })
+    await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 2, uploadedTextures: uploadedExterior })
     await yieldScenePreparation(controller.signal, preparationOptions)
     const warmupCamera = camera.clone()
     warmupCamera.position.set(0, 0, fitZ())
@@ -538,7 +549,7 @@ async function mount(section, controller, onFailure, onProgress) {
     scene.updateMatrixWorld(true)
     // An actual visible frame exercises the pipelines. Never resize or mask a
     // live scene to render the offscreen samples.
-    if (!page3Intersecting) {
+    if (!page3Intersecting && !hasDrawn) {
       canDraw = false
       updateRenderActivity()
       await warmScene(renderer, scene, warmupCamera, controller.signal, {

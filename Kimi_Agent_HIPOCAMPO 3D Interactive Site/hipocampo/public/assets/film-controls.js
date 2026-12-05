@@ -78,6 +78,13 @@ export function mountFilmControls(video, title) {
     try {
       const response = await fetch(source, { signal: request.controller.signal })
       if (!response.ok) throw new Error('Falha ao carregar o vídeo')
+      // The deployed films fit within this budget. A proxy with no range
+      // support must not turn an unknown or oversized response into a Blob.
+      const size = Number(response.headers.get('Content-Length'))
+      if (!(size > 0 && size <= 25 * 1024 * 1024)) {
+        await response.body?.cancel()
+        throw new Error('Busca indisponível nesta conexão')
+      }
       const bytes = await response.blob()
       if (request.controller.signal.aborted) return
       request.resume = !video.paused
@@ -185,7 +192,15 @@ export function mountFilmControls(video, title) {
     event.stopPropagation()
     closeExpanded()
   })
-  listen(window, 'pagehide', closeExpanded)
+  listen(window, 'pagehide', () => {
+    closeExpanded()
+    if (seekSource?.pending && !seekSource.url) {
+      seekSource.controller.abort()
+      seekSource = null
+      input.removeAttribute('aria-busy')
+      updateProgress()
+    }
+  })
   listen(document, 'fullscreenchange', syncScreen)
   listen(video, 'webkitbeginfullscreen', syncScreen)
   listen(video, 'webkitendfullscreen', () => { video.controls = false; syncScreen() })
