@@ -615,7 +615,10 @@ function init() {
     })
     updatePreviewRange(previewScroll)
   }
-  let active, retryTimer = 0, deadline = 0, attempt = 0, suspended = false
+  let active, retryTimer = 0, deadline = 0, attempt = 0
+  const armDeadline = controller => window.setTimeout(() => {
+    controller.abort(new Error('O carregamento da casa demorou mais que o esperado'))
+  }, 45000)
   const start = () => {
     window.clearTimeout(retryTimer)
     window.clearTimeout(deadline)
@@ -632,7 +635,7 @@ function init() {
     }).catch(() => {})
     ensurePreviewScroll()
     // A finite deadline covers stalled fetches, image decoding and shader compilation.
-    deadline = window.setTimeout(() => controller.abort(new Error('O carregamento da casa demorou mais que o esperado')), 45000)
+    deadline = armDeadline(controller)
     let failureHandled = false
     const failed = error => {
       if (failureHandled || active !== controller || (controller.signal.aborted && controller.signal.reason?.name === 'AbortError')) return
@@ -653,17 +656,20 @@ function init() {
       preparation.complete()
     }, failed)
   }
-  window.addEventListener('pagehide', () => {
-    suspended = true
-    window.clearTimeout(retryTimer)
+  window.addEventListener('pagehide', event => {
     window.clearTimeout(deadline)
+    if (event.persisted) return
+    approach.disconnect()
+    window.clearTimeout(retryTimer)
     active?.abort()
     preparation.dispose()
     previewScroll?.kill()
     previewScroll = null
   })
-  window.addEventListener('pageshow', () => {
-    if (suspended) { suspended = false; attempt = 0; start() }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && active && !active.signal.aborted && section.dataset.houseState === 'loading') {
+      deadline = armDeadline(active)
+    }
   })
   window.addEventListener('resize', measurePreview, { passive: true })
   // Populate the non-WebGL artwork immediately, but defer renderer creation,
@@ -677,7 +683,6 @@ function init() {
     start()
   }, { rootMargin: `${Math.round(innerHeight)}px 0px` })
   approach.observe(section)
-  window.addEventListener('pagehide', () => approach.disconnect())
   return true
 }
 

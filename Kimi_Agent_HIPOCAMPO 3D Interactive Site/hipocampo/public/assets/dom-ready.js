@@ -33,8 +33,11 @@
     }
   }
 
-  window.addEventListener('pagehide', () => {
+  const cleanup = event => {
+    if (event.persisted) return
+    window.removeEventListener('pagehide', cleanup)
     pending.clear()
     stopObserving()
-  }, { once: true })
+  }
+  window.addEventListener('pagehide', cleanup)
 })()

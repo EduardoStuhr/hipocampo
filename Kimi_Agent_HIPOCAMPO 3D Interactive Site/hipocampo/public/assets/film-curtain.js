@@ -268,6 +268,7 @@
         touchVelocity = dy / dt
         if (state === 'loop') gesture(dy)
       }, false)
+      on('touchcancel', () => { touchY = null; touchVelocity = 0; resetGesture() })
       on('touchend', () => {
         if (mobile && state === 'loop' && Math.abs(touchVelocity) > .18) {
           turn(Math.max(-frameHeight * .75, Math.min(frameHeight * .75, touchVelocity * 160)))
@@ -317,6 +318,9 @@
     }
   }
   let cleanup = mount()
-  window.addEventListener('pagehide', () => cleanup())
-  window.addEventListener('pageshow', e => { if (e.persisted) cleanup = mount() })
+  window.addEventListener('pagehide', () => {
+    cleanup?.()
+    cleanup = null
+  })
+  window.addEventListener('pageshow', e => { if (e.persisted && !cleanup) cleanup = mount() })
 })()

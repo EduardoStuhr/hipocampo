@@ -37,6 +37,9 @@
     }
   }
   let cleanup = mount()
-  window.addEventListener('pagehide', () => cleanup())
-  window.addEventListener('pageshow', e => { if (e.persisted) cleanup = mount() })
+  window.addEventListener('pagehide', () => {
+    cleanup?.()
+    cleanup = null
+  })
+  window.addEventListener('pageshow', e => { if (e.persisted && !cleanup) cleanup = mount() })
 })()
