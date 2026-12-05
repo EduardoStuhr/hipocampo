@@ -384,14 +384,20 @@ function initializeHeroMotion() {
   const entry = performance.getEntriesByType('navigation')[0]
   let filmHash = takeFilmReturn() || (entry?.type !== 'back_forward' && location.hash.startsWith('#galeria-') ? location.hash : '')
   let filmFrame = 0
+  let alignedPosition = null
   const alignFilm = () => {
     filmFrame = 0
     const target = document.getElementById(filmHash.slice(1))
-    if (!target || !target.closest('.film-track')) return
+    const track = target?.closest('.film-track')
+    if (!track) return
     const position = anchorPosition(target)
-    target.closest('.film-track').dispatchEvent(new Event('hipocampo:align-film'))
+    // A refresh with unchanged geometry must not undo subsequent scrolling,
+    // including scrolling initiated by assistive technology.
+    if (alignedPosition !== null && Math.abs(position - alignedPosition) < 1) return
+    track.dispatchEvent(new Event('hipocampo:align-film'))
     lenis.resize()
     lenis.scrollTo(position, { immediate: true })
+    alignedPosition = Math.abs(scrollY - position) < 2 ? position : null
     ScrollTrigger.update()
   }
   const scheduleFilm = () => {
@@ -401,6 +407,7 @@ function initializeHeroMotion() {
     if (hash.startsWith('#galeria-')) {
       activeAnchorTarget = null
       filmHash = hash
+      alignedPosition = null
       scheduleFilm()
       return true
     }
@@ -454,6 +461,7 @@ function initializeHeroMotion() {
   const clearAnchorLock = () => {
     cancelAnimationFrame(filmFrame)
     filmFrame = 0
+    alignedPosition = null
     filmHash = ''
     activeAnchorTarget = null
   }
@@ -517,6 +525,7 @@ function initializeHeroMotion() {
   })
 
   const onPageShow = event => {
+    alignedPosition = null
     if (!event.persisted) { scheduleFilm(); return }
     filmHash = takeFilmReturn()
     previousTick = null

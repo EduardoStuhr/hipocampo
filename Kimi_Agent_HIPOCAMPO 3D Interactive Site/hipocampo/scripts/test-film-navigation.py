@@ -142,7 +142,13 @@ def run(p):
                 cdp.send("Runtime.releaseObject", {"objectId": window_id})
         print(PROFILE, i+1, slug, round(error, 2), counts, flush=True)
         snapshots.append(counts)
-        if not desktop:
+        if desktop:
+            before = page.evaluate("scrollY")
+            page.mouse.wheel(0, 460)
+            page.wait_for_function("y => scrollY > y + 20", arg=before)
+            page.mouse.wheel(0, -460)
+            page.wait_for_timeout(650)
+        else:
             for delta, steps in ((185, 12), (-260, 4), (130, 5)):
                 before = page.evaluate("scrollY")
                 if webkit:
