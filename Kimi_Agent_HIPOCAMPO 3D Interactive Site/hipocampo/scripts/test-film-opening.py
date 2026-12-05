@@ -1,5 +1,6 @@
 """Verify cold autoplay, loop rollover and the accessible fallback."""
 import os
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 BASE = os.getenv("BASE_URL", "http://localhost:4173")
@@ -59,6 +60,7 @@ def test_opening(browser, profile, index, fault=None):
             fallback.click()
         page.wait_for_function(PLAYING)
         video = page.locator(".opening-motion")
+        opening_time = video.evaluate("v => v.currentTime")
         assert video.evaluate("v => v.muted && v.loop && v.hasAttribute('playsinline') && !v.controls")
         assert not page.get_by_role("button", name="Reproduzir vídeo de abertura").is_visible()
         assert page.evaluate("scrollY === 0")
@@ -68,12 +70,21 @@ def test_opening(browser, profile, index, fault=None):
         video.evaluate("v => { v.currentTime = v.duration - .35 }")
         page.wait_for_function("document.querySelector('.opening-motion').currentTime < 1")
         page.wait_for_function(PLAYING)
-        print(browser.browser_type.name, index, fault or "cold", "OK", flush=True)
+        print(SLUG, browser.browser_type.name, index, fault or "cold",
+              f"OK (currentTime={opening_time:.3f}s)", flush=True)
     finally:
         context.close()
 
 
-def test_neuza_journey(browser):
+JOURNEYS = {
+    "neuza": (["oculos.jpg", "caixa-musical.jpg", "cinzeiro.jpg", "retrato.jpg"], 5),
+    "tereza": (["camera-artesanal.jpg", "caderno.jpg", "camera-antiga.jpg", "costura.jpg", "retrato.png"], 20),
+}
+
+
+def test_journey(browser):
+    photos, cycles = JOURNEYS[SLUG]
+    count = len(photos) + 1
     context = browser.new_context(viewport={"width": 1366, "height": 768})
     try:
         page = context.new_page()
@@ -81,8 +92,17 @@ def test_neuza_journey(browser):
         page.wait_for_function(PLAYING)
         assert page.locator(".aperture img").evaluate_all(
             "images => images.map(img => img.getAttribute('src').split('/').pop())"
-        ) == ["oculos.jpg", "caixa-musical.jpg", "cinzeiro.jpg", "retrato.jpg"]
-        assert page.locator(".slide video").get_attribute("src") == "/media/neuza.mp4"
+        ) == photos
+        assert page.locator(".slide video").get_attribute("src") == f"/media/{SLUG}.mp4"
+        if SLUG == "tereza":
+            assert page.locator(".credit-copy dt").all_text_contents() == [
+                "Fotografia", "Edição de foto", "Montagem", "Narração e Captação de Som", "Grupo Idealizador",
+            ]
+            assert page.locator(".credit-copy dd").all_text_contents() == [
+                "Heloiza Miranda", "Heitor Lopes", "Heitor Lopes", "Guilherme Brandão",
+                "Beatriz Rangel e participação do grupo", "Sofia Lara", "Leon d'Ávila",
+                "Luanna Strelciunas", "Maria Clara Galasso", "Henrique Oliveira Silva", "Maria Gabriela Sanchez",
+            ]
         aligned = "document.documentElement.dataset.curtainState === 'loop'"
         active = "[...document.querySelectorAll('.slide')].findIndex(el => !el.inert)"
         page.mouse.wheel(0, 3200)
@@ -90,13 +110,21 @@ def test_neuza_journey(browser):
         page.wait_for_function("document.querySelector('.opening-motion').paused")
         assert page.evaluate("Math.abs(document.querySelector('.stage').getBoundingClientRect().top) < 2")
         assert page.locator(".slide .film-controls").count() == 1
-        for _ in range(25):
+        for step in range(cycles * count):
             current = page.evaluate(active)
+            upcoming = (current + 1) % count
             page.keyboard.press("PageDown")
-            page.wait_for_function(f"({active}) === {(current + 1) % 5}")
+            page.wait_for_function(f"({active}) === {upcoming}")
+            if upcoming and step < count:
+                # Offscreen slides are lazy-loaded. Check the real image
+                # when its slide reaches the centre of the aperture.
+                page.wait_for_function("""index => {
+                    const image = document.querySelectorAll('.slide')[index].querySelector('img');
+                    return image.complete && image.naturalWidth > 0;
+                }""", arg=upcoming)
         current = page.evaluate(active)
         page.keyboard.press("PageUp")
-        page.wait_for_function(f"({active}) === {(current - 1) % 5}")
+        page.wait_for_function(f"({active}) === {(current - 1) % count}")
         for gesture in range(3):
             page.mouse.wheel(0, -95)
             if gesture < 2:
@@ -106,7 +134,26 @@ def test_neuza_journey(browser):
         page.wait_for_function(PLAYING)
         page.mouse.wheel(0, 3200)
         page.wait_for_function(aligned)
-        print("neuza: 5 ciclos, rolagem reversa e retorno por 3 gestos OK", flush=True)
+        if SLUG == "tereza":
+            # Spread gradual wheel input across frames, then return to the gallery
+            # and enter again through the original Tereza card.
+            current = page.evaluate(active)
+            for _ in range(30):
+                page.mouse.wheel(0, 24)
+                page.wait_for_timeout(25)
+            page.wait_for_function(f"({active}) !== {current}")
+            assert page.evaluate(aligned)
+            page.get_by_role("link", name="Voltar à galeria").click()
+            page.wait_for_url("**/#galeria-tereza")
+            page.locator('[data-slug="tereza"] .film-surface').click()
+            page.wait_for_url(
+                lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/tereza",
+                wait_until="commit",
+            )
+            page.wait_for_function(PLAYING)
+            page.mouse.wheel(0, 3200)
+            page.wait_for_function(aligned)
+        print(f"{SLUG}: {cycles} ciclos, rolagem reversa e retorno por 3 gestos OK", flush=True)
     finally:
         context.close()
 
@@ -127,6 +174,6 @@ if __name__ == "__main__":
         if mode == "chromium":
             for fault in ("no-first-observation", "policy"):
                 test_opening(browser, profiles[0], 0, fault)
-        if mode == "chromium" and SLUG == "neuza":
-            test_neuza_journey(browser)
+        if mode == "chromium" and SLUG in JOURNEYS:
+            test_journey(browser)
         browser.close()

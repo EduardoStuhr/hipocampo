@@ -66,7 +66,19 @@ export const films = [
       'Sofia Lara', "Leon d'Ávila", 'Luanna Strelciunas', 'Maria Clara Galasso',
       'Henrique Oliveira Silva', 'Maria Gabriela Sanchez',
     ]),
-    video: '/media/tereza.mp4', poster: '/media/tereza-capa.webp',
+    opening: {
+      poster: '/media/tereza/abertura.webp',
+      width: 1920, height: 1080, alt: '',
+      video: '/media/tereza/abertura.mp4', preload: 'auto',
+    },
+    documents: [
+      { src: '/media/tereza/camera-artesanal.jpg', alt: 'Câmera artesanal em preto e branco', width: 2048, height: 1365 },
+      { src: '/media/tereza/caderno.jpg', alt: 'Caderno aberto com texto e desenho manuscritos', width: 2048, height: 1361 },
+      { src: '/media/tereza/camera-antiga.jpg', alt: 'Câmera antiga em preto e branco', width: 2047, height: 1262 },
+      { src: '/media/tereza/costura.jpg', alt: 'Materiais de costura, linhas e alfinetes', width: 2048, height: 1361 },
+      { src: '/media/tereza/retrato.png', alt: 'Fotografia antiga de um homem sentado com boné', width: 786, height: 1189 },
+    ],
+    video: '/media/tereza.mp4', poster: '/media/tereza-capa.webp', videoPreload: 'none',
   },
   {
     id: 'neuza', slug: 'neuza', title: 'Neuza', width: 960, height: 720,
