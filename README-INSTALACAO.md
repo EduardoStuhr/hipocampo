@@ -18,7 +18,7 @@ hipocampo-1/
 │       ├── hipocampo-3d-installation/SKILL.md
 │       ├── hipocampo-accessibility-qa/SKILL.md
 │       └── hipocampo-git-delivery/SKILL.md
-└── Kimi_Agent_HIPOCAMPO 3D Interactive Site/
+└── hipocampo/
 ```
 
 Codex e Antigravity reconhecem skills nesse diretório do repositório. Reinicie/recarregue a interface do agente se necessário. No Codex, experimente `$hipocampo-visual-fidelity` em uma solicitação para ativar a skill explicitamente.

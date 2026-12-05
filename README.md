@@ -13,7 +13,7 @@ Site editorial de fotografia que combina instalação interativa, ensaios e foto
 Com Node.js e npm instalados, execute a partir da raiz do repositório:
 
 ```bash
-cd "Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo"
+cd "hipocampo"
 npm ci
 npm run dev
 ```
@@ -22,6 +22,6 @@ Abra [localhost:8443](http://localhost:8443). O servidor local executa a versão
 
 ## Documentação
 
-- [Instalação 3D](Kimi_Agent_HIPOCAMPO%203D%20Interactive%20Site/hipocampo/docs/installation-3d.md)
-- [Inicialização das transições de rolagem](Kimi_Agent_HIPOCAMPO%203D%20Interactive%20Site/hipocampo/docs/scroll-startup.md)
+- [Instalação 3D](hipocampo/docs/installation-3d.md)
+- [Inicialização das transições de rolagem](hipocampo/docs/scroll-startup.md)
 - [Configuração das instruções de desenvolvimento](README-INSTALACAO.md)
