@@ -467,10 +467,11 @@ async function mount(section, controller, onFailure, onProgress) {
     await archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total))
     await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 1 })
     await yieldScenePreparation(controller.signal, preparationOptions)
-    camera.position.set(0, 0, fitZ())
-    camera.lookAt(0, 0, 0)
+    const warmupCamera = camera.clone()
+    warmupCamera.position.set(0, 0, fitZ())
+    warmupCamera.lookAt(0, 0, 0)
     scene.updateMatrixWorld(true)
-    await warmScene(renderer, scene, camera, controller.signal, { ...preparationOptions, batchWarmup: true })
+    await warmScene(renderer, scene, warmupCamera, controller.signal, { ...preparationOptions, batchWarmup: true })
   })(), controller.signal)
   controller.signal.throwIfAborted()
   resize()
@@ -668,6 +669,7 @@ function init() {
   })
   window.addEventListener('pageshow', event => {
     if (event.persisted && active && !active.signal.aborted && section.dataset.houseState === 'loading') {
+      window.clearTimeout(deadline)
       deadline = armDeadline(active)
     }
   })

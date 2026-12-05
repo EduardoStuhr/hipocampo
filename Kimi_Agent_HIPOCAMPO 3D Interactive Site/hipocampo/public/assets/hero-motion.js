@@ -279,7 +279,7 @@ function initializeHeroMotion() {
         onUpdate: (self) => {
           document.documentElement.classList.toggle(
             'hipocampo-transition-white',
-            self.progress >= 0.92,
+            self.progress >= 0.92 && self.progress < 1,
           )
           const nextHeroPinFinished = self.progress >= 0.999
           if (nextHeroPinFinished !== heroPinFinished) {
@@ -524,22 +524,33 @@ function initializeHeroMotion() {
     }
   })
 
+  let restoreFrame = 0
   const onPageShow = event => {
     alignedPosition = null
     if (!event.persisted) { scheduleFilm(); return }
-    filmHash = takeFilmReturn()
+    filmHash = takeFilmReturn() || filmHash
     previousTick = null
-    gsap.ticker.add(lenisTicker)
-    lenis.resize()
-    ScrollTrigger.refresh()
-    ScrollTrigger.update()
+    // History restores the viewport after pageshow. Discard any pre-navigation
+    // easing target before restarting the ticker against the restored scroll.
+    cancelAnimationFrame(restoreFrame)
+    restoreFrame = requestAnimationFrame(() => {
+      restoreFrame = 0
+      lenis.reset()
+      lenis.resize()
+      ScrollTrigger.refresh()
+      ScrollTrigger.update()
+      scheduleFilm()
+      gsap.ticker.add(lenisTicker)
+    })
   }
   const onVisibility = () => {
     previousTick = null
     if (document.hidden) { gsap.ticker.remove(lenisTicker); onPointerLeave() }
-    else gsap.ticker.add(lenisTicker)
+    else if (!restoreFrame) gsap.ticker.add(lenisTicker)
   }
   const cleanup = event => {
+    cancelAnimationFrame(restoreFrame)
+    restoreFrame = 0
     clearAnchorLock()
     if (event?.persisted) { gsap.ticker.remove(lenisTicker); previousTick = null; onPointerLeave(); return }
     gsap.ticker.remove(renderPointerEffect)
