@@ -54,7 +54,9 @@ export const films = [
   },
   {
     id: 'neuza', slug: 'neuza', title: 'Neuza', width: 960, height: 720,
-    credits: [],
+    credits: workshopCredits('Guilherme Brandão', 'Guilherme Brandão', [
+      'Clara Loureiro', 'Gabriel Rafael', 'Gabi Cella', 'Giulia Miranda', 'Joao Siqueira', 'Nicolly Novais',
+    ]),
     video: '/media/neuza.mp4', poster: '/media/neuza-capa.webp',
   },
 ]
