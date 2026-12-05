@@ -29,6 +29,16 @@
         video.play().catch(() => {})
       }
     }
+    // Decode the small document set in order as the reader approaches it.
+    const prepare = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return
+      prepare.disconnect()
+      for (const image of aperture.querySelectorAll('img')) {
+        if (controller.signal.aborted) break
+        try { await image.decode() } catch { /* Native image loading can retry. */ }
+      }
+    }, { rootMargin: '50% 0px' })
+    prepare.observe(stage)
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       playback()
@@ -38,7 +48,10 @@
     const wrap = gsap.utils.wrap(0, count)
     media.add({ all: 'all', reduced: '(prefers-reduced-motion: reduce)' }, ctx => {
       const { reduced } = ctx.conditions
-      const playhead = { phase: 0 }
+      let current = 0
+      let pressure = 0
+      const parked = []
+      const edge = []
       const heights = [], scales = [], half = [], y = []
       let frameHeight = 0
       function measure() {
@@ -46,15 +59,18 @@
         frameHeight = aperture.clientHeight
         stride = Math.max(200, frameHeight * .65)
         aperture.style.setProperty('--aperture-height', frameHeight + 'px')
+        parked.length = 0
         slides.forEach((slide, i) => { heights[i] = slide.offsetHeight })
         if (state === 'loop') window.scrollTo({ top: dock, behavior: 'instant' })
       }
       function paint() {
-        const phase = wrap(playhead.phase)
+        const phase = wrap(current)
         const from = Math.floor(phase)
         const next = wrap(from + 1)
-        const fraction = gsap.utils.clamp(0, 1, (phase - from - .12) / .76)
-        const t = reduced ? Math.round(fraction) : fraction * fraction * (3 - 2 * fraction)
+        // The input filter already provides easing. Keep phase continuous
+        // through each centre, including the seam from the letter to the film.
+        const fraction = phase - from
+        const t = reduced ? Math.round(fraction) : fraction
         const selected = t < .5 ? from : next
         // Place actual image edges together, including adjacent sheets at
         // rest. Only the aperture clips. The selected sheet is never masked.
@@ -78,15 +94,24 @@
           y[i] -= Math.round(y[i] / circumference) * circumference
           const opposite = y[i] > 0 ? -circumference : circumference
           const tipVisible = Math.abs(y[i] + opposite) < frameHeight / 2 + half[i]
-          slide.classList.toggle('has-edge', tipVisible)
+          const outside = !tipVisible && Math.abs(y[i]) > (frameHeight / 2 + half[i] + 2)
+          if (pressure > .4 && outside && parked[i]) return
+          parked[i] = outside
+          if (edge[i] !== tipVisible) {
+            slide.classList.toggle('has-edge', tipVisible)
+            edge[i] = tipVisible
+          }
           if (tipVisible) slide.style.setProperty('--edge-y', opposite / scales[i] + 'px')
           const inset = (1 - scales[i]) * 85
           slide.style.transform = `translate3d(${inset}%,${y[i] - heights[i]/2}px,0) scale(${scales[i]})`
-          if (active !== selected) slide.style.zIndex = i === selected ? 2 : 1
+
         })
         if (selected !== active) {
           active = selected
-          slides.forEach((slide, i) => { slide.inert = i !== active })
+          slides.forEach((slide, i) => {
+            slide.inert = i !== active
+            slide.style.zIndex = i === active ? 2 : 1
+          })
           playback()
         }
       }
@@ -129,16 +154,38 @@
       const handlers = new AbortController()
       const on = (name, callback, passive = true) =>
         window.addEventListener(name, callback, { signal: handlers.signal, passive })
+      let ticking = false
+      let lastFrame = 0
+      function stopMotion() {
+        gsap.ticker.remove(updateMotion)
+        ticking = false
+      }
+      function updateMotion() {
+        const now = performance.now()
+        const ms = Math.max(0, now - lastFrame)
+        lastFrame = now
+        // Sustained slow frames allow hidden sheets to remain parked.
+        pressure = Math.max(0, Math.min(1, pressure + (ms > 24 ? 1 : -.45) * Math.min(ms, 80) / 1000))
+        const delta = target - current
+        const settled = Math.abs(delta) * stride < .05
+        current = settled ? target : current + delta * -Math.expm1(-14 * Math.min(ms, 80) / 1000)
+        paint()
+        if (settled) {
+          current = target = wrap(target)
+          stopMotion()
+        }
+      }
       function turn(pixels) {
         target += pixels / stride
         if (reduced) {
-          playhead.phase = target
+          current = target = wrap(target)
           paint()
-        } else easePhase(target)
+        } else if (!ticking) {
+          lastFrame = performance.now()
+          ticking = true
+          gsap.ticker.add(updateMotion)
+        }
       }
-      const easePhase = gsap.quickTo(playhead, 'phase', {
-        duration: .28, ease: 'power3.out', onUpdate: paint,
-      })
       function exit() {
         streak = 0
         opening.setAttribute('tabindex', '-1')
@@ -231,11 +278,12 @@
       return () => {
         alignment?.kill()
         handlers.abort()
-        easePhase.tween.kill()
+        stopMotion()
         sizes.disconnect()
       }
     })
     return () => {
+      prepare.disconnect()
       observer.disconnect(); controller.abort(); media.revert(); video.pause()
       document.documentElement.classList.remove('curtain-ready')
     }
