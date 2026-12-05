@@ -4,7 +4,7 @@ const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').r
 const link = film => '/fotofilmes/' + encodeURIComponent(film.slug)
 export { films }
 
-export function renderFilm(film) {
+export function renderFilm(film, assets = {}) {
   const index = films.indexOf(film)
   const title = escape(film.title)
   const gallery = '/#galeria-' + film.slug
@@ -23,15 +23,16 @@ export function renderFilm(film) {
   <title>${title} — Fotofilmes do Hipocampo</title>
   <meta name="description" content="Assista a ${title}, fotofilme do projeto Hipocampo, e conheça a ficha técnica.">
   <link rel="icon" href="/favicon-hipocampo-rounded.png">
-  <link rel="stylesheet" href="/assets/film-page.css">
-  ${film.documents ? `<script defer src="/assets/vendor/gsap.min.js"></script>
-  <script defer src="/assets/film-curtain.js"></script>` : ''}
+  <link rel="stylesheet" href="/assets/${assets.style || 'film-page.css'}">
+  ${film.documents ? `<script defer src="/assets/${assets.opening || 'ioio-opening.js'}"></script>
+  ${assets.curtain ? '' : '<script defer src="/assets/vendor/gsap.min.js"></script>'}
+  <script defer src="/assets/${assets.curtain || 'film-curtain.js'}"></script>` : ''}
 </head>
 <body>
   <main>
     ${film.documents ? `<section class="opening" aria-labelledby="film-title">
       <img src="${film.openingPhoto}" width="1280" height="851" fetchpriority="high" alt="Câmera Olympus-Pen entre fotografias antigas">
-      <video class="opening-motion" data-src="/media/ioio/abertura.mp4" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <video class="opening-motion" poster="${film.openingPhoto}" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="/media/ioio/abertura.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)"></video>
       <h1 id="film-title">IOIÔ</h1>
     </section>` : ''}
     <section class="credits${film.documents ? ' immersive' : ''}" aria-labelledby="credits-title">
