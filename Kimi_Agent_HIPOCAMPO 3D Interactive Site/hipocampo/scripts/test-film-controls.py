@@ -12,7 +12,7 @@ def run(pw, webkit):
     page.set_default_timeout(90000 if webkit else 30000)
     base = os.getenv("BASE_URL", "http://127.0.0.1:4173")
     try:
-        for slug in ("ioio", "marta-clarisse", "jo"):
+        for slug in ("ioio", "marta-clarisse", "jo", "tereza", "neuza"):
             page.goto(base + "/#galeria-" + slug, wait_until="commit")
             panel = page.locator('[data-slug="' + slug + '"]')
             video = panel.locator("video")

@@ -36,7 +36,6 @@ function watchGallery(track, measure, sync) {
     near = entry.isIntersecting
     if (near) {
       window.addEventListener('scroll', schedule, { passive: true })
-      for (const video of track.querySelectorAll('video[preload="none"]')) video.preload = 'metadata'
     } else window.removeEventListener('scroll', schedule)
     invalidate()
     if (!near) render()
@@ -113,6 +112,7 @@ function animateFilms(track) {
     if (lastFilm && lastFilm !== next) {
       lastFilm.dispatchEvent(new Event('hipocampo:film-reset'))
     }
+    next.preload = 'metadata'
     next.parentElement.classList.add('film-playing-slot')
     lastFilm = next
     if (!autoplay || next.dataset.manualPause || matchMedia('(prefers-reduced-motion: reduce)').matches) return
