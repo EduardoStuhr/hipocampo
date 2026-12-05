@@ -28,7 +28,7 @@ nav small { display: block; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) {
   .opening .opening-motion { display: none; }
 }
-.opening h1 { position: absolute; left: 3.5%; top: 5.8%; margin: 0; font: 400 22vw/.84 Italiana, 'Times New Roman', serif; letter-spacing: -.045em; }
+.opening h1 { position: absolute; left: 3.5%; top: max(5.8%, .20em); margin: 0; font: 400 min(22vw, 45svh)/.84 Italiana, 'Times New Roman', serif; letter-spacing: -.045em; }
 .credits.immersive { display: block; padding: 0; }
 .spread { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); align-items: center; }
 .credit-copy { padding: 1rem; }
@@ -47,10 +47,21 @@ nav small { display: block; font-size: .85rem; }
 .curtain-ready .slide video { max-height: none; }
 .curtain-ready .loop-exit { display: inline-block; position: absolute; left: 1rem; bottom: .6rem; z-index: 3; padding: .4rem; font-size: 1rem; }
 .curtain-ready .credit-copy { padding-block: 2.7rem; }
-@media (max-width: 700px), (max-height: 640px) {
+@media (min-width: 701px) and (max-height: 740px) {
+  .immersive .credit-copy { padding-block: .5rem 2.4rem; }
+  .immersive dl > div { margin-top: .45rem; }
+  .immersive h2 { font-size: clamp(2.8rem, 8vh, 4.5rem); }
+}
+@media (min-width: 701px) and (max-height: 470px) {
+  .immersive dl { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
   .opening h1 { font-size: clamp(6.5rem,32vw,14rem); }
   .spread { display: contents; }
   .immersive .credit-copy { padding: 2rem 5vw; }
   .curtain-ready .stage { position: relative; }
   .curtain-ready .loop-exit { background: white; }
 }
+
+/* Keep a slow or blocked script from expanding a document beyond the viewport. */
+html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }

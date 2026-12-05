@@ -7,37 +7,10 @@
     const slides = [...journey.querySelectorAll('.slide')]
     const video = journey.querySelector('video')
     const opening = document.querySelector('.opening')
-    const background = opening.querySelector('.opening-motion')
     const count = slides.length
     const media = gsap.matchMedia()
     const controller = new AbortController()
     const listen = (el, name, fn) => el.addEventListener(name, fn, { signal: controller.signal, passive: true })
-    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
-    let openingVisible = false
-    const shouldPlay = () => openingVisible && !motionPreference.matches && !document.hidden
-    function syncOpening() {
-      if (!shouldPlay()) {
-        background.pause()
-        background.classList.remove('is-playing')
-        return
-      }
-      if (!background.src) background.src = background.dataset.src
-      background.play().catch(() => {
-        if (background.paused) background.classList.remove('is-playing')
-      })
-    }
-    listen(background, 'playing', () => {
-      if (shouldPlay()) background.classList.add('is-playing')
-      else syncOpening()
-    })
-    listen(background, 'error', () => background.classList.remove('is-playing'))
-    listen(motionPreference, 'change', syncOpening)
-    listen(document, 'visibilitychange', syncOpening)
-    const openingObserver = new IntersectionObserver(([entry]) => {
-      openingVisible = entry.isIntersecting && entry.intersectionRatio > 0
-      syncOpening()
-    }, { threshold: [0, .001] })
-    openingObserver.observe(opening)
     const aperture = stage.querySelector('.aperture')
     for (const slide of slides) {
       const sheet = slide.firstElementChild
@@ -263,8 +236,6 @@
       }
     })
     return () => {
-      openingObserver.disconnect()
-      background.pause()
       observer.disconnect(); controller.abort(); media.revert(); video.pause()
       document.documentElement.classList.remove('curtain-ready')
     }
