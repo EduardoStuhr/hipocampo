@@ -163,7 +163,8 @@ function initializePage2Motion() {
 
   const refreshFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh())
 
-  const cleanup = () => {
+  const cleanup = event => {
+    if (event?.persisted) return
     window.cancelAnimationFrame(refreshFrame)
     window.removeEventListener('pagehide', cleanup)
     project.removeEventListener('hipocampo:memory-map-ready', animateMemoryMap)
@@ -183,7 +184,7 @@ function initializePage2Motion() {
   }
 
   window.__hipocampoPage2Cleanup = cleanup
-  window.addEventListener('pagehide', cleanup, { once: true })
+  window.addEventListener('pagehide', cleanup)
   return true
 }
 

@@ -44,7 +44,7 @@ export default function Installation() {
           onFridgeChange(open) { setFridgeOpen(open) },
           onViewChange(active) { if (!disposed) setTopView(active) },
           onNavigationChange(active) { if (!disposed) setNavigating(active) },
-          onReady() { if (!disposed) setReady(true) },
+          onReady() { if (!disposed) { setReady(true); setUnavailable(false) } },
           onUnavailable() { if (!disposed) setUnavailable(true) },
         }, { signal: controller.signal })
         if (disposed) instance.dispose()

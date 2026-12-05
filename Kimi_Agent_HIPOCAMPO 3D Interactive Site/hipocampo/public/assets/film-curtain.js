@@ -188,6 +188,18 @@
           gsap.ticker.add(updateMotion)
         }
       }
+      const motionVisibility = () => {
+        if (document.hidden) { stopMotion(); alignment?.pause() }
+        else {
+          alignment?.resume()
+          if (!reduced && Math.abs(target - current) * stride >= .05 && !ticking) {
+            lastFrame = performance.now()
+            ticking = true
+            gsap.ticker.add(updateMotion)
+          }
+        }
+      }
+      document.addEventListener('visibilitychange', motionVisibility, { signal: handlers.signal })
       function exit() {
         streak = 0
         opening.setAttribute('tabindex', '-1')

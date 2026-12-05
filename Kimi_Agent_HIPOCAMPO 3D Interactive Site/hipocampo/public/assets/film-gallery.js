@@ -24,7 +24,11 @@ function watchGallery(track, measure, sync) {
     sync({ top, bottom: top + height })
   }
   function schedule() {
-    if (near && !frame) frame = requestAnimationFrame(render)
+    if (near && !document.hidden && !frame) frame = requestAnimationFrame(render)
+  }
+  function onVisibility() {
+    if (document.hidden) { cancelAnimationFrame(frame); frame = 0; render() }
+    else schedule()
   }
   function invalidate() { dirty = true; schedule() }
   const visibility = new IntersectionObserver(([entry]) => {
@@ -39,7 +43,7 @@ function watchGallery(track, measure, sync) {
   for (const el of [document.body, track, track.previousElementSibling, ...track.querySelectorAll('.film-stage,.film-layer')]) sizes.observe(el)
   ScrollTrigger.addEventListener('refresh', invalidate)
   window.addEventListener('resize', invalidate)
-  document.addEventListener('visibilitychange', schedule)
+  document.addEventListener('visibilitychange', onVisibility)
   document.addEventListener('fullscreenchange', invalidate)
   render()
   return () => {
@@ -48,7 +52,7 @@ function watchGallery(track, measure, sync) {
     ScrollTrigger.removeEventListener('refresh', invalidate)
     window.removeEventListener('scroll', schedule)
     window.removeEventListener('resize', invalidate)
-    document.removeEventListener('visibilitychange', schedule)
+    document.removeEventListener('visibilitychange', onVisibility)
     document.removeEventListener('fullscreenchange', invalidate)
     cancelAnimationFrame(frame)
   }
@@ -110,6 +114,7 @@ function animateFilms(track) {
     lastFilm = next
     const adjacent = videos[videos.indexOf(next) + 1]
     if (adjacent && !navigator.connection?.saveData && adjacent.preload === 'none') adjacent.preload = 'metadata'
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     next.play().catch(error => {
       // Some browsers require a muted resume even after a previous manual unmute.
       if (current === next && !next.muted && error.name === 'NotAllowedError') {
@@ -467,7 +472,7 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect, u
         film.description && h('p', null, film.description)),
       h('div', { className: 'film-layer', 'data-touch-controls': touchControls || undefined,
         onPointerUp: revealControls },
-        h('img', { className: 'film-poster', src: film.poster, alt: '', width: film.width, height: film.height }),
+        h('img', { className: 'film-poster', src: film.poster, alt: '', loading: 'lazy', decoding: 'async', width: film.width, height: film.height }),
         h('video', { ref: player, className: 'film-screen', muted: true, playsInline: true,
           preload: 'none', poster: film.poster, src: film.video, width: film.width, height: film.height,
           'aria-labelledby': 'film-' + film.id, onTimeUpdate: updateCover, onPlaying: updateCover,

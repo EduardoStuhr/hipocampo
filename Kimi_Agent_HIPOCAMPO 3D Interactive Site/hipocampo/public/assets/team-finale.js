@@ -94,11 +94,16 @@ function mount() {
     })
   }
   document.addEventListener('visibilitychange', visibility)
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pageshow', visibility)
+  const cleanup = event => {
+    if (event.persisted) { grid.querySelectorAll('.team-in-view').forEach(item => item.classList.remove('team-in-view')); return }
     observer.disconnect()
     document.removeEventListener('visibilitychange', visibility)
+    window.removeEventListener('pageshow', visibility)
+    window.removeEventListener('pagehide', cleanup)
     grid.querySelectorAll('.team-in-view').forEach(item => item.classList.remove('team-in-view'))
-  }, { once: true })
+  }
+  window.addEventListener('pagehide', cleanup)
   window.__hipocampoLenis?.resize()
   ScrollTrigger.refresh()
   return true

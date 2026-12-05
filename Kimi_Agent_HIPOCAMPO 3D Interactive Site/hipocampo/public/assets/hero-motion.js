@@ -4,7 +4,7 @@ import Lenis from './vendor/lenis.mjs'
 
 // Mude para true apenas se o projeto decidir respeitar a preferência do sistema.
 // Com false, todas as animações pedidas rodam; se true, só a fuga das letras é desligada.
-const RESPECT_REDUCED_MOTION = false
+const RESPECT_REDUCED_MOTION = true
 const POINTER_RADIUS = 140
 const POINTER_PUSH = 40
 const MAX_POINTER_CHARS = 16
@@ -473,7 +473,21 @@ function initializeHeroMotion() {
     }
   })
 
-  const cleanup = () => {
+  const onPageShow = event => {
+    if (!event.persisted) return
+    previousTick = null
+    gsap.ticker.add(lenisTicker)
+    lenis.resize()
+    ScrollTrigger.refresh()
+    ScrollTrigger.update()
+  }
+  const onVisibility = () => {
+    previousTick = null
+    if (document.hidden) { gsap.ticker.remove(lenisTicker); onPointerLeave() }
+    else gsap.ticker.add(lenisTicker)
+  }
+  const cleanup = event => {
+    if (event?.persisted) { gsap.ticker.remove(lenisTicker); previousTick = null; onPointerLeave(); return }
     gsap.ticker.remove(renderPointerEffect)
     gsap.ticker.remove(resizeOnTicker)
     gsap.ticker.remove(correctAnchorOnTicker)
@@ -496,6 +510,8 @@ function initializeHeroMotion() {
     window.removeEventListener('pointerdown', clearAnchorLock)
     window.removeEventListener('keydown', clearAnchorLock)
     window.removeEventListener('pagehide', cleanup)
+    window.removeEventListener('pageshow', onPageShow)
+    document.removeEventListener('visibilitychange', onVisibility)
     menuAnchors.forEach((anchor) => anchor.removeEventListener('click', onAnchorClick))
     lenis.off('scroll', onLenisScroll)
     gsap.ticker.remove(lenisTicker)
@@ -516,7 +532,9 @@ function initializeHeroMotion() {
   }
 
   window.__hipocampoHeroMotionCleanup = cleanup
-  window.addEventListener('pagehide', cleanup, { once: true })
+  window.addEventListener('pagehide', cleanup)
+  window.addEventListener('pageshow', onPageShow)
+  document.addEventListener('visibilitychange', onVisibility)
   return true
 }
 

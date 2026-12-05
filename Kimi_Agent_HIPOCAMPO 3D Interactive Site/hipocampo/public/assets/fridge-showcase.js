@@ -325,7 +325,8 @@ export function mountFridgeShowcase(figure) {
   const lost = event => { event.preventDefault(); cancelAnimationFrame(frame); frame = 0; fallback() }
   const visibility = () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; previous = 0 } else request() }
   figure.fridgeShowcase = { getDiagnostics: () => ({ open, angle, target, visible, frames: renderer?.info.render.frame || 0, triangles: renderer?.info.render.triangles || 0, ready: figure.classList.contains('is-3d-ready'), projectedBounds, memoryItems: [...memoryItems] }) }
-  const cleanup = () => {
+  const cleanup = event => {
+    if (event?.persisted) { cancelAnimationFrame(frame); frame = 0; previous = 0; return }
     if (disposed) return
     disposed = true; delete figure.fridgeShowcase; cancelAnimationFrame(frame)
     observer?.disconnect(); resize?.disconnect()
@@ -336,6 +337,7 @@ export function mountFridgeShowcase(figure) {
     scene?.traverse(item => { if (item.isLight && item.shadow) item.shadow.dispose() })
     environment?.dispose(); renderer?.dispose()
     window.removeEventListener('pagehide', cleanup)
+    window.removeEventListener('pageshow', visibility)
   }
   observer = new IntersectionObserver(entries => {
     visible = entries.some(entry => entry.isIntersecting)
@@ -344,6 +346,7 @@ export function mountFridgeShowcase(figure) {
   observer.observe(figure)
   button.addEventListener('click', click)
   document.addEventListener('visibilitychange', visibility)
-  window.addEventListener('pagehide', cleanup, { once: true })
+  window.addEventListener('pagehide', cleanup)
+  window.addEventListener('pageshow', visibility)
   return cleanup
 }

@@ -240,7 +240,7 @@ async function mountMemoryMap(container) {
   }
 
   const start = () => {
-    if (!destroyed && visible && !covered && heroPinFinished() && !tickerActive) {
+    if (!destroyed && visible && !covered && !document.hidden && !reducedMotion.matches && heroPinFinished() && !tickerActive) {
       tickerActive = true
       // ResizeObserver supplies layout dimensions, shared with the percentage-positioned
       // pieces. getBoundingClientRect() includes the entrance scale (0.92 -> 1)
@@ -257,8 +257,11 @@ async function mountMemoryMap(container) {
   }
 
   const updateActivity = () => {
-    if (visible && !covered && heroPinFinished()) start()
-    else stop()
+    if (visible && !covered && !document.hidden && !reducedMotion.matches && heroPinFinished()) start()
+    else {
+      stop()
+      if (visible && !covered && !document.hidden && reducedMotion.matches) render(0)
+    }
   }
 
   const onPointerMove = (event) => {
@@ -274,7 +277,7 @@ async function mountMemoryMap(container) {
   const onPointerOut = (event) => {
     if (!event.relatedTarget) clearPointer()
   }
-  const onMotionPreferenceChange = () => start()
+  const onMotionPreferenceChange = () => updateActivity()
   let pointerListening = false
   const setPointerListening = (enabled) => {
     if (enabled === pointerListening) return
@@ -319,8 +322,11 @@ async function mountMemoryMap(container) {
   document.addEventListener('pointerout', onPointerOut, { passive: true })
   reducedMotion.addEventListener('change', onMotionPreferenceChange)
   coarsePointer.addEventListener('change', clearPointer)
+  document.addEventListener('visibilitychange', updateActivity)
+  window.addEventListener('pageshow', updateActivity)
 
-  const cleanup = () => {
+  const cleanup = event => {
+    if (event?.persisted) { stop(); clearPointer(); return }
     if (destroyed) return
     destroyed = true
     controller.abort()
@@ -339,13 +345,16 @@ async function mountMemoryMap(container) {
     document.removeEventListener('pointerout', onPointerOut)
     reducedMotion.removeEventListener('change', onMotionPreferenceChange)
     coarsePointer.removeEventListener('change', clearPointer)
+    document.removeEventListener('visibilitychange', updateActivity)
+    window.removeEventListener('pageshow', updateActivity)
+    window.removeEventListener('pagehide', cleanup)
     delete container.dataset.memoryMapReady
     delete container.dataset.memoryMapDecoded
     delete window.__hipocampoMemoryMapCleanup
   }
 
   window.__hipocampoMemoryMapCleanup = cleanup
-  window.addEventListener('pagehide', cleanup, { once: true })
+  window.addEventListener('pagehide', cleanup)
   container.dispatchEvent(new CustomEvent('hipocampo:memory-map-ready', { bubbles: true }))
 }
 

@@ -706,7 +706,9 @@ function initializeEditorialRedesign() {
   document.addEventListener('mouseleave', onPointerLeaveWindow)
   reducedMotionQuery.addEventListener('change', onReducedMotionChange)
 
-  const cleanup = () => {
+  const cleanup = event => {
+    if (event?.persisted) { stopCursorTicker(); onPointerLeaveWindow(); return }
+    window.removeEventListener('pagehide', cleanup)
     cleanStories?.()
     window.cancelAnimationFrame(scrollSyncFrame)
     stopCursorTicker()
@@ -733,7 +735,7 @@ function initializeEditorialRedesign() {
   }
 
   window.__hipocampoEditorialCleanup = cleanup
-  window.addEventListener('pagehide', cleanup, { once: true })
+  window.addEventListener('pagehide', cleanup)
   return true
 }
 
