@@ -54,7 +54,8 @@ def run(pw, webkit):
             page.wait_for_function("!document.fullscreenElement && !document.querySelector('[data-film-expanded]')")
             panel.locator(".film-surface").tap(position={"x": 30, "y": 30})
             page.wait_for_url(lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/" + slug, wait_until="commit")
-            assert page.get_by_role("heading", name="Ficha técnica").count() == 1
+            page.get_by_role("heading", name="Ficha técnica", exact=True).wait_for()
+            page.locator(".credits .film-controls").wait_for(state="attached")
             assert page.locator(".credits .film-controls").count() == 1
             assert page.locator(".opening .film-controls").count() == 0
             page.get_by_role("link", name="Voltar à galeria").tap()
