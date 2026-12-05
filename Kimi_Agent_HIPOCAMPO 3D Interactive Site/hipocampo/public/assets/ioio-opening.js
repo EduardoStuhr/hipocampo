@@ -13,7 +13,7 @@
         background.classList.remove('is-playing')
         return
       }
-      if (!background.currentSrc && !background.src) background.src = matchMedia('(min-width: 769px)').matches ? '/media/ioio/abertura-desktop.mp4' : background.querySelector('source').src
+      if ((!background.currentSrc || matchMedia('(min-width: 769px)').matches) && !background.src) background.src = matchMedia('(min-width: 769px)').matches ? '/media/ioio/abertura-desktop.mp4' : background.querySelector('source').src
       background.play().catch(() => {
         if (background.paused) background.classList.remove('is-playing')
       })
