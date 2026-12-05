@@ -39,9 +39,13 @@ def test_opening(browser, profile, index, fault=None):
                 }
               };""")
         if fault == "policy":
-            page.add_init_script("""const play = HTMLMediaElement.prototype.play;
+            page.add_init_script("""let allowOpeningPlayback = false;
+              document.addEventListener('click', event => {
+                if (event.isTrusted && event.target.closest('.opening-play')) allowOpeningPlayback = true;
+              }, true);
+              const play = HTMLMediaElement.prototype.play;
               HTMLMediaElement.prototype.play = function () {
-                if (this.matches('.opening-motion') && !navigator.userActivation.hasBeenActive) {
+                if (this.matches('.opening-motion') && !allowOpeningPlayback) {
                   this.autoplay = false;
                   return Promise.reject(new DOMException('Test autoplay block', 'NotAllowedError'));
                 }
