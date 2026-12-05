@@ -1,0 +1,97 @@
+[
+  {
+    "case": "final-cpu1-True-False",
+    "before": {
+      "homeLongTasks": 5,
+      "maxHomeTaskMs": 148,
+      "lcpMs": 568,
+      "cls": 0.06460968875867927,
+      "houseWaitMs": 596.5256110002883,
+      "roomPreparationMs": 4049
+    },
+    "after": {
+      "homeLongTasks": 1,
+      "maxHomeTaskMs": 153,
+      "lcpMs": 564,
+      "cls": 0.06459039214433306,
+      "houseWaitMs": 4918.2489030004035,
+      "roomPreparationMs": 3620
+    }
+  },
+  {
+    "case": "final-cpu4-False-False",
+    "before": {
+      "homeLongTasks": 27,
+      "maxHomeTaskMs": 986,
+      "lcpMs": 996,
+      "cls": 0.011655448846513558,
+      "houseWaitMs": 3960.867164999854,
+      "roomPreparationMs": 6095
+    },
+    "after": {
+      "homeLongTasks": 12,
+      "maxHomeTaskMs": 314,
+      "lcpMs": 736,
+      "cls": 0.011655448846513558,
+      "houseWaitMs": 6449.205828999766,
+      "roomPreparationMs": 4475
+    }
+  },
+  {
+    "case": "final-cpu4-False-True",
+    "before": {
+      "homeLongTasks": 21,
+      "maxHomeTaskMs": 295,
+      "lcpMs": 192,
+      "cls": 0.011655448846513558,
+      "houseWaitMs": 176.84569099992586,
+      "roomPreparationMs": 6400
+    },
+    "after": {
+      "homeLongTasks": 9,
+      "maxHomeTaskMs": 301,
+      "lcpMs": 228,
+      "cls": 0.011655448846513558,
+      "houseWaitMs": 6123.349971000152,
+      "roomPreparationMs": 4837
+    }
+  },
+  {
+    "case": "final-cpu6-False-False",
+    "before": {
+      "homeLongTasks": 19,
+      "maxHomeTaskMs": 440,
+      "lcpMs": 664,
+      "cls": 0.011655448846513558,
+      "houseWaitMs": 2583.4175800000594,
+      "roomPreparationMs": 6590
+    },
+    "after": {
+      "homeLongTasks": 15,
+      "maxHomeTaskMs": 380,
+      "lcpMs": 616,
+      "cls": 0.011655448846513558,
+      "houseWaitMs": 7886.8276889998015,
+      "roomPreparationMs": 6167
+    }
+  },
+  {
+    "case": "final-cpu6-False-True",
+    "before": {
+      "homeLongTasks": 21,
+      "maxHomeTaskMs": 430,
+      "lcpMs": 240,
+      "cls": 0.011655448846513558,
+      "houseWaitMs": 698.0090939996444,
+      "roomPreparationMs": 7009
+    },
+    "after": {
+      "homeLongTasks": 10,
+      "maxHomeTaskMs": 443,
+      "lcpMs": 228,
+      "cls": 0.011655448846513558,
+      "houseWaitMs": 6349.181074000171,
+      "roomPreparationMs": 6103
+    }
+  }
+]

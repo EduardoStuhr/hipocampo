@@ -6,12 +6,14 @@ let lastInput = -Infinity
 const noteInput = () => { lastInput = performance.now() }
 const inputOptions = { passive: true }
 const inputEvents = ['wheel', 'touchmove', 'scroll', 'keydown']
-inputEvents.forEach(event => window.addEventListener(event, noteInput, inputOptions))
+const trackInput = () => inputEvents.forEach(event => window.addEventListener(event, noteInput, inputOptions))
+trackInput()
+window.addEventListener('pageshow', trackInput)
 window.addEventListener('pagehide', () => {
   inputEvents.forEach(event => window.removeEventListener(event, noteInput, inputOptions))
-}, { once: true })
+})
 
-export function yieldScenePreparation(signal, { allowDuringScroll = false, priority = false } = {}) {
+export function yieldScenePreparation(signal, { allowDuringScroll = false, priority = false, isUrgent = () => false } = {}) {
   return new Promise((resolve, reject) => {
     let idle = 0, timer = 0, frame = 0
     const cancel = () => {
@@ -26,13 +28,13 @@ export function yieldScenePreparation(signal, { allowDuringScroll = false, prior
     }
     const schedule = () => {
       if (signal?.aborted) return abort()
-      if (priority && !document.hidden) frame = requestAnimationFrame(() => { frame = 0; timer = window.setTimeout(run, 0) })
+      if ((priority || isUrgent()) && !document.hidden) frame = requestAnimationFrame(() => { frame = 0; timer = window.setTimeout(run, 0) })
       else if ('requestIdleCallback' in window) idle = window.requestIdleCallback(run, { timeout: 400 })
       else timer = window.setTimeout(run, 32)
     }
     const run = deadline => {
       idle = timer = 0
-      const remaining = allowDuringScroll ? 0 : 160 - (performance.now() - lastInput)
+      const remaining = allowDuringScroll || isUrgent() ? 0 : 160 - (performance.now() - lastInput)
       if (remaining > 0 || document.hidden) {
         timer = window.setTimeout(schedule, Math.max(remaining, 80))
         return

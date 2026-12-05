@@ -37,8 +37,9 @@ async def run(browser,name,mode='',mobile=False,reduced=False,cpu=1):
  await p.wait_for_function("window.__hipocampoLenis&&document.querySelector('#sobre')&&document.querySelector('#casa')")
  async def go(progress):
   await p.evaluate('''async progress=>{const{t:ST}=await import('/assets/index-BXEErpTi.js?v=perf-1');const st=ST.getById('hipocampo-house')||ST.getById('hipocampo-house-preview');if(st){__hipocampoLenis.scrollTo(st.start+progress*(st.end-st.start),{immediate:true,force:true});ST.update()}}''',progress)
+ await go(.6)
  await p.wait_for_function("window.__renderers.length>0")
- await p.wait_for_timeout(500);await go(.6)
+ await p.wait_for_timeout(500)
  if mode=='slow':
   await p.wait_for_timeout(1000)
   assert await p.locator('#casa').get_attribute('data-house-state')=='loading'
@@ -87,7 +88,8 @@ async def run(browser,name,mode='',mobile=False,reduced=False,cpu=1):
  await c.close()
 async def main():
  async with async_playwright()as pw:
-  b=await pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+  options={'executable_path':os.environ['CHROMIUM_PATH']} if os.getenv('CHROMIUM_PATH') else {}
+  b=await pw.chromium.launch(**options,headless=True,args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
   for name,opts in [('normal',{}),('unexpected-abort',{'mode':'abort-error'}),('timeout',{'mode':'timeout'}),('slow',{'mode':'slow'}),('texture-once',{'mode':'once'}),('persistent-fallback',{'mode':'persistent'}),('loss-warmup',{'mode':'loss'}),('loss-runtime',{'mode':'runtime'}),('mobile',{'mobile':True}),('reduced',{'reduced':True}),('cpu4x',{'cpu':4})]:
    if not os.getenv('HOUSE_TEST_CASES') or name in os.environ['HOUSE_TEST_CASES'].split(','): await run(b,name,**opts)
   await b.close()

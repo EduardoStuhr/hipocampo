@@ -29,7 +29,15 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
-  const renderBudget = createRenderBudget(renderer, { maxPixelRatio: 1, minPixelRatio: .65 })
+  const renderBudget = createRenderBudget(renderer, { maxPixelRatio: 1, minPixelRatio: .65, onQualityChange: ({ shadowSize }) => {
+    for (const light of shadowLights) {
+      light.shadow.map?.dispose()
+      light.shadow.map = null
+      light.shadow.mapSize.set(shadowSize, shadowSize)
+      light.shadow.needsUpdate = true
+    }
+    markShadowsDirty()
+  } })
 
   const camera = new THREE.PerspectiveCamera(35, 1, .1, 90)
   const raycaster = new THREE.Raycaster()
@@ -98,12 +106,16 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
   const cachedRect = { left: 0, top: 0, width: 1, height: 1 }
 
   async function buildYield() {
-    await yieldScenePreparation(signal)
+    await yieldScenePreparation(signal, preparationOptions)
     if (disposed || signal?.aborted) {
       disposeRoom()
       throw new DOMException('Preparação cancelada', 'AbortError')
     }
   }
+  const preparationOptions = { isUrgent: () => {
+    const rect = stage.getBoundingClientRect()
+    return rect.top < innerHeight && rect.bottom > 0
+  } }
   if (signal) {
     signal.addEventListener('abort', disposeRoom, { once: true })
     removers.push(() => signal.removeEventListener('abort', disposeRoom))
@@ -1080,6 +1092,7 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
   listen(canvas, 'blur', () => cameraKeys.clear())
   listen(window, 'blur', () => setNavigation(false))
   listen(window, 'pagehide', () => setNavigation(false))
+  listen(window, 'pageshow', () => { visible = stage.getBoundingClientRect().top < innerHeight && stage.getBoundingClientRect().bottom > 0; invalidate(false) })
   listen(fridgeButton, 'click', toggleFridge)
   listen(document, 'visibilitychange', () => {
     if (document.hidden) {
@@ -1097,7 +1110,12 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
     raf = 0
     callbacks.onUnavailable()
   })
-  listen(canvas, 'webglcontextrestored', () => window.location.reload())
+  listen(canvas, 'webglcontextrestored', () => {
+    contextLost = false
+    callbacks.onReady()
+    markShadowsDirty()
+    invalidate(false)
+  })
   observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     if (!visible || entry.intersectionRect.height < 100) setNavigation(false)
@@ -1195,13 +1213,13 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
     await buildYield()
     updateCamera()
     scene.updateMatrixWorld(true)
-    await prepareSceneMaterials(renderer, scene, camera, textures, signal)
+    await prepareSceneMaterials(renderer, scene, camera, textures, signal, preparationOptions)
     await buildYield()
     // The first material uploads, shadow maps and draw happen offscreen while
     // the reader is still in earlier chapters, rather than on the entry frame.
     // Use the actual drawing buffer at a tiny resolution. A render target has
     // a different colour pipeline and required a second full-resolution draw.
-    await warmScene(renderer, scene, camera, signal)
+    await warmScene(renderer, scene, camera, signal, { ...preparationOptions, batchWarmup: true })
     resize()
     dirty = true
     for (const [object, tracker] of shadowObjects) tracker.previous.copy(tracker.local).applyMatrix4(object.matrixWorld)

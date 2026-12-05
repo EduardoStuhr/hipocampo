@@ -1,3 +1,4 @@
+import { yieldScenePreparation } from './scene-preparation.js?v=scroll-start-1'
 // Photo trail is scoped to the opening; it does not capture clicks or scrolling.
 const photoSources = [
   ...Array.from({ length: 9 }, (_, i) => ({ src: `/images/trail/photo-${i + 1}.webp`, shape: 'square' })),
@@ -27,6 +28,8 @@ function initializePhotoTrail() {
   let index = 0
   let lastSpawn = 0
   let preloaded = false
+  const controller = new AbortController()
+  let preloadIndex = 0
   let heroRect = null
   const slots = Array.from({ length: 12 }, () => {
     const image = document.createElement('img')
@@ -40,15 +43,20 @@ function initializePhotoTrail() {
   const invalidateRect = () => { heroRect = null }
 
   // Pré-carrega e decodifica as fotos fora do caminho do mouse, para não travar no primeiro hover.
-  const preload = () => {
-    if (preloaded) return
+  const preload = async () => {
+    if (preloaded || reducedMotion.matches || document.hidden) return
     preloaded = true
-    photoSources.forEach(({ src }) => {
-      const image = new Image()
-      image.decoding = 'async'
-      image.src = src
-      image.decode?.().catch(() => {})
-    })
+    try {
+      for (; preloadIndex < photoSources.length; preloadIndex++) {
+        await yieldScenePreparation(controller.signal)
+        const image = new Image()
+        image.decoding = 'async'
+        image.src = photoSources[preloadIndex].src
+        await image.decode?.().catch(() => {})
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') console.warn('Preparação das fotografias interrompida.', error)
+    }
   }
   if ('requestIdleCallback' in window) window.requestIdleCallback(preload, { timeout: 2500 })
   else window.setTimeout(preload, 1200)
@@ -123,7 +131,15 @@ function initializePhotoTrail() {
     if (previous || slots.some((slot) => slot.animation)) clear()
   }, { passive: true })
   reducedMotion.addEventListener('change', clear)
-  window.addEventListener('pagehide', clear)
+  const visibility = () => { if (document.hidden) clear() }
+  document.addEventListener('visibilitychange', visibility)
+  window.addEventListener('pagehide', event => {
+    clear()
+    if (!event.persisted) {
+      controller.abort()
+      document.removeEventListener('visibilitychange', visibility)
+    }
+  })
   return true
 }
 

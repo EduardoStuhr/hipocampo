@@ -1,6 +1,7 @@
 // A continuous camera passes through a physical doorway, crosses the archive
 // and leaves through its far opening. The original memory map stays aligned.
 import * as THREE from './vendor/three.module.min.js'
+import { houseScrollProgress } from './house-scroll-state.js'
 import { createHousePreparation } from './house-preparation.js?v=house-gpu-2'
 import { createRenderBudget } from './render-budget.js?v=fps-1'
 import { createHouseInterior } from './house-interior.js?v=quadro-entrada-1'
@@ -71,7 +72,11 @@ async function mount(section, controller, onFailure, onProgress) {
   controller.signal.addEventListener('abort', cancelled, { once: true })
   try {
   const manifest = await untilAborted(loadManifest(), controller.signal)
-  await yieldScenePreparation(controller.signal, { allowDuringScroll: true })
+  const preparationOptions = { isUrgent: () => {
+    const rect = section.getBoundingClientRect()
+    return rect.top < innerHeight && rect.bottom > 0
+  }, onProgress }
+  await yieldScenePreparation(controller.signal, preparationOptions)
   const canvas = section.querySelector('.page3-canvas')
   const stage = section.querySelector('.page3-stage')
   const capA = section.querySelector('.page3-caption--a')
@@ -276,16 +281,18 @@ async function mount(section, controller, onFailure, onProgress) {
     id: 'hipocampo-house',
     trigger: section, start: 'top top', end: 'bottom bottom',
     onUpdate: (st) => {
-      target = st.progress
+      target = houseScrollProgress(st.progress)
       if (prepared) updateRenderActivity()
       if (target <= 0.0005 && !reduced) {
         setMapCovered(false)
         canvas.style.opacity = '0'
       }
     },
-    onRefresh: () => {
+    onRefresh: st => {
+      target = houseScrollProgress(st.progress)
       measureStart()
       updatePaperColor()
+      if (prepared) wake()
     },
   })
   disposers.push(() => { scroll.kill(); cancelAnimationFrame(raf); setMapCovered(false) })
@@ -334,8 +341,7 @@ async function mount(section, controller, onFailure, onProgress) {
     lastFrame = now
     if (reduced && !staticDirty) return
     staticDirty = false
-    progress += (target - progress) * (1 - Math.exp(-dt * 16))
-    if (Math.abs(target - progress) < 0.0001) progress = target
+    progress = houseScrollProgress(target)
     const p = reduced ? .69 : progress
     const insideRoom = p >= .5 && p <= .88
     // Freeze only the idle rest phase after input stops. Springs still settle,
@@ -459,12 +465,12 @@ async function mount(section, controller, onFailure, onProgress) {
     onProgress('textures', loadedTextures, textureReady.length)
     await Promise.all(textureReady)
     await archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total))
-    await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { allowDuringScroll: true, priority: true, compileBatchSize: 4, onProgress })
-    await yieldScenePreparation(controller.signal, { allowDuringScroll: true })
+    await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 1 })
+    await yieldScenePreparation(controller.signal, preparationOptions)
     camera.position.set(0, 0, fitZ())
     camera.lookAt(0, 0, 0)
     scene.updateMatrixWorld(true)
-    await warmScene(renderer, scene, camera, controller.signal, { allowDuringScroll: true, priority: true, batchWarmup: true, onProgress })
+    await warmScene(renderer, scene, camera, controller.signal, { ...preparationOptions, batchWarmup: true })
   })(), controller.signal)
   controller.signal.throwIfAborted()
   resize()
@@ -660,7 +666,18 @@ function init() {
     if (suspended) { suspended = false; attempt = 0; start() }
   })
   window.addEventListener('resize', measurePreview, { passive: true })
-  start()
+  // Populate the non-WebGL artwork immediately, but defer renderer creation,
+  // HD textures and shader compilation until the preceding chapter approaches.
+  section.dataset.houseState = 'pending'
+  loadManifest().then(manifest => { populatePreview(section, manifest); measurePreview() }).catch(() => {})
+  ensurePreviewScroll()
+  const approach = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting) || active) return
+    approach.disconnect()
+    start()
+  }, { rootMargin: `${Math.round(innerHeight)}px 0px` })
+  approach.observe(section)
+  window.addEventListener('pagehide', () => approach.disconnect())
   return true
 }
 
