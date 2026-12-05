@@ -14,38 +14,64 @@ rmSync(outputRoot, { force: true, recursive: true })
 mkdirSync(outputRoot, { recursive: true })
 cpSync(publicRoot, outputRoot, { recursive: true })
 
-// Keep source URLs available for development and older HTML, while each new
-// production page loads team assets by content hash (including its manifest).
-function writeVersionedAsset(name, contents) {
+// Keep the source paths for development. Published HTML and import maps
+// address the exact bytes, including both sides of the React/gallery cycle.
+const assetRoot = path.join(publicRoot, 'assets')
+const assetText = name => readFileSync(path.join(assetRoot, name), 'utf8')
+function writeVersionedAsset(name, contents = assetText(name)) {
   const hash = createHash('sha256').update(contents).digest('hex').slice(0, 12)
   const extension = path.extname(name)
-  const versionedName = `${path.basename(name, extension)}-${hash}${extension}`
+  const versionedName = name.slice(0, -extension.length) + '-' + hash + extension
   writeFileSync(path.join(outputRoot, 'assets', versionedName), contents)
   return versionedName
 }
-const manifest = writeVersionedAsset('team-members.js', readFileSync(path.join(publicRoot, 'assets/team-members.js'), 'utf8'))
-const teamSource = readFileSync(path.join(publicRoot, 'assets/team-finale.js'), 'utf8')
-  .replace(/\.\/team-members\.js(?:\?[^'"]*)?/, `./${manifest}`)
-const teamScript = writeVersionedAsset('team-finale.js', teamSource)
-const teamStyles = writeVersionedAsset('team-finale.css', readFileSync(path.join(publicRoot, 'assets/team-finale.css'), 'utf8'))
+
 const html = readFileSync(path.join(projectRoot, 'index.html'), 'utf8')
-  .replace(/\/assets\/team-finale\.js(?:\?[^"]*)?/, `/assets/${teamScript}`)
-  .replace(/\/assets\/team-finale\.css(?:\?[^"]*)?/, `/assets/${teamStyles}`)
-writeFileSync(path.join(outputRoot, 'index.html'), html)
+const mapTag = /<script type="importmap">([\s\S]*?)<\/script>/
+const aliases = JSON.parse(html.match(mapTag)[1]).imports
+const imports = {}
+const files = new Map()
+function version(url) {
+  const name = (aliases[url] || url).split('?')[0].slice('/assets/'.length)
+  if (!files.has(name)) {
+    const source = assetText(name)
+    files.set(name, '/assets/' + writeVersionedAsset(name, source))
+    if (/\.m?js$/.test(name)) {
+      // Local static imports, re-exports and literal dynamic imports in the
+      // recovered bundle (which also uses backtick specifiers).
+      const localImport = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"`](\.{1,2}\/[^'"`]+?\.m?js(?:\?[^'"`]*)?)['"`]/g
+      for (const [, specifier] of source.matchAll(localImport)) {
+        const dependency = path.posix.join('/assets', path.posix.dirname(name), specifier)
+        imports[dependency] = version(dependency)
+      }
+    }
+  }
+  const resolved = files.get(name)
+  if (/\.m?js$/.test(name)) imports[url] = resolved
+  return resolved
+}
+for (const [alias, target] of Object.entries(aliases)) imports[alias] = version(target)
+const entries = html.replace(/(src|href)="(\/assets\/[^"]+?)"/g,
+  (_, attr, url) => `${attr}="${version(url)}"`)
+const output = entries.replace(mapTag, () =>
+  '<script type="importmap">\n' + JSON.stringify({ imports }, null, 2) + '\n    </script>')
+const release = createHash('sha256').update(output).digest('hex').slice(0, 12)
+writeFileSync(path.join(outputRoot, 'index.html'), output.replace(
+  'name="hipocampo-release" content="development"', `name="hipocampo-release" content="${release}"`))
 
 writeFileSync(path.join(outputRoot, 'media/jo.mp4'), readJoVideo())
 // Keep Ioiô's markup and player assets in step across deployments. Its
 // circular controller must always execute after the matching GSAP runtime.
-const assetText = name => readFileSync(path.join(publicRoot, 'assets', name), 'utf8')
-const ioioAssets = {
-  opening: writeVersionedAsset('ioio-opening.js', assetText('ioio-opening.js')),
+const filmAssets = {
+  navigation: writeVersionedAsset('film-navigation.js'),
+  opening: writeVersionedAsset('ioio-opening.js'),
   curtain: writeVersionedAsset('film-curtain.js', assetText('vendor/gsap.min.js') + '\n;\n' + assetText('film-curtain.js')),
-  style: writeVersionedAsset('film-page.css', assetText('film-page.css')),
+  style: writeVersionedAsset('film-page.css'),
 }
 for (const film of films) {
   const directory = path.join(outputRoot, 'fotofilmes', film.slug)
   mkdirSync(directory, { recursive: true })
-  writeFileSync(path.join(directory, 'index.html'), renderFilm(film, film.documents ? ioioAssets : undefined))
+  writeFileSync(path.join(directory, 'index.html'), renderFilm(film, filmAssets))
 }
 
 console.log('Build estático criado em ' + outputRoot)

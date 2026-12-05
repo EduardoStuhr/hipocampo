@@ -4,6 +4,7 @@ BASE_URL, CHROMIUM_PATH and TEST_PROFILE (android, iphone, desktop, slow)
 select the server, optional Chrome binary and device profile respectively.
 """
 import os
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
@@ -34,6 +35,54 @@ def gesture(page, cdp, delta, steps=6):
     # End a measured drag at rest so a later gesture doesn't inherit a fling.
     page.wait_for_timeout(75)
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def check_home_on_return(page, capture=False):
+    # Release the gallery return anchor as a visitor starting a new scroll does.
+    page.keyboard.press("Shift")
+    page.evaluate("""() => {
+        window.__hipocampoLenis.scrollTo(document.querySelector('#casa'), {immediate:true})
+    }""")
+    page.wait_for_timeout(150)
+    page.evaluate("__hipocampoLenis.scrollTo(document.querySelector('#projeto'), {immediate:true})")
+    heading = page.get_by_role("heading", name="O Hipocampo", exact=True)
+    heading.wait_for()
+    page.wait_for_function("""() => {
+        const h = document.querySelector('#hipocampo-page2-title')
+        const map = document.querySelector('#projeto [data-memory-map]')
+        return h.getBoundingClientRect().top < innerHeight && map.dataset.memoryMapDecoded === 'true'
+            && getComputedStyle(h.firstElementChild).opacity > .98
+    }""")
+    def screenshot(name):
+        if capture and os.getenv("EVIDENCE_DIR"):
+            directory = Path(os.environ["EVIDENCE_DIR"])
+            directory.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(directory / (name + ".png")))
+    screenshot("projeto")
+    radii = []
+    for fraction in (.72, .38, 0):
+        radii.append(page.evaluate(r"""async fraction => {
+            const {t: st} = await import('/assets/index-BXEErpTi.js?v=galeria-1')
+            const pins = st.getAll().filter(t => t.vars.id === 'hipocampo-page1-page2')
+            if (pins.length !== 1 || !pins[0].trigger.isConnected) throw Error('Invalid hero pin')
+            const pin = pins[0]
+            __hipocampoLenis.scrollTo(pin.start + fraction * (pin.end - pin.start), {immediate:true})
+            st.update()
+            await new Promise(requestAnimationFrame)
+            return parseFloat(getComputedStyle(document.querySelector('.hipocampo-transition-circle'))
+                .clipPath.match(/circle\(([^ ]+)/)[1])
+        }""", fraction))
+        if fraction == .72:
+            screenshot("circulo")
+    assert radii[0] > radii[1] > radii[2] == 0, radii
+    page.wait_for_function("""() => {
+        const header = document.querySelector('#root > header')
+        const logo = header.querySelector(':scope > a')
+        const r = logo.getBoundingClientRect()
+        return !header.inert && getComputedStyle(logo).opacity > .99 && r.top >= 0
+            && logo.contains(document.elementFromPoint(r.left + r.width/2, r.top + r.height/2))
+    }""")
+    screenshot("abertura")
 
 
 def check_house(page):
@@ -72,14 +121,23 @@ def run(p):
         page.set_default_timeout(120000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("console", lambda message: errors.append(f"{message.text} {message.location['url']}") if message.type == "error" else None)
+    external_media_errors = set()
+    def record_console(message):
+        if message.type != "error":
+            return
+        url = message.location["url"]
+        if urlsplit(url).hostname == "images.unsplash.com" and "Failed to load resource" in message.text:
+            external_media_errors.add(url)
+        else:
+            errors.append(f"{message.text} {url}")
+    page.on("console", record_console)
     cdp = None if webkit else context.new_cdp_session(page)
     if PROFILE == "slow":
         cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
     page.goto(BASE + "/", wait_until="domcontentloaded")
     page.wait_for_function("window.__hipocampoLenis && document.querySelector('#fotofilmes .film-surface')")
     runtimes = page.evaluate("""() => [...new Set(performance.getEntriesByType('resource')
-        .filter(r => new URL(r.name).pathname === '/assets/index-BXEErpTi.js').map(r => r.name))]""")
+        .filter(r => new URL(r.name).pathname.startsWith('/assets/index-BXEErpTi')).map(r => r.name))]""")
     assert len(runtimes) == 1, runtimes
     action = "click" if desktop else "tap"
     snapshots = []
@@ -98,6 +156,8 @@ def run(p):
         }""", slug)
         if desktop:
             page.wait_for_function("slug => !document.querySelector('[data-slug=' + slug + ']').inert", arg=slug)
+        if i == 0 and os.getenv("REQUIRE_BFCACHE"):
+            page.wait_for_load_state("load")
         getattr(panel.locator("h3 a" if i % 4 == 3 else ".film-surface"), action)()
         page.wait_for_url(lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/" + slug)
         if slug == "ioio":
@@ -128,7 +188,9 @@ def run(p):
             page.go_back(wait_until="commit")
         else:
             getattr(page.get_by_role("link", name="Voltar à galeria"), action)()
-        page.wait_for_url(lambda url: urlsplit(url).fragment == "galeria-" + slug)
+        # A bfcache restore delivers pageshow without a second load event.
+        page.wait_for_function("slug => location.hash === '#galeria-' + slug && typeof window.fromPageCache === 'boolean'", arg=slug)
+        print("pageshow", slug, page.evaluate("window.fromPageCache"), flush=True)
         page.wait_for_function(f"slug => ({CENTER_ERROR})(slug) < 3", arg=slug)
         page.wait_for_timeout(550)
         error = page.evaluate(CENTER_ERROR, slug)
@@ -141,16 +203,25 @@ def run(p):
             return {cached: window.fromPageCache, triggers: triggers.length,
                 timelines: g.globalTimeline.getChildren(true, false, true).length,
                 pins: document.querySelectorAll('.pin-spacer').length,
+                houseCanvases: document.querySelectorAll('#casa .page3-canvas').length,
                 house: document.querySelector('#casa').dataset.houseState}
         }""")
         if cdp:
-            window_id = cdp.send("Runtime.evaluate", {"expression": "window"})["result"]["objectId"]
+            window_id = cdp.send("Runtime.evaluate", {"expression": "window", "objectGroup": "film-input-audit"})["result"]["objectId"]
             try:
                 listeners = cdp.send("DOMDebugger.getEventListeners", {"objectId": window_id})["listeners"]
-                counts["input"] = sum(x["type"] in ("wheel", "touchstart", "touchmove", "touchend") for x in listeners)
+                inputs = [x for x in listeners if x["type"] in ("wheel", "touchstart", "touchmove", "touchend")]
+                # Chromium lists isolated worlds too. Playwright installs a
+                # touchstart/touchend hit-test interceptor when it binds a frame.
+                # Report those separately so only site-owned inputs are compared.
+                counts["testInterceptors"] = sum("_hitTargetInterceptor" in x["handler"]["description"] for x in inputs)
+                counts["input"] = len(inputs) - counts["testInterceptors"]
+                if i in (0, 11):
+                    print("Input handlers", [(x["type"], x["handler"]["description"][:90]) for x in inputs], flush=True)
             finally:
-                cdp.send("Runtime.releaseObject", {"objectId": window_id})
+                cdp.send("Runtime.releaseObjectGroup", {"objectGroup": "film-input-audit"})
         print(PROFILE, i+1, slug, round(error, 2), counts, flush=True)
+        assert counts["houseCanvases"] <= 1, counts
         snapshots.append({**counts, "slug": slug})
         if desktop:
             before = page.evaluate("scrollY")
@@ -168,6 +239,9 @@ def run(p):
                     gesture(page, cdp, delta, steps)
                 page.wait_for_function("([y,d]) => (scrollY-y)*Math.sign(d)>5", arg=[before, delta])
                 page.wait_for_timeout(110)
+        check_home_on_return(page, capture=i == 0)
+    if os.getenv("REQUIRE_BFCACHE"):
+        assert any(s["cached"] for s in snapshots), "No native persisted pageshow observed"
     # Compare like-for-like after lazy sections reach the same lifecycle state.
     for slug, state in {(s["slug"], s["house"]) for s in snapshots}:
         group = [s for s in snapshots if s["slug"] == slug and s["house"] == state]
@@ -193,6 +267,8 @@ def run(p):
     getattr(page.get_by_role("link", name="Próximo fotofilme", exact=False), action)()
     getattr(page.get_by_role("link", name="Voltar à galeria"), action)()
     page.wait_for_function(f"slug => ({CENTER_ERROR})(slug) < 3", arg="jo")
+    for url in sorted(external_media_errors):
+        print("External image unavailable:", url, flush=True)
     assert not errors, errors
     browser.close()
 

@@ -46,9 +46,12 @@
     observer.observe(stage)
     listen(document, 'visibilitychange', playback)
     const wrap = gsap.utils.wrap(0, count)
+    let savedPhase = 0
+    let wasDocked = false
+    let suspended = false
     media.add({ all: 'all', mobile: '(max-width: 768px)', reduced: '(prefers-reduced-motion: reduce)' }, ctx => {
       const { mobile, reduced } = ctx.conditions
-      let current = 0
+      let current = savedPhase
       let pressure = 0
       const parked = []
       const edge = []
@@ -61,7 +64,7 @@
         aperture.style.setProperty('--aperture-height', frameHeight + 'px')
         parked.length = 0
         slides.forEach((slide, i) => { heights[i] = slide.offsetHeight })
-        if (state === 'loop') window.scrollTo({ top: dock, behavior: 'instant' })
+        if (state === 'loop' && Math.abs(scrollY - dock) > 1) window.scrollTo({ top: dock, behavior: 'instant' })
       }
       function paint() {
         const phase = wrap(current)
@@ -121,13 +124,9 @@
       // it, the browser owns the document scroll (including the footer).
       let dock = 0
       let stride = 1
-      let target = 0
-      let streak = 0
-      let lastWheel = -Infinity
-      let direction = 0
-      let distance = 0
-      let counted = false
-      let state = 'opening'
+      let target = current
+      let upwardTravel = 0
+      let state = wasDocked ? 'loop' : 'opening'
       let alignment
       function align(destination, moving, settled) {
         alignment?.kill()
@@ -149,8 +148,7 @@
           stage.tabIndex = -1
           stage.focus({ preventScroll: true })
         }
-        streak = 0
-        resetGesture()
+        upwardTravel = 0
         align(() => dock, 'entering', 'loop')
       }
       const handlers = new AbortController()
@@ -189,7 +187,7 @@
         }
       }
       const motionVisibility = () => {
-        if (document.hidden) { stopMotion(); alignment?.pause() }
+        if (suspended || document.hidden) { stopMotion(); alignment?.pause() }
         else {
           alignment?.resume()
           if (!reduced && Math.abs(target - current) * stride >= .05 && !ticking) {
@@ -199,49 +197,59 @@
           }
         }
       }
+      on('pagehide', () => {
+        suspended = true
+        motionVisibility()
+      })
+      on('pageshow', event => {
+        if (!event.persisted) return
+        suspended = false
+        measure()
+        motionVisibility()
+      })
       document.addEventListener('visibilitychange', motionVisibility, { signal: handlers.signal })
       function exit() {
-        streak = 0
+        upwardTravel = 0
+        target = current
         opening.setAttribute('tabindex', '-1')
         opening.focus({ preventScroll: true })
         align(() => 0, 'leaving', 'opening')
       }
-      function resetGesture() { direction = 0; distance = 0; counted = false }
-      function gesture(dy) {
-        const sign = Math.sign(dy)
-        if (sign !== direction) {
-          distance = 0
-          counted = false
-          direction = sign
-        }
-        distance += Math.abs(dy)
-        if (!counted && distance >= 18) {
-          counted = true
-          streak = sign < 0 ? streak + 1 : 0
-          if (state === 'loop' && streak >= (mobile ? 2 : 3)) { exit(); return }
-        }
-        turn(dy)
-      }
       function engage(dy) {
-        if (document.fullscreenElement) return false
+        if (suspended || document.hidden || document.fullscreenElement) return false
         if (state === 'leaving') {
-          if (dy <= 0) return true
-          // A fresh downward gesture can interrupt the tail of the exit tween.
+          if (dy < 0) return true
           alignment?.kill()
           state = 'opening'
         }
-        if (state === 'opening' && dy > 0 && scrollY + dy >= dock - frameHeight * .16) enter()
-        return state === 'entering' || state === 'loop'
+        if (state === 'opening') {
+          const remaining = dock - scrollY
+          if (dy <= 0 || remaining < -2 || dy < remaining - frameHeight * .16) return false
+          enter()
+          // Spend the approach on the document; give the panel a small
+          // immediate response even if the wheel only crossed the threshold.
+          dy = Math.max(Math.min(dy, 16), dy - Math.max(0, remaining))
+        }
+        if (state === 'entering' && dy < 0) {
+          exit()
+          return true
+        }
+        // Pixel distance works with line/page wheels, high-frequency pads and
+        // fingers. A continuous upward sweep can always reach the opening.
+        upwardTravel = dy < 0 ? upwardTravel - dy : 0
+        if (upwardTravel >= Math.max(120, Math.min(frameHeight * .42, 300))) {
+          exit()
+        } else {
+          const limit = state === 'entering' ? stride * .22 : stride
+          turn(Math.max(-limit, Math.min(limit, dy)))
+          if (state === 'entering') target = current + Math.min(target - current, .45)
+        }
+        return true
       }
       on('wheel', e => {
         if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return
         const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)
-        if (!engage(dy)) return
-        e.preventDefault()
-        if (state !== 'loop') return
-        if (e.timeStamp - lastWheel > 170) resetGesture()
-        lastWheel = e.timeStamp
-        gesture(dy)
+        if (e.cancelable && engage(dy)) e.preventDefault()
       }, false)
       let touchY = null
       let touchX = 0
@@ -252,7 +260,6 @@
         touchX = e.touches[0].clientX
         touchVelocity = 0
         lastTouchTime = e.timeStamp
-        resetGesture()
       })
       on('touchmove', e => {
         if (touchY === null || e.touches.length !== 1) return
@@ -266,9 +273,8 @@
         if (!dy || Math.abs(dx) > Math.abs(dy) || !e.cancelable || !engage(dy)) return
         e.preventDefault()
         touchVelocity = dy / dt
-        if (state === 'loop') gesture(dy)
       }, false)
-      on('touchcancel', () => { touchY = null; touchVelocity = 0; resetGesture() })
+      on('touchcancel', () => { touchY = null; touchVelocity = 0 })
       on('touchend', () => {
         if (mobile && state === 'loop' && Math.abs(touchVelocity) > .18) {
           turn(Math.max(-frameHeight * .75, Math.min(frameHeight * .75, touchVelocity * 160)))
@@ -286,17 +292,18 @@
       let lastY = scrollY
       on('scroll', () => {
         const position = scrollY
-        const down = position > lastY
+        const lastPosition = lastY
+        const down = position > lastPosition
         lastY = position
         if (document.activeElement.closest('#film-nav')) {
           alignment?.kill()
           state = 'opening'
           return
         }
-        if (state === 'opening' && down && position >= dock - frameHeight * .16) enter()
-        // Native inertia can outlive the touch that started above the panel.
-        if (state === 'loop' && position !== dock)
-          window.scrollTo({ top: dock, behavior: 'instant' })
+        if (state === 'opening' && down && position >= dock - frameHeight * .16 && lastPosition < dock) enter()
+        // A scrollbar drag, keyboard navigation or native fling may leave
+        // the dock. Yield to it instead of fighting each scroll event.
+        if (state === 'loop' && Math.abs(position - dock) > 2) state = 'opening'
       })
       measure()
       const sizes = new ResizeObserver(() => { measure(); paint() })
@@ -305,6 +312,8 @@
       sizes.observe(journey.querySelector('.credit-copy'))
       paint()
       return () => {
+        savedPhase = wrap(current)
+        wasDocked = state === 'loop' || state === 'entering'
         alignment?.kill()
         handlers.abort()
         stopMotion()
@@ -317,10 +326,6 @@
       document.documentElement.classList.remove('curtain-ready')
     }
   }
-  let cleanup = mount()
-  window.addEventListener('pagehide', () => {
-    cleanup?.()
-    cleanup = null
-  })
-  window.addEventListener('pageshow', e => { if (e.persisted && !cleanup) cleanup = mount() })
+  const cleanup = mount()
+  window.addEventListener('pagehide', event => { if (!event.persisted) cleanup() })
 })()
