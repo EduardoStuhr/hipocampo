@@ -8,11 +8,37 @@
     const slides = [...journey.querySelectorAll('.slide')]
     const video = journey.querySelector('video')
     const opening = document.querySelector('.opening')
-    const photo = opening.querySelector('img')
+    const background = opening.querySelector('.opening-motion')
     const count = slides.length
     const media = gsap.matchMedia()
     const controller = new AbortController()
     const listen = (el, name, fn) => el.addEventListener(name, fn, { signal: controller.signal, passive: true })
+    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+    let openingVisible = false
+    const shouldPlay = () => openingVisible && !motionPreference.matches && !document.hidden
+    function syncOpening() {
+      if (!shouldPlay()) {
+        background.pause()
+        background.classList.remove('is-playing')
+        return
+      }
+      if (!background.src) background.src = background.dataset.src
+      background.play().catch(() => {
+        if (background.paused) background.classList.remove('is-playing')
+      })
+    }
+    listen(background, 'playing', () => {
+      if (shouldPlay()) background.classList.add('is-playing')
+      else syncOpening()
+    })
+    listen(background, 'error', () => background.classList.remove('is-playing'))
+    listen(motionPreference, 'change', syncOpening)
+    listen(document, 'visibilitychange', syncOpening)
+    const openingObserver = new IntersectionObserver(([entry]) => {
+      openingVisible = entry.isIntersecting && entry.intersectionRatio > 0
+      syncOpening()
+    }, { threshold: [0, .001] })
+    openingObserver.observe(opening)
     const aperture = stage.querySelector('.aperture')
     for (const slide of slides) {
       const sheet = slide.firstElementChild
@@ -38,8 +64,8 @@
     observer.observe(stage)
     listen(document, 'visibilitychange', playback)
     const wrap = gsap.utils.wrap(0, count)
-    media.add({ all: 'all', reduced: '(prefers-reduced-motion: reduce)', mouse: '(hover: hover) and (pointer: fine)' }, ctx => {
-      const { reduced, mouse } = ctx.conditions
+    media.add({ all: 'all', reduced: '(prefers-reduced-motion: reduce)' }, ctx => {
+      const { reduced } = ctx.conditions
       const playhead = { phase: 0 }
       const heights = []
       let frameHeight = 0
@@ -207,31 +233,15 @@
       sizes.observe(aperture)
       sizes.observe(journey.querySelector('.credit-copy'))
       paint()
-      const pointer = new AbortController()
-      if (!reduced && mouse) {
-        gsap.set(photo, { scale: 1.045 })
-        const setters = ['xPercent', 'yPercent', 'rotationX', 'rotationY'].map(key =>
-          gsap.quickTo(photo, key, { duration: .55, ease: 'power3.out' }))
-        function tilt(x, y) {
-          setters[0](x); setters[1](y); setters[2](-y * .65); setters[3](x * .65)
-        }
-        opening.addEventListener('pointermove', e => {
-          const box = opening.getBoundingClientRect()
-          tilt(2 * (e.clientX - box.left) / box.width - 1, 2 * (e.clientY - box.top) / box.height - 1)
-        }, { passive: true, signal: pointer.signal })
-        opening.addEventListener('pointerleave', () => tilt(0, 0), { signal: pointer.signal })
-      } else if (!reduced) {
-        gsap.fromTo(photo, { scale: 1.06, yPercent: -2 }, { yPercent: 2, ease: 'none',
-          scrollTrigger: { trigger: opening, start: 'top top', end: 'bottom top', scrub: true } })
-      }
       return () => {
         handlers.abort()
         easePhase.tween.kill()
-        pointer.abort()
         sizes.disconnect()
       }
     })
     return () => {
+      openingObserver.disconnect()
+      background.pause()
       observer.disconnect(); controller.abort(); media.revert(); video.pause()
       document.documentElement.classList.remove('curtain-ready')
     }
