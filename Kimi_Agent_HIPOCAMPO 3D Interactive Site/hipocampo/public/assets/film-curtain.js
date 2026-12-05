@@ -16,7 +16,14 @@
     const media = gsap.matchMedia()
     const controller = new AbortController()
     const listen = (el, name, fn) => el.addEventListener(name, fn, { signal: controller.signal, passive: true })
-    journey.style.setProperty('--travel', (count * 3 * 70) + 'svh')
+    // A single native pass ends on the original video. Previous/next can
+    // wrap indefinitely, without rebasing the visitor's document scroll.
+    journey.style.setProperty('--travel', (count * 58) + 'svh')
+    const aperture = stage.querySelector('.aperture')
+    for (const slide of slides) {
+      const sheet = slide.firstElementChild
+      slide.style.setProperty('--aspect', Number(sheet.getAttribute('width')) / Number(sheet.getAttribute('height')))
+    }
     document.documentElement.classList.add('curtain-ready')
     let active = -1
     let resume = false
@@ -36,67 +43,51 @@
     observer.observe(stage)
     listen(document, 'visibilitychange', playback)
     let trigger
-    let position = 0
-    let onStage = false
-    let circulated = false
     const wrap = gsap.utils.wrap(0, count)
-    listen(stage, 'pointerenter', () => { onStage = true })
-    listen(stage, 'pointerleave', () => { onStage = false })
-    listen(stage, 'touchstart', () => { onStage = true })
-    function goTo(index) {
-      const step = (trigger.end - trigger.start) / (count * 3)
-      const next = count + wrap(index)
-      window.scrollTo(0, trigger.start + next * step)
-      ScrollTrigger.update()
-    }
     for (const button of journey.querySelectorAll('[data-step]')) {
-      listen(button, 'click', () => goTo(active + Number(button.dataset.step)))
+      listen(button, 'click', () => {
+        const direction = Number(button.dataset.step)
+        let step = active + direction
+        if (step < 0) step = count - 1
+        window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * step / count, behavior: 'instant' })
+        ScrollTrigger.update()
+      })
     }
     media.add({ all: 'all', reduced: '(prefers-reduced-motion: reduce)', mouse: '(hover: hover) and (pointer: fine)' }, ctx => {
       const { reduced, mouse } = ctx.conditions
-      const timeline = gsap.timeline({ paused: true, repeat: -1 })
-      const reveal = { value: 0 }
-      slides.forEach((_, i) => {
-        timeline.set(reveal, { value: 0 }, i)
-          .to(reveal, { value: 1, duration: .72, ease: 'sine.inOut' }, i + .28)
-      })
-      let heights = []
-      function measure() { heights = slides.map(slide => slide.offsetHeight) }
-      measure()
-      function draw(self) {
-        position = self.progress * count * 3
-        // Rebase by one complete turn, preserving the precise fractional
-        // position. Scrolling in the credits or using the exit link stays native.
-        if (onStage && self.isActive && !document.fullscreenElement) {
-          if (position >= count * 2 || (circulated && position < count * .5)) {
-            const shift = position >= count * 2 ? -count : count
-            circulated = true
-            window.scrollTo(0, self.scroll() + shift * (self.end - self.start) / (count * 3))
-            position += shift
-          }
+      const playhead = { phase: 0 }
+      const timeline = gsap.timeline({ paused: true })
+      const heights = []
+      function measure() {
+        aperture.style.setProperty('--aperture-height', aperture.clientHeight + 'px')
+        slides.forEach((slide, i) => { heights[i] = slide.offsetHeight })
+      }
+      function paint() {
+        const phase = wrap(playhead.phase)
+        const from = Math.floor(phase)
+        const next = wrap(from + 1)
+        const fraction = gsap.utils.clamp(0, 1, (phase - from - .12) / .76)
+        const t = reduced ? Math.round(fraction) : fraction * fraction * (3 - 2 * fraction)
+        const selected = t < .5 ? from : next
+        // Place actual image edges together, including adjacent sheets at
+        // rest. Only the aperture clips. The selected sheet is never masked.
+        const scales = slides.map((_, i) => i === from ? 1 - .045*t : i === next ? .955 + .045*t : .955)
+        const half = heights.map((height, i) => height * scales[i] / 2)
+        const overlap = 12 * Math.sin(Math.PI*t)
+        const span = half[from] + half[next] - overlap
+        const y = []
+        y[from] = -span * t
+        y[next] = y[from] + span
+        const previous = wrap(from - 1)
+        y[previous] = y[from] - half[from] - half[previous]
+        for (let n = 2; n < count - 1; n++) {
+          const i = wrap(from + n), before = wrap(i - 1)
+          y[i] = y[before] + half[before] + half[i]
         }
-        const phase = wrap(position)
-        const index = Math.floor(phase)
-        const next = (index + 1) % count
-        const fraction = phase - index
-        timeline.time(phase, true)
-        const selected = fraction >= .64 ? next : index
-        const t = reduced ? Number(selected === next) : reveal.value
-        // Both media edges meet at this seam, even when the original
-        // documents have radically different aspect ratios.
-        const seam = (heights[index] * (1 - t) - heights[next] * t) / 2
         slides.forEach((slide, i) => {
-          const incoming = i === next
-          const showing = (i === index && t < 1) || (incoming && t > 0)
-          slide.style.visibility = showing ? 'visible' : 'hidden'
-          if (!showing) return
-          const scale = incoming ? 1 + .025 * (1 - t) : 1 - .025 * t
-          const height = heights[i] * scale
-          const y = incoming ? seam : -height / 2 - heights[index] * .12 * t
-          const shown = incoming ? t : gsap.utils.clamp(0, 1, (seam - y) / height)
-          slide.style.transform = `translate3d(${incoming ? 2 * (1-t) : -2*t}%,${y}px,0) scale(${scale})`
-          slide.style.clipPath = `inset(0 0 ${100 * (1 - shown)}% 0)`
-          slide.style.zIndex = incoming ? 2 : 1
+          const inset = (1 - scales[i]) * 85
+          slide.style.transform = `translate3d(${inset}%,${y[i] - heights[i]/2}px,0) scale(${scales[i]})`
+          slide.style.zIndex = i === selected ? 2 : 1
         })
         if (selected !== active) {
           active = selected
@@ -105,8 +96,18 @@
           playback()
         }
       }
-      trigger = ScrollTrigger.create({ trigger: journey, start: 'top top', end: 'bottom bottom', onUpdate: draw, onRefresh(self) { measure(); draw(self) } })
-      draw(trigger)
+      timeline.to(playhead, { phase: count, duration: count, ease: 'none', onUpdate: paint })
+      measure()
+      trigger = ScrollTrigger.create({
+        trigger: journey, animation: timeline, scrub: true,
+        start: () => 'top+=' + (getComputedStyle(stage).position === 'sticky' ? journey.querySelector('.credit-copy').offsetHeight : 0) + ' top',
+        end: () => 'bottom ' + stage.offsetHeight + 'px',
+        onRefresh() { measure(); paint() },
+      })
+      const sizes = new ResizeObserver(() => { measure(); paint() })
+      sizes.observe(aperture)
+      sizes.observe(journey.querySelector('.credit-copy'))
+      paint()
       const pointer = new AbortController()
       if (!reduced && mouse) {
         gsap.set(photo, { scale: 1.045 })
@@ -126,7 +127,7 @@
       }
       return () => {
         pointer.abort()
-        slides.forEach(slide => slide.removeAttribute('style'))
+        sizes.disconnect()
       }
     })
     return () => {

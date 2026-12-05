@@ -29,21 +29,21 @@ export function renderFilm(film) {
   <script defer src="/assets/film-curtain.js"></script>` : ''}
 </head>
 <body>
-  <header><a class="brand" href="/">Hipocampo</a><a href="${gallery}">Voltar à galeria</a></header>
   <main>
     ${film.documents ? `<section class="opening" aria-labelledby="film-title">
-      <img src="${film.openingPhoto}" width="873" height="1280" fetchpriority="high" alt="Carta manuscrita antiga">
-      <h1 id="film-title">${title.toLocaleUpperCase('pt-BR')}</h1>
+      <img src="${film.openingPhoto}" width="1280" height="851" fetchpriority="high" alt="Câmera Olympus-Pen entre fotografias antigas">
+      <h1 id="film-title">IOIO</h1>
     </section>` : ''}
     <section class="credits${film.documents ? ' immersive' : ''}" aria-labelledby="credits-title">
+      ${film.documents ? '<div class="journey"><div class="spread">' : ''}
       <div class="credit-copy">${film.documents ? '' : `<h1 class="work-name">${title}</h1>`}<h2 id="credits-title">Ficha técnica</h2>
       <dl>${credits}</dl></div>
-      ${film.documents ? `<div class="journey"><div class="stage">
+      ${film.documents ? `<div class="stage">
         <div class="aperture" aria-label="Mídias de ${title}">
           <figure class="slide">${video}</figure>${images}
         </div>
         <div class="journey-tools"><button type="button" data-step="-1" aria-label="Mídia anterior">←</button><output>1 / ${film.documents.length + 1}</output><button type="button" data-step="1" aria-label="Próxima mídia">→</button><a href="#film-nav">Sair do percurso</a></div>
-      </div></div>` : video}
+      </div></div></div>` : video}
     </section>
   </main>
   <nav id="film-nav" tabindex="-1" aria-label="Navegação entre fotofilmes">${adjacent(films[index - 1], 'Fotofilme anterior')}<a href="${gallery}">Voltar à galeria</a>${adjacent(films[index + 1], 'Próximo fotofilme')}</nav>

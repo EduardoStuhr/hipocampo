@@ -2,7 +2,7 @@
 export const films = [
   {
     id: 'ioio', slug: 'ioio', title: 'Ioiô', width: 640, height: 446, opening: 7.84,
-    openingPhoto: '/media/ioio/carta.jpg',
+    openingPhoto: '/media/ioio/olympus-pen.jpg',
     documents: [
       { src: '/media/ioio/documento.jpg', alt: 'Documento sobre o acidente de Benedito de Oliveira', width: 1080, height: 441 },
       { src: '/media/ioio/grupo.jpg', alt: 'Fotografia antiga de um grupo de mulheres ao ar livre', width: 1280, height: 895 },
