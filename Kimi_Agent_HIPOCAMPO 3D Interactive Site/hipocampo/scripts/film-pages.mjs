@@ -42,7 +42,7 @@ export function renderFilm(film) {
         <div class="aperture" aria-label="Mídias de ${title}">
           <figure class="slide">${video}</figure>${images}
         </div>
-        <div class="journey-tools"><button type="button" data-step="-1" aria-label="Mídia anterior">←</button><output>1 / ${film.documents.length + 1}</output><button type="button" data-step="1" aria-label="Próxima mídia">→</button><a href="#film-nav">Sair do percurso</a></div>
+        <a class="loop-exit" href="${gallery}">Voltar à galeria</a>
       </div></div></div>` : video}
     </section>
   </main>

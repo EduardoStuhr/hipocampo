@@ -29,22 +29,23 @@ nav small { display: block; font-size: .85rem; }
 .credit-copy { padding: 1rem; }
 .slide { margin: 0; }
 .slide img, .slide video { display: block; width: 100%; height: auto; }
-.journey-tools { display: none; }
-.curtain-ready .journey::after { content: ''; display: block; height: var(--travel); }
-.curtain-ready .spread { position: sticky; top: 0; }
-.curtain-ready .stage { height: 100svh; display: grid; grid-template-rows: minmax(0,1fr) auto; }
-.curtain-ready .aperture { position: relative; overflow: clip; isolation: isolate; }
+.loop-exit { display: none; }
+
+.curtain-ready .spread { position: relative; }
+.curtain-ready .stage { height: 100vh; height: 100dvh; }
+.curtain-ready .aperture { position: relative; height: 100%; overflow: clip; isolation: isolate; }
 .curtain-ready .slide { position: absolute; top: 50%; right: 0; width: min(var(--sheet-width,100%), calc(var(--aspect) * var(--aperture-height,80svh))); transform-origin: center; }
 .curtain-ready .slide:nth-child(2) { --sheet-width: 97%; left: 0; right: auto; }
 .curtain-ready .slide:nth-child(3) { --sheet-width: 94%; }
-.curtain-ready .slide:nth-child(4) { right: 8%; --sheet-width: 92%; }
+.curtain-ready .slide:nth-child(4) { right: 0; --sheet-width: 92%; }
+.curtain-ready .slide.has-edge::after { content: ''; position: absolute; inset: 0; background: var(--edge-image) center / contain no-repeat; transform: translateY(var(--edge-y)); pointer-events: none; }
 .curtain-ready .slide video { max-height: none; }
-.curtain-ready .journey-tools { display: flex; align-items: center; gap: .6rem; padding: 0 3%; }
-.journey-tools button { min-width: 44px; min-height: 44px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
-.journey-tools a { margin-inline-start: auto; }
+.curtain-ready .loop-exit { display: inline-block; position: absolute; left: 1rem; bottom: .6rem; z-index: 3; padding: .4rem; font-size: 1rem; }
+.curtain-ready .credit-copy { padding-block: 2.7rem; }
 @media (max-width: 700px), (max-height: 640px) {
   .opening h1 { font-size: clamp(6.5rem,32vw,14rem); }
   .spread { display: contents; }
   .immersive .credit-copy { padding: 2rem 5vw; }
-  .curtain-ready .stage { position: sticky; top: 0; height: min(92svh,150vw); }
+  .curtain-ready .stage { position: relative; }
+  .curtain-ready .loop-exit { background: white; }
 }
