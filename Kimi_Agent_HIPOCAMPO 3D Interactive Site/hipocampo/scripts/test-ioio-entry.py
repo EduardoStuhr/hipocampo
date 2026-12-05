@@ -22,6 +22,11 @@ def check_entry(browser, width, fast):
                 page.wait_for_timeout(28)
         assert_aligned(page)
         page.wait_for_timeout(400)
+        if fast:
+            # Even a small wheel delta must move the sheet off its centre.
+            transform = page.locator(".slide").first.evaluate("el => el.style.transform")
+            page.mouse.wheel(0, 16)
+            page.wait_for_function("old => document.querySelector('.slide').style.transform !== old", arg=transform)
         active = page.locator(".slide:not([inert])").inner_html()
         page.keyboard.press("PageDown")
         page.wait_for_function("original => document.querySelector('.slide:not([inert])').innerHTML !== original", arg=active)
