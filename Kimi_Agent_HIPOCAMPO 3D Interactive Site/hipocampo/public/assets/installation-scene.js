@@ -3,7 +3,7 @@ import { FRAGMENTS } from './installation-collection.js?v=client-audio-1'
 import { createCollectionBuilder } from './installation-props.js?v=client-audio-1'
 import { createRenderBudget } from './render-budget.js?v=island-gpu-2'
 import { batchStaticMeshes } from './static-mesh-batch.js?v=fps-1'
-import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js?v=scroll-start-1'
+import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js'
 export { FRAGMENTS } from './installation-collection.js?v=client-audio-1'
 
 const clamp = THREE.MathUtils.clamp

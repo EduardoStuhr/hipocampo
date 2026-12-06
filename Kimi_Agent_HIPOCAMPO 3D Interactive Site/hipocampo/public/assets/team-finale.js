@@ -1,3 +1,4 @@
+import { requestLayoutRefresh } from './layout-refresh.js'
 import { TEAM } from './team-members.js?v=editorial-copy-1'
 import { t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 
@@ -105,7 +106,7 @@ function mount() {
   }
   window.addEventListener('pagehide', cleanup)
   window.__hipocampoLenis?.resize()
-  ScrollTrigger.refresh()
+  requestLayoutRefresh()
   return true
 }
 
