@@ -199,7 +199,7 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
   gap: .35em;
   min-height: 44px;
   color: #193f85;
-  font: 500 1rem/1.25 system-ui, sans-serif;
+  font: 400 1.25rem/1.25 SquidBoy, sans-serif;
   text-underline-offset: .2em;
 }
 .film-explore:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
