@@ -1,3 +1,4 @@
+import { requestLayoutRefresh } from './layout-refresh.js'
 import { prepareClientNavigation, prepareClientEditorial } from './client-editorial.js?v=fotofilme-1'
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 
@@ -342,7 +343,7 @@ function initializeEditorialRedesign() {
       }
     })
 
-    ScrollTrigger.refresh()
+    requestLayoutRefresh()
   }
 
   setupScrollAnimations()

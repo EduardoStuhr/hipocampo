@@ -1,3 +1,4 @@
+import { requestLayoutRefresh } from './layout-refresh.js'
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -91,11 +92,10 @@ function initializePage2Motion() {
 
   animateMemoryMap()
 
-  const refreshFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh())
+  requestLayoutRefresh()
 
   const cleanup = event => {
     if (event?.persisted) return
-    window.cancelAnimationFrame(refreshFrame)
     window.removeEventListener('pagehide', cleanup)
     project.removeEventListener('hipocampo:memory-map-ready', animateMemoryMap)
     mapEntranceTween?.scrollTrigger?.kill()
