@@ -190,8 +190,8 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
   display: inline-flex;
   align-items: center;
   gap: .35em;
-  min-height: 44px;
-  color: #193f85;
+  min-height: 48px;
+  color: var(--hip-blue, #1729ff);
   font: 500 1rem/1.25 system-ui, sans-serif;
   text-underline-offset: .2em;
 }
