@@ -29,9 +29,16 @@
 }
 #fotofilmes.client-films .film-caption h3 {
   margin: 0;
+  /* Aquiline Two descenders extend beyond the title line box. */
+  padding-block-end: .55em;
   font-size: clamp(3rem, 7vw, 9rem);
   line-height: 1.15 !important;
   overflow-wrap: anywhere;
+}
+@media (min-width: 769px) {
+  #fotofilmes.client-films .film-spread:is([data-slug="tereza"], [data-slug="neuza"]) .film-caption h3 {
+    padding-block-end: 1em;
+  }
 }
 @media (max-width: 768px) {
   #fotofilmes.client-films > .film-heading {
@@ -135,7 +142,7 @@
   #fotofilmes.client-films .film-caption h3 {
     font-size: clamp(2.2rem, 8vw, 3.8rem);
     line-height: 1.25 !important;
-    padding-block-end: .35em;
+    padding-block-end: .85em;
   }
   #fotofilmes.client-films .film-surface { touch-action: pan-y; }
   html.in-mobile-film-gallery body > #root > header {
