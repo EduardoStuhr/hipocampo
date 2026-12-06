@@ -64,7 +64,8 @@ def test_opening(browser, profile, index, fault=None):
         title = page.locator(".opening h1")
         assert title.evaluate("""async el => {
             await document.fonts.ready;
-            return getComputedStyle(el).fontFamily.includes('AquilineTwo')
+            return getComputedStyle(el).color === 'rgb(255, 255, 255)'
+                && getComputedStyle(el).fontFamily.includes('AquilineTwo')
                 && document.fonts.check('20px AquilineTwo');
         }""")
         if SLUG == "jo":

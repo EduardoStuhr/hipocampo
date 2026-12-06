@@ -12,15 +12,22 @@ gsap.registerPlugin(ScrollTrigger)
 const MANIFEST_URL = '/images/map/manifest.json'
 let manifestRequest
 function loadManifest() {
-  return manifestRequest ||= fetch(MANIFEST_URL).then(response => {
+  if (manifestRequest) return manifestRequest
+  performance.mark('hipocampo:house-manifest-request')
+  return manifestRequest = fetch(MANIFEST_URL).then(response => {
     if (!response.ok) throw new Error('Não foi possível carregar o mapa da casa')
     return response.json()
+  }).then(manifest => {
+    performance.mark('hipocampo:house-manifest-ready')
+    return manifest
   }).catch(error => { manifestRequest = null; throw error })
 }
 // Fetch metadata while module dependencies and the opening chapter settle.
 loadManifest().catch(() => {})
 // Slightly widen the opening interval without extending the whole journey.
 const DOOR_OPEN_START = .28, DOOR_OPEN_END = .51
+const EXIT_PAPER_START = .995
+const FACADE_APPROACH_END = .34
 const UNIT = 16 // the photographed doorway is approximately 1 × 2.3 metres
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -90,7 +97,9 @@ async function mount(section, controller, onFailure, onProgress) {
   const stage = section.querySelector('.page3-stage')
   const capA = section.querySelector('.page3-caption--a')
   const capB = section.querySelector('.page3-caption--b')
+  performance.mark('hipocampo:house-modules-ready')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true, premultipliedAlpha: false, powerPreference: 'high-performance' })
+  performance.mark('hipocampo:house-renderer-ready')
   // Install recovery before textures, shaders or GPU warm-up can fail.
   const contextLost = event => {
     event.preventDefault()
@@ -332,7 +341,7 @@ async function mount(section, controller, onFailure, onProgress) {
     pointer.x = x
     pointer.y = y
     pointer.known = true
-    wake()
+    if (target < EXIT_PAPER_START) wake()
   }
   let pointerListening = false
   const setPointerListening = (enabled) => {
@@ -371,13 +380,13 @@ async function mount(section, controller, onFailure, onProgress) {
     pointer.sy += (pointer.y - pointer.sy) * pointerDamping
 
     // fases do scroll
-    const focus = smooth(0, .34, p)
+    const focus = smooth(0, FACADE_APPROACH_END, p)
     const travel = clamp((p - .34) / .66, 0, 1)
     const enter = travel < .12 ? travel * smooth(0, .12, travel) : travel > .96 ? 1 - (1 - travel) * smooth(0, .04, 1 - travel) : travel
     const open = smooth(DOOR_OPEN_START, DOOR_OPEN_END, p)
     const explode = smooth(.02, .35, p)
     const vanish = smooth(.24, .42, p)
-    const leave = reduced ? 0 : smooth(.87, .995, p)
+    const leave = reduced ? 0 : smooth(.87, EXIT_PAPER_START, p)
     const interiorMotion = motion * smooth(.47, .55, p) * (1 - smooth(.88, .97, p))
     const fov = lerp(42, viewportW < 760 ? 64 : 48, smooth(.12, .43, p))
     if (Math.abs(camera.fov - fov) > .001) {
@@ -435,7 +444,7 @@ async function mount(section, controller, onFailure, onProgress) {
       sx0 = -(startRect.cx - vw / 2) * wpp
       sy0 = (startRect.cy - vh / 2) * wpp
     }
-    const toDoor = smooth(.11, .34, p)
+    const toDoor = smooth(.11, FACADE_APPROACH_END, p)
     const parallax = focus * (1 - smooth(.23, .32, p)) * .025 * motion
     camPos.set(
       lerp(lerp(sx0, housePos.x, focus), door.x, toDoor) + pointer.sx * parallax,
@@ -459,12 +468,19 @@ async function mount(section, controller, onFailure, onProgress) {
     // Disjoint intervals prevent the two phrases from cross-fading over each other.
     updateCaptions(capA, capB, reduced ? 0 : p)
     renderer.toneMappingExposure = lerp(.95, 1.35, leave)
-    if (!reduced && p >= .995) {
+    if (!reduced && p >= EXIT_PAPER_START) {
       renderer.setClearColor(exitPaper, 1)
       renderer.clear()
+      // The exit has reached a solid frame. Scroll, resize and visibility
+      // changes can schedule the next draw, including a reverse into the house.
+      cancelAnimationFrame(raf)
+      raf = 0
     } else renderer.render(scene, camera)
-    hasDrawn = true
-    section.classList.add('has-house-frame')
+    if (!hasDrawn) {
+      hasDrawn = true
+      performance.mark('hipocampo:house-first-frame', { detail: { progress: p, scrollY } })
+      section.classList.add('has-house-frame')
+    }
     if (reduced || target > 0.0005) {
       setOpacity(canvas, reduced ? 1 : 1 - smooth(.97, 1, p))
       if (!reduced) setMapCovered(true)
@@ -542,8 +558,10 @@ async function mount(section, controller, onFailure, onProgress) {
       controller.signal.throwIfAborted()
     })
     await Promise.all([exteriorReady, ...textureReady])
+    performance.mark('hipocampo:house-exterior-uploaded')
     await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 2, uploadedTextures: uploadedExterior })
     await yieldScenePreparation(controller.signal, preparationOptions)
+    performance.mark('hipocampo:house-materials-ready')
     const warmupCamera = camera.clone()
     warmupCamera.position.set(0, 0, fitZ())
     warmupCamera.lookAt(0, 0, 0)
@@ -578,6 +596,7 @@ async function mount(section, controller, onFailure, onProgress) {
 
 function populatePreview(section, manifest) {
   const fragments = []
+  let facadeImage
   const facade = manifest.pieces.find(piece => piece.tipo === 'casa')
   const corners = photoOpeningCorners(facade, (x, y) => ({ x, y }))
   const doorX = corners.reduce((sum, p) => sum + p.x, 0) / (4 * manifest.width)
@@ -611,7 +630,8 @@ function populatePreview(section, manifest) {
       width: `${piece.w / manifest.width * 100}%`, height: `${piece.h / manifest.height * 100}%`,
     })
     map.append(image)
-    if (piece !== facade) {
+    if (piece === facade) facadeImage = image
+    else {
       const x = piece.center.xPct - 50, y = piece.center.yPct - 50
       const length = Math.hypot(x * manifest.width, y * manifest.height) || 1
       const seed = .5 + .5 * Math.sin(manifest.pieces.indexOf(piece) * 91.7)
@@ -621,7 +641,7 @@ function populatePreview(section, manifest) {
   }
   map.prepend(svg)
   preview.replaceChildren(map)
-  return { map, svg, fragments, facade, doorX, eyeY, mapHeight: manifest.height }
+  return { map, svg, fragments, facade, facadeImage, doorX, eyeY, mapHeight: manifest.height }
 
 }
 
@@ -636,20 +656,43 @@ function init() {
   // uses cached small map images; it never blocks scrolling or adds UI copy.
   let previewGeometry = null
   let previewArtwork
+  let facadeRequested = false
+  const prepareFacade = () => {
+    facadeRequested = true
+    if (!previewArtwork) return
+    const { facade, facadeImage } = previewArtwork
+    const source = new Image()
+    source.src = facade.src.replace('.webp', '-hd.webp')
+    source.decode().then(() => {
+      if (!section.isConnected || section.classList.contains('has-house-frame')) return
+      facadeImage.src = source.src
+      positionPreview(previewScroll?.progress || 0)
+      performance.mark('hipocampo:house-facade-ready')
+    }).catch(() => {})
+  }
   let previewWasActive = false
   const capA = section.querySelector('.page3-caption--a'), capB = section.querySelector('.page3-caption--b')
   const positionPreview = p => {
     if (!previewArtwork || !previewGeometry || section.classList.contains('has-house-frame')) return
-    const { map, svg, fragments, facade, doorX, eyeY, mapHeight } = previewArtwork
+    const { map, svg, fragments, facade, facadeImage, doorX, eyeY, mapHeight } = previewArtwork
+    // The map can represent the approach to the door only. Beyond the
+    // doorway, keep its paper background until the interior has a valid frame.
+    setOpacity(map, 1 - smooth(.25, FACADE_APPROACH_END, p))
+    updateCaptions(capA, capB, p)
+    if (p >= FACADE_APPROACH_END) return
     const g = previewGeometry
-    const focus = smooth(0, .34, p), approach = smooth(.11, .34, p)
+    const focus = smooth(0, FACADE_APPROACH_END, p), approach = smooth(.11, FACADE_APPROACH_END, p)
     const spread = smooth(.02, .35, p), fade = 1 - smooth(.24, .42, p)
     // Project the original collage around its photographed doorway as the
     // camera approaches. All measurements come from the last layout pass.
     const fov = lerp(42, g.vw < 760 ? 64 : 48, smooth(.12, .43, p))
     const focal = g.vh / (2 * Math.tan(fov * Math.PI / 360))
     const unitScale = g.height / mapHeight * UNIT
-    const zoom = focal / (lerp(focal / unitScale, 4.8, focus) * unitScale)
+    const cameraZoom = focal / (lerp(focal / unitScale, 4.8, focus) * unitScale)
+    const facadeWidth = facade.w * g.height / mapHeight
+    const usableWidth = facadeImage.naturalWidth || facade.w
+    const maxZoom = Math.max(1, usableWidth * 1.5 / (facadeWidth * Math.min(devicePixelRatio || 1, 2)))
+    const zoom = Math.min(cameraZoom, maxZoom)
     const x = lerp(facade.center.xPct / 100, doorX, approach)
     const y = lerp(facade.center.yPct / 100, eyeY, approach)
     const dx = lerp(g.left + g.width / 2 - g.vw / 2, (.5 - x) * g.width, focus) * zoom
@@ -660,7 +703,6 @@ function init() {
       setOpacity(f.image, fade)
     }
     setOpacity(svg, 1 - smooth(.14, .32, p))
-    updateCaptions(capA, capB, p)
   }
   const measurePreview = () => {
     const previewMap = section.querySelector('.page3-preview-map')
@@ -711,6 +753,7 @@ function init() {
       section.classList.remove('has-house-frame')
     }
     section.dataset.houseState = 'loading'
+    performance.mark('hipocampo:house-preparation-start', { detail: { progress: previewScroll?.progress || 0 } })
     const controller = active = new AbortController()
     ensurePreviewScroll()
     // A finite deadline covers stalled fetches, image decoding and shader compilation.
@@ -741,6 +784,7 @@ function init() {
     window.clearTimeout(deadline)
     if (event.persisted) return
     approach.disconnect()
+    facadeApproach.disconnect()
     window.removeEventListener('resize', measurePreview)
     window.clearTimeout(retryTimer)
     active?.abort()
@@ -758,7 +802,18 @@ function init() {
   // Populate the non-WebGL artwork immediately, but defer renderer creation,
   // HD textures and shader compilation until the preceding chapter approaches.
   section.dataset.houseState = 'pending'
-  loadManifest().then(manifest => { previewArtwork = populatePreview(section, manifest); measurePreview() }).catch(() => {})
+  const facadeApproach = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return
+    facadeApproach.disconnect()
+    prepareFacade()
+  }, { rootMargin: `${Math.round(innerHeight * 2)}px 0px` })
+  facadeApproach.observe(project)
+  facadeApproach.observe(section)
+  loadManifest().then(manifest => {
+    previewArtwork = populatePreview(section, manifest)
+    if (facadeRequested) prepareFacade()
+    measurePreview()
+  }).catch(() => {})
   ensurePreviewScroll()
   const approach = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting) || active) return
