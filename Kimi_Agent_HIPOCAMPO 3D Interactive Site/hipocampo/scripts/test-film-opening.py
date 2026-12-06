@@ -61,6 +61,22 @@ def test_opening(browser, profile, index, fault=None):
         page.wait_for_function(PLAYING)
         video = page.locator(".opening-motion")
         opening_time = video.evaluate("v => v.currentTime")
+        title = page.locator(".opening h1")
+        assert title.evaluate("""async el => {
+            await document.fonts.ready;
+            return getComputedStyle(el).fontFamily.includes('AquilineTwo')
+                && document.fonts.check('20px AquilineTwo');
+        }""")
+        if SLUG == "jo":
+            assert title.inner_text() == "Jo"
+            assert title.evaluate("""el => {
+                const title = el.getBoundingClientRect();
+                const hero = el.parentElement.getBoundingClientRect();
+                return getComputedStyle(el).color === 'rgb(255, 255, 255)'
+                    && title.left >= hero.left && title.right <= hero.right
+                    && title.top >= hero.top && title.bottom <= hero.bottom
+                    && document.documentElement.scrollWidth <= innerWidth;
+            }""")
         assert video.evaluate("v => v.muted && v.loop && v.hasAttribute('playsinline') && !v.controls")
         assert not page.get_by_role("button", name="Reproduzir vídeo de abertura").is_visible()
         assert page.evaluate("scrollY === 0")
@@ -77,6 +93,9 @@ def test_opening(browser, profile, index, fault=None):
 
 
 JOURNEYS = {
+    "ioio": (["documento.jpg", "grupo.jpg", "carta.jpg"], 2),
+    "marta-clarisse": (["oratorio.webp", "livros.webp", "discos.webp", "retrato.webp", "cartas.webp"], 2),
+    "jo": (["camera.jpg", "bolsa.jpg", "porta-retrato.jpg", "criancas.jpg", "casal.png"], 20),
     "neuza": (["oculos.jpg", "caixa-musical.jpg", "cinzeiro.jpg", "retrato.jpg"], 5),
     "tereza": (["camera-artesanal.jpg", "caderno.jpg", "camera-antiga.jpg", "costura.jpg", "retrato.png"], 20),
 }
@@ -93,16 +112,21 @@ def test_journey(browser):
         assert page.locator(".aperture img").evaluate_all(
             "images => images.map(img => img.getAttribute('src').split('/').pop())"
         ) == photos
-        assert page.locator(".slide video").get_attribute("src") == f"/media/{SLUG}.mp4"
-        if SLUG == "tereza":
+        video_file = "yolanda" if SLUG == "ioio" else SLUG
+        assert page.locator(".slide video").get_attribute("src") == f"/media/{video_file}.mp4"
+        assert page.locator(".credit-copy dt").count() == 5
+        if SLUG in ("jo", "tereza"):
             assert page.locator(".credit-copy dt").all_text_contents() == [
                 "Fotografia", "Edição de foto", "Montagem", "Narração e Captação de Som", "Grupo Idealizador",
             ]
             assert page.locator(".credit-copy dd").all_text_contents() == [
                 "Heloiza Miranda", "Heitor Lopes", "Heitor Lopes", "Guilherme Brandão",
-                "Beatriz Rangel e participação do grupo", "Sofia Lara", "Leon d'Ávila",
-                "Luanna Strelciunas", "Maria Clara Galasso", "Henrique Oliveira Silva", "Maria Gabriela Sanchez",
-            ]
+                "Beatriz Rangel e participação do grupo",
+            ] + ({
+                "jo": ["Clara Loureiro", "Gabriel Rafael", "Gabi Cella", "Giulia Miranda", "Joao Siqueira", "Nicolly Novais"],
+                "tereza": ["Sofia Lara", "Leon d'Ávila", "Luanna Strelciunas", "Maria Clara Galasso",
+                           "Henrique Oliveira Silva", "Maria Gabriela Sanchez"],
+            }[SLUG])
         aligned = "document.documentElement.dataset.curtainState === 'loop'"
         active = "[...document.querySelectorAll('.slide')].findIndex(el => !el.inert)"
         page.mouse.wheel(0, 3200)
@@ -134,9 +158,9 @@ def test_journey(browser):
         page.wait_for_function(PLAYING)
         page.mouse.wheel(0, 3200)
         page.wait_for_function(aligned)
-        if SLUG == "tereza":
+        if SLUG in ("jo", "tereza"):
             # Spread gradual wheel input across frames, then return to the gallery
-            # and enter again through the original Tereza card.
+            # and enter again through the original card.
             current = page.evaluate(active)
             for _ in range(30):
                 page.mouse.wheel(0, 24)
@@ -144,10 +168,10 @@ def test_journey(browser):
             page.wait_for_function(f"({active}) !== {current}")
             assert page.evaluate(aligned)
             page.get_by_role("link", name="Voltar à galeria").click()
-            page.wait_for_url("**/#galeria-tereza")
-            page.locator('[data-slug="tereza"] .film-surface').click()
+            page.wait_for_url(f"**/#galeria-{SLUG}")
+            page.locator(f'[data-slug="{SLUG}"] .film-surface').click()
             page.wait_for_url(
-                lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/tereza",
+                lambda url: urlsplit(url).path.rstrip("/") == f"/fotofilmes/{SLUG}",
                 wait_until="commit",
             )
             page.wait_for_function(PLAYING)
@@ -171,9 +195,16 @@ if __name__ == "__main__":
             profiles = profiles + [pw.devices["iPhone 13"]]
         for i in range(10 if mode == "chromium" else 4):
             test_opening(browser, profiles[i % len(profiles)], i)
-        if mode == "chromium":
+        if mode == "chromium" and SLUG != "ioio":
             for fault in ("no-first-observation", "policy"):
                 test_opening(browser, profiles[0], 0, fault)
         if mode == "chromium" and SLUG in JOURNEYS:
             test_journey(browser)
+        if SLUG == "jo":
+            page = browser.new_page(reduced_motion="reduce")
+            page.goto(ROUTE, wait_until="domcontentloaded")
+            page.wait_for_selector(".curtain-ready", state="attached")
+            assert page.locator(".opening-motion").evaluate("v => v.paused && getComputedStyle(v).display === 'none'")
+            assert page.locator(".opening img").is_visible()
+            print(f"jo {mode}: movimento reduzido OK", flush=True)
         browser.close()

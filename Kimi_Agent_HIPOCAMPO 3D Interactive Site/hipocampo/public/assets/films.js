@@ -58,7 +58,19 @@ export const films = [
     credits: workshopCredits('Heitor Lopes', 'Guilherme Brandão', [
       'Clara Loureiro', 'Gabriel Rafael', 'Gabi Cella', 'Giulia Miranda', 'Joao Siqueira', 'Nicolly Novais',
     ]),
-    video: '/media/jo.mp4', poster: '/media/jo-capa.webp',
+    opening: {
+      poster: '/media/jo/abertura.webp',
+      width: 1280, height: 720, alt: '',
+      video: '/media/jo/abertura.mp4', preload: 'auto',
+    },
+    documents: [
+      { src: '/media/jo/camera.jpg', alt: 'Câmera analógica, revistas e cinzeiro', width: 2048, height: 1680 },
+      { src: '/media/jo/bolsa.jpg', alt: 'Bolsa de couro e objetos pessoais', width: 2048, height: 1536 },
+      { src: '/media/jo/porta-retrato.jpg', alt: 'Porta-retrato oval com uma criança', width: 2048, height: 1018 },
+      { src: '/media/jo/criancas.jpg', alt: 'Fotografia histórica de três crianças', width: 903, height: 1262 },
+      { src: '/media/jo/casal.png', alt: 'Fotografia histórica de um casal em frente a uma igreja', width: 711, height: 1080 },
+    ],
+    video: '/media/jo.mp4', poster: '/media/jo-capa.webp', videoPreload: 'none',
   },
   {
     id: 'tereza', slug: 'tereza', title: 'Tereza', width: 960, height: 720,
