@@ -47,6 +47,9 @@ function watchGallery(track, measure, sync) {
   window.addEventListener('resize', invalidate)
   document.addEventListener('visibilitychange', onVisibility)
   document.addEventListener('fullscreenchange', invalidate)
+  // A gallery deep link can be the first painted content. Establish its hit
+  // targets synchronously instead of waiting for an intersection notification.
+  if (location.hash.startsWith('#galeria-') || history.state?.hipocampoReturnFilm) render()
   return () => {
     visibility.disconnect()
     sizes.disconnect()
