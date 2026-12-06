@@ -1,15 +1,9 @@
 import * as THREE from './vendor/three.module.min.js'
 
-// Inner stone opening measured on peca-16-hd.webp (1712 x 1408).
-// Clockwise from the top left. Keep the photographed stone surround intact.
-const PHOTO_SIZE = [1712, 1408]
-const PHOTO_CORNERS = [[462, 1038], [571, 1045], [553, 1345], [447, 1343]]
+import { photoOpeningCorners, photoWidth } from './house-photo-opening.js'
 
 export function fitHouseDoorway(houseData, unit, toWorld) {
-  const corners = PHOTO_CORNERS.map(([x, y]) => toWorld(
-    houseData.x + x / PHOTO_SIZE[0] * houseData.w,
-    houseData.y + y / PHOTO_SIZE[1] * houseData.h,
-  ))
+  const corners = photoOpeningCorners(houseData, toWorld)
   const center = corners.reduce((sum, p) => sum.add(p), new THREE.Vector3()).multiplyScalar(.25)
   const bottom = corners[2].clone().add(corners[3]).multiplyScalar(.5)
   const top = corners[0].clone().add(corners[1]).multiplyScalar(.5)
@@ -33,7 +27,7 @@ export function fitHouseDoorway(houseData, unit, toWorld) {
   })
   const modelCorners = [[-width / 2, height], [width / 2, height], [width / 2, 0], [-width / 2, 0]]
   const residual = Math.max(...modelCorners.map(([x, y], i) => new THREE.Vector3(x, y, 0).applyMatrix4(matrix).distanceTo(localCorners[i])))
-  return { center, width, height, floorY: bottom.y, localCorners, edges, matrix, modelFitResidualPx: residual * unit * PHOTO_SIZE[0] / houseData.w }
+  return { center, width, height, floorY: bottom.y, localCorners, edges, matrix, modelFitResidualPx: residual * unit * photoWidth / houseData.w }
 }
 
 function chamferedBox(width, height, depth, bevel = .003) {

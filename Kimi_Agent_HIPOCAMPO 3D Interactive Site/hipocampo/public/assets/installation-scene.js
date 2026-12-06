@@ -3,7 +3,7 @@ import { FRAGMENTS } from './installation-collection.js?v=client-audio-1'
 import { createCollectionBuilder } from './installation-props.js?v=client-audio-1'
 import { createRenderBudget } from './render-budget.js?v=island-gpu-2'
 import { batchStaticMeshes } from './static-mesh-batch.js?v=fps-1'
-import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js?v=scroll-start-1'
+import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js'
 export { FRAGMENTS } from './installation-collection.js?v=client-audio-1'
 
 const clamp = THREE.MathUtils.clamp
@@ -1167,15 +1167,13 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
       // Reuse the warmed renderer for one frame. Copy immediately, before WebGL
       // clears its drawing buffer; no permanent preserveDrawingBuffer overhead.
       for (const group of Object.values(groups)) if (group !== groups.future) group.visible = false
-      renderer.setPixelRatio(1)
-      renderer.setSize(1600, 1000, false)
+      renderer.setDrawingBufferSize(1600, 1000, 1)
       prepareShadowUpdates(true)
       renderer.render(scene, shotCamera)
       context.drawImage(canvas, 0, 0)
     } finally {
       for (const [group, wasVisible] of visibility) group.visible = wasVisible
-      renderer.setPixelRatio(ratio)
-      renderer.setSize(width, height, false)
+      renderer.setDrawingBufferSize(width, height, ratio)
       prepareShadowUpdates(true)
       renderer.render(scene, camera)
       overlayCameraReady = false
@@ -1264,6 +1262,7 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
     for (const shape of geometries) shape.dispose()
     scene.traverse(object => { if (object.isLight) object.dispose?.() })
     renderer.dispose()
+    renderer.forceContextLoss()
     if (root.installationRoom === api) delete root.installationRoom
   }
   root.installationRoom = api

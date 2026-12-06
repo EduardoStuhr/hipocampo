@@ -33,7 +33,7 @@ export function createHouseInterior({ scene, door, facade, doorway, unit, pieces
     return m
   }
   const box = (parent, dimensions, material, position, shadow = true) => {
-    const segments = material.userData.houseStaticLighting ? dimensions.map(length => length > .4 ? Math.ceil(length / .18) : 1) : [1, 1, 1]
+    const segments = material.userData.houseStaticLighting ? dimensions.map(length => length > .4 ? Math.ceil(length / .24) : 1) : [1, 1, 1]
     return mesh(parent, new THREE.BoxGeometry(...dimensions, ...segments), material, position, shadow)
   }
   const bakedMaterial = source => {

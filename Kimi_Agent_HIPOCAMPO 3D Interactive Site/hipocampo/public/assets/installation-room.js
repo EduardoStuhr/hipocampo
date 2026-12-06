@@ -1,8 +1,7 @@
 // Editable entry for the installation. The recovered application supplies React;
 // the room uses the same local Three.js distribution as the house transition.
 import { o as requireReact } from './index-BXEErpTi.js?v=fotofilme-1'
-import { createInstallationRoom, FRAGMENTS } from './installation-scene.js?v=control-row-1'
-import { yieldScenePreparation } from './scene-preparation.js?v=scroll-start-1'
+import { FRAGMENTS } from './installation-collection.js?v=client-audio-1'
 
 const React = requireReact() // Reuse the application's React singleton.
 const h = React.createElement
@@ -34,6 +33,10 @@ export default function Installation() {
       if (started || disposed) return
       started = true
       try {
+        const [{ createInstallationRoom }, { yieldScenePreparation }] = await Promise.all([
+          import('./installation-scene.js?v=control-row-1'),
+          import('./scene-preparation.js'),
+        ])
         await yieldScenePreparation(controller.signal)
         const instance = await createInstallationRoom(element, {
           onSelect(fragment, atTable) {
@@ -64,13 +67,18 @@ export default function Installation() {
       start()
     }, { rootMargin: `${Math.round(window.innerHeight * 3)}px 0px` })
     approach.observe(element)
-    return () => {
+    const dispose = () => {
+      if (disposed) return
       disposed = true
+      window.removeEventListener('pagehide', onPageHide)
       approach.disconnect()
       controller.abort()
       room.current?.dispose()
       room.current = null
     }
+    const onPageHide = event => { if (!event.persisted) dispose() }
+    window.addEventListener('pagehide', onPageHide)
+    return dispose
   }, [])
 
   React.useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url) }, [photo])

@@ -12,6 +12,8 @@
   font: .8rem/1.2 system-ui, sans-serif;
   touch-action: none;
 }
+/* Vertical swipes on the gallery toolbar continue the page. The scrubber owns its drag. */
+.film-layer .film-controls { touch-action: pan-y; }
 .film-controls button {
   display: inline-flex;
   align-items: center;

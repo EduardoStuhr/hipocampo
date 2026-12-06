@@ -1,0 +1,2839 @@
+{
+  "revision": "1f8577afbc8a1785d0a09196b0afd7dd301ae75c",
+  "browser": "Chrome Headless Shell 151.0.7922.138 linux64",
+  "viewport": [
+    390,
+    844
+  ],
+  "deviceScaleFactor": 1,
+  "profile": "single mobile context, cold first visit, non-persisted real returns, post-GC sample on Home",
+  "samples": [
+    {
+      "cycle": 1,
+      "slug": "ioio",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 4513872,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 706
+      }
+    },
+    {
+      "cycle": 1,
+      "slug": "marta-clarisse",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5362200,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 1,
+      "slug": "jo",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6749840,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 1,
+      "slug": "tereza",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6715408,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 1,
+      "slug": "neuza",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6792448,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5506848,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7018524,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 715
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "jo",
+      "mode": "forced-fallback",
+      "exit": {
+        "persisted": false,
+        "blobs": [
+          15398578
+        ],
+        "revoked": 1,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6732500,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6749196,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6949684,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6744256,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5496940,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6706032,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6756624,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6774212,
+      "dom": {
+        "documents": 8,
+        "nodes": 3386,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5501500,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5491020,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6706288,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6739964,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6986624,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 5,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5496800,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 5,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7002192,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 718
+      }
+    },
+    {
+      "cycle": 5,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6707792,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 5,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6718196,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 5,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6753984,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 6,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5499780,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 6,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6976292,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 715
+      }
+    },
+    {
+      "cycle": 6,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6770108,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 6,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6738168,
+      "dom": {
+        "documents": 8,
+        "nodes": 3386,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 6,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6786128,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 7,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5516036,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 7,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5518348,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 7,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6743660,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 7,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6757756,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 7,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6774776,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 8,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5495604,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 8,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7163972,
+      "dom": {
+        "documents": 8,
+        "nodes": 3384,
+        "jsEventListeners": 715
+      }
+    },
+    {
+      "cycle": 8,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6712032,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 8,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6748244,
+      "dom": {
+        "documents": 8,
+        "nodes": 3390,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 8,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6751880,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 9,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5509520,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 9,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6840152,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 715
+      }
+    },
+    {
+      "cycle": 9,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6691212,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 9,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6736036,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 9,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6795344,
+      "dom": {
+        "documents": 8,
+        "nodes": 3386,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 10,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5510460,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 10,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6973724,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 718
+      }
+    },
+    {
+      "cycle": 10,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6759416,
+      "dom": {
+        "documents": 8,
+        "nodes": 3386,
+        "jsEventListeners": 711
+      }
+    },
+    {
+      "cycle": 10,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6745840,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 10,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6783100,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 11,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5525376,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 11,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 33,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5499908,
+      "dom": {
+        "documents": 8,
+        "nodes": 3379,
+        "jsEventListeners": 706
+      }
+    },
+    {
+      "cycle": 11,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6901036,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 11,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6725196,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 11,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6785184,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 12,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5500772,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 12,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7140236,
+      "dom": {
+        "documents": 8,
+        "nodes": 3384,
+        "jsEventListeners": 715
+      }
+    },
+    {
+      "cycle": 12,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6701604,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 12,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6713960,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 12,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6797440,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 13,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5504644,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 13,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 4624072,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 706
+      }
+    },
+    {
+      "cycle": 13,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6716684,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 13,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6741976,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 13,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6750952,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 14,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5506456,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 14,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5498008,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 14,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6754232,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 14,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6766076,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 14,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7002480,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 15,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6741776,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 15,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5502060,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 15,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6744896,
+      "dom": {
+        "documents": 8,
+        "nodes": 3383,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 15,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6769136,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 15,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6735608,
+      "dom": {
+        "documents": 8,
+        "nodes": 3386,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 16,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5512632,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 16,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5499936,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 16,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6704668,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 16,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6728084,
+      "dom": {
+        "documents": 8,
+        "nodes": 3386,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 16,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6808372,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 17,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5496328,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 17,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6403140,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 715
+      }
+    },
+    {
+      "cycle": 17,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6758468,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 17,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6775648,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 17,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6767696,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 18,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 33,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5491924,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 18,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7016432,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 715
+      }
+    },
+    {
+      "cycle": 18,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6714900,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 18,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6783756,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 18,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6778160,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 19,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5517836,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 19,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5501196,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 19,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6739880,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 19,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6741440,
+      "dom": {
+        "documents": 8,
+        "nodes": 3386,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 19,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6771104,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 20,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5528504,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 20,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5502884,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 707
+      }
+    },
+    {
+      "cycle": 20,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6713520,
+      "dom": {
+        "documents": 8,
+        "nodes": 3385,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 20,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6733692,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 20,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6763204,
+      "dom": {
+        "documents": 8,
+        "nodes": 3381,
+        "jsEventListeners": 713
+      }
+    }
+  ],
+  "scenesBefore": {
+    "revision": "50b34f6",
+    "samples": [
+      {
+        "explicitRoomDispose": false,
+        "before": {
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 2
+            },
+            "page3-canvas": {
+              "createTexture": 49
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908
+            }
+          },
+          "room": true,
+          "house": true,
+          "roomFrame": false,
+          "houseFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": false
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        },
+        "after": {
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 2
+            },
+            "page3-canvas": {
+              "createTexture": 49
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908
+            }
+          },
+          "room": true,
+          "house": true,
+          "roomFrame": false,
+          "houseFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": false
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        },
+        "exit": {
+          "persisted": false,
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 9
+            },
+            "page3-canvas": {
+              "createTexture": 49,
+              "deleteTexture": 45
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908
+            },
+            "ResizeObserver": {
+              "disconnect": 5
+            }
+          },
+          "room": true,
+          "house": false,
+          "roomFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": true
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        }
+      },
+      {
+        "explicitRoomDispose": true,
+        "before": {
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 2
+            },
+            "page3-canvas": {
+              "createTexture": 49
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908
+            }
+          },
+          "room": true,
+          "house": true,
+          "roomFrame": false,
+          "houseFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": false
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        },
+        "after": {
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 3
+            },
+            "page3-canvas": {
+              "createTexture": 49
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908,
+              "deleteTexture": 33,
+              "deleteBuffer": 908
+            },
+            "ResizeObserver": {
+              "disconnect": 1
+            }
+          },
+          "room": false,
+          "house": true,
+          "roomFrame": null,
+          "houseFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": false
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        },
+        "exit": {
+          "persisted": false,
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 10
+            },
+            "page3-canvas": {
+              "createTexture": 49,
+              "deleteTexture": 45
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908,
+              "deleteTexture": 33,
+              "deleteBuffer": 908
+            },
+            "ResizeObserver": {
+              "disconnect": 6
+            }
+          },
+          "room": false,
+          "house": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": true
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "scenesFinal": {
+    "revision": "1f8577afbc8a1785d0a09196b0afd7dd301ae75c",
+    "samples": [
+      {
+        "preserved": true,
+        "explicitRoomDispose": false,
+        "before": {
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 2
+            },
+            "page3-canvas": {
+              "createTexture": 49
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908
+            }
+          },
+          "room": true,
+          "house": true,
+          "roomFrame": true,
+          "houseFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": false
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        },
+        "after": {
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 2
+            },
+            "page3-canvas": {
+              "createTexture": 49
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908
+            }
+          },
+          "room": true,
+          "house": true,
+          "roomFrame": true,
+          "houseFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": false
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        },
+        "exit": {
+          "persisted": false,
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 11
+            },
+            "page3-canvas": {
+              "createTexture": 49,
+              "deleteTexture": 45
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908,
+              "deleteTexture": 33,
+              "deleteBuffer": 908
+            },
+            "ResizeObserver": {
+              "disconnect": 6
+            }
+          },
+          "room": false,
+          "house": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": true
+            },
+            {
+              "name": "installation-canvas",
+              "lost": true
+            }
+          ]
+        }
+      },
+      {
+        "preserved": true,
+        "explicitRoomDispose": true,
+        "before": {
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 2
+            },
+            "page3-canvas": {
+              "createTexture": 49
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908
+            }
+          },
+          "room": true,
+          "house": true,
+          "roomFrame": false,
+          "houseFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": false
+            },
+            {
+              "name": "installation-canvas",
+              "lost": false
+            }
+          ]
+        },
+        "after": {
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 3
+            },
+            "page3-canvas": {
+              "createTexture": 49
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908,
+              "deleteTexture": 33,
+              "deleteBuffer": 908
+            },
+            "ResizeObserver": {
+              "disconnect": 1
+            }
+          },
+          "room": false,
+          "house": true,
+          "roomFrame": null,
+          "houseFrame": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": false
+            },
+            {
+              "name": "installation-canvas",
+              "lost": true
+            }
+          ]
+        },
+        "exit": {
+          "persisted": false,
+          "events": {
+            "MutationObserver": {
+              "disconnect": 1
+            },
+            "IntersectionObserver": {
+              "disconnect": 11
+            },
+            "page3-canvas": {
+              "createTexture": 49,
+              "deleteTexture": 45
+            },
+            "installation-canvas": {
+              "createTexture": 37,
+              "createBuffer": 908,
+              "deleteTexture": 33,
+              "deleteBuffer": 908
+            },
+            "ResizeObserver": {
+              "disconnect": 6
+            }
+          },
+          "room": false,
+          "house": false,
+          "contexts": [
+            {
+              "name": "page3-canvas",
+              "lost": true
+            },
+            {
+              "name": "installation-canvas",
+              "lost": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

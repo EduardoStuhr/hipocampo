@@ -117,6 +117,8 @@ function animateFilms(track) {
     if (lastFilm && lastFilm !== next) {
       lastFilm.dispatchEvent(new Event('hipocampo:film-reset'))
     }
+    // The lazy image covers inactive panels. Only the active native player needs a poster.
+    if (!next.poster) next.poster = next.dataset.poster
     next.preload = 'metadata'
     next.parentElement.classList.add('film-playing-slot')
     lastFilm = next
@@ -340,7 +342,7 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
       h('div', { className: 'film-layer' },
         h('img', { className: 'film-poster', src: film.poster, alt: '', loading: 'lazy', decoding: 'async', width: film.width, height: film.height }),
         h('video', { ref: player, className: 'film-screen', muted: true, playsInline: true,
-          preload: 'none', poster: film.poster, src: film.video, width: film.width, height: film.height,
+          preload: 'none', 'data-poster': film.poster, src: film.video, width: film.width, height: film.height,
           'aria-labelledby': 'film-' + film.id, onTimeUpdate: updateCover, onPlaying: updateCover,
           onLoadedData: updateCover, onSeeked: updateCover, onError: updateCover }),
         h('a', {
