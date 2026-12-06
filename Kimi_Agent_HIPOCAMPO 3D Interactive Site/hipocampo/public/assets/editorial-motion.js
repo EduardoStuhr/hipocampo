@@ -357,7 +357,6 @@ function initializeEditorialRedesign() {
     if (inst && !instalacaoConfigured) {
       instalacaoConfigured = true
       clearLegacySectionTriggers([inst])
-      cursorVisibilityObserver.observe(inst)
       setupScrollAnimations()
       window.requestAnimationFrame(measureSectionRanges)
     }
@@ -371,21 +370,20 @@ function initializeEditorialRedesign() {
   // 5. Sincronização de navegação ativa, tema do cabeçalho e barra de progresso
   const navLinks = [...header.querySelectorAll('nav a[href^="#"]')]
   const sectionThemeMap = [
-    { id: 'abertura', theme: 'dark', cursorTheme: 'on-blue' },
-    { id: 'projeto', theme: 'light', cursorTheme: 'on-paper' },
-    { id: 'casa', theme: 'light', cursorTheme: 'on-paper' },
-    { id: 'sobre', theme: 'light', cursorTheme: 'on-paper' },
-    { id: 'vestigios', theme: 'light', cursorTheme: 'on-paper' },
-    { id: 'oficina', theme: 'dark', cursorTheme: 'on-brown' },
-    { id: 'instalacao', theme: 'dark', cursorTheme: 'on-dark' },
-    { id: 'fotofilmes', selector: '#fotofilmes > div:first-child', theme: 'dark', cursorTheme: 'on-blue' },
-    { id: 'fotofilmes', selector: '#fotofilmes .client-film', theme: 'light', cursorTheme: 'on-paper' },
-    { id: 'relatos', selector: '#relatos .stories-scroll-track', theme: 'dark', cursorTheme: 'on-brown' },
-    { id: 'relatos', selector: '#relatos .stories-editorial', theme: 'light', cursorTheme: 'on-paper' },
-    { id: 'informacoes', theme: 'dark', cursorTheme: 'on-blue' },
+    { id: 'abertura', theme: 'dark' },
+    { id: 'projeto', theme: 'light' },
+    { id: 'casa', theme: 'light' },
+    { id: 'sobre', theme: 'light' },
+    { id: 'vestigios', theme: 'light' },
+    { id: 'oficina', theme: 'dark' },
+    { id: 'instalacao', theme: 'dark' },
+    { id: 'fotofilmes', selector: '#fotofilmes > div:first-child', theme: 'dark' },
+    { id: 'fotofilmes', selector: '#fotofilmes .client-film', theme: 'light' },
+    { id: 'relatos', selector: '#relatos .stories-scroll-track', theme: 'dark' },
+    { id: 'relatos', selector: '#relatos .stories-editorial', theme: 'light' },
+    { id: 'informacoes', theme: 'dark' },
   ]
 
-  let currentCursorTheme = 'on-blue'
   let currentActiveId = ''
   let currentHeaderTheme = ''
   let currentHeaderScrolled = null
@@ -422,7 +420,6 @@ function initializeEditorialRedesign() {
     const probeY = scrollY + 44
     let activeId = 'abertura'
     let activeTheme = 'dark'
-    let activeCursorTheme = 'on-blue'
     let readingStories = false
 
     const heroProgress = ScrollTrigger.getById('hipocampo-page1-page2')?.progress || 0
@@ -432,7 +429,6 @@ function initializeEditorialRedesign() {
         if (heroProgress >= 0.48) {
           activeId = 'projeto'
           activeTheme = item.theme
-          activeCursorTheme = item.cursorTheme
         }
         continue
       }
@@ -441,11 +437,9 @@ function initializeEditorialRedesign() {
         if (item.id === 'abertura' && heroProgress >= 0.48) {
           activeId = 'projeto'
           activeTheme = 'light'
-          activeCursorTheme = 'on-yellow'
         } else {
           activeId = item.id
           activeTheme = item.theme
-          activeCursorTheme = item.cursorTheme
           readingStories = item.element.classList.contains('stories-editorial')
         }
       }
@@ -459,12 +453,10 @@ function initializeEditorialRedesign() {
     if (houseScroll?.isActive) {
       activeId = 'casa'
       activeTheme = houseScroll.trigger.houseJourney && houseScroll.progress > .34 && houseScroll.progress < .91 ? 'dark' : 'light'
-      activeCursorTheme = activeTheme === 'dark' ? 'on-dark' : 'on-paper'
     }
 
     if (activeId === 'relatos' && document.querySelector('#relatos')?.dataset.letterPhase === 'open') {
       activeTheme = 'light'
-      activeCursorTheme = 'on-paper'
     }
 
     if (activeTheme !== currentHeaderTheme) {
@@ -477,10 +469,6 @@ function initializeEditorialRedesign() {
     const navigationVisible = !['abertura', 'projeto'].includes(activeId) || heroProgress < .015
     if (header.dataset.navigationVisible !== String(navigationVisible)) header.dataset.navigationVisible = String(navigationVisible)
 
-    if (activeCursorTheme !== currentCursorTheme) {
-      currentCursorTheme = activeCursorTheme
-      if (cursorEl) cursorEl.dataset.cursorTheme = currentCursorTheme
-    }
 
     if (activeId !== currentActiveId) {
       currentActiveId = activeId
@@ -488,119 +476,6 @@ function initializeEditorialRedesign() {
         const targetId = link.getAttribute('href')?.slice(1)
         link.classList.toggle('is-active-section', targetId === activeId)
       })
-    }
-  }
-
-  // 6. Cursor contextual com suavização (acoplado ao gsap.ticker para evitar loops rAF duplicados)
-  let cursorEl = null
-  let cursorLabel = null
-  let pointerX = -100
-  let pointerY = -100
-  let smoothX = -100
-  let smoothY = -100
-  let cursorVisible = false
-  let cursorTickerActive = false
-
-  if (finePointerQuery.matches && !reducedMotionQuery.matches) {
-    cursorEl = document.createElement('div')
-    cursorEl.className = 'hipocampo-editorial-cursor'
-    cursorEl.setAttribute('aria-hidden', 'true')
-    cursorEl.dataset.cursorTheme = 'on-blue'
-    cursorEl.dataset.cursorMode = 'default'
-
-    const dot = document.createElement('span')
-    dot.className = 'hipocampo-editorial-cursor-dot'
-    cursorLabel = document.createElement('span')
-    cursorLabel.className = 'hipocampo-editorial-cursor-label'
-    cursorEl.append(dot, cursorLabel)
-    document.body.append(cursorEl)
-  }
-
-  const resolveCursorContext = (target) => {
-    if (!target || !(target instanceof Element)) {
-      return { mode: 'default', label: '' }
-    }
-
-    if (target.closest('.hipocampo-hero-visuals')) {
-      return { mode: 'hero-memory', label: '' }
-    }
-
-    const processCard = target.closest('#oficina .process-slide')
-    if (processCard) {
-      return { mode: 'interactive', label: 'ler' }
-    }
-
-    const interactiveLink = target.closest('a, button, [role="button"]')
-    if (interactiveLink) {
-      return { mode: 'link', label: '' }
-    }
-
-    return { mode: 'default', label: '' }
-  }
-
-  const onPointerMove = (event) => {
-    if (event.target instanceof Element && event.target.closest('#instalacao')) {
-      onPointerLeaveWindow()
-      return
-    }
-    pointerX = event.clientX
-    pointerY = event.clientY
-
-    if (!cursorEl) return
-
-    if (!cursorVisible) {
-      smoothX = pointerX
-      smoothY = pointerY
-      cursorVisible = true
-      cursorEl.classList.add('is-visible')
-    }
-
-    startCursorTicker()
-
-    const { mode, label } = resolveCursorContext(event.target)
-    if (cursorEl.dataset.cursorMode !== mode) {
-      cursorEl.dataset.cursorMode = mode
-    }
-    if (cursorLabel && cursorLabel.textContent !== label) {
-      cursorLabel.textContent = label
-    }
-  }
-
-  const onPointerLeaveWindow = () => {
-    if (!cursorEl) return
-    cursorVisible = false
-    cursorEl.classList.remove('is-visible')
-    stopCursorTicker()
-  }
-
-  const stopCursorTicker = () => {
-    if (!cursorTickerActive) return
-    gsap.ticker.remove(tickerRender)
-    cursorTickerActive = false
-  }
-
-  const startCursorTicker = () => {
-    if (cursorTickerActive || !cursorEl || !cursorVisible) return
-    cursorTickerActive = true
-    gsap.ticker.add(tickerRender)
-  }
-
-  const tickerRender = () => {
-    if (!cursorEl || !cursorVisible || reducedMotionQuery.matches) {
-      stopCursorTicker()
-      return
-    }
-    const ratio = gsap.ticker.deltaRatio(60)
-    const ease = 1 - Math.pow(0.8, ratio)
-    smoothX += (pointerX - smoothX) * ease
-    smoothY += (pointerY - smoothY) * ease
-    cursorEl.style.transform = `translate3d(${smoothX.toFixed(2)}px, ${smoothY.toFixed(2)}px, 0)`
-
-    if (Math.abs(pointerX - smoothX) < 0.05 && Math.abs(pointerY - smoothY) < 0.05) {
-      smoothX = pointerX
-      smoothY = pointerY
-      cursorEl.style.transform = `translate3d(${smoothX.toFixed(2)}px, ${smoothY.toFixed(2)}px, 0)`
-      stopCursorTicker()
     }
   }
 
@@ -670,50 +545,17 @@ function initializeEditorialRedesign() {
 
   measureSectionRanges()
   updateScrollNavigation()
-  let pointerListening = false
-  const visibleCursorSections = new Set()
-  const setPointerListening = (enabled) => {
-    if (enabled === pointerListening) return
-    pointerListening = enabled
-    if (enabled) {
-      window.addEventListener('pointermove', onPointerMove, { passive: true })
-    } else {
-      window.removeEventListener('pointermove', onPointerMove)
-      onPointerLeaveWindow()
-    }
-  }
-  const cursorVisibilityObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) visibleCursorSections.add(entry.target)
-      else visibleCursorSections.delete(entry.target)
-    })
-    setPointerListening(visibleCursorSections.size > 0)
-  }, { threshold: 0 })
-  ;[
-    hero,
-    projeto,
-    document.querySelector('#casa'),
-    oficina,
-    instalacao,
-    fotofilmes,
-    informacoes,
-    footer,
-  ].filter(Boolean).forEach((section) => cursorVisibilityObserver.observe(section))
   window.addEventListener('scroll', requestScrollNavSync, { passive: true })
   window.addEventListener('hipocampo:letter-phase', requestScrollNavSync)
   window.addEventListener('resize', onViewportResize, { passive: true })
   ScrollTrigger.addEventListener('refresh', onViewportResize)
-  document.addEventListener('mouseleave', onPointerLeaveWindow)
   reducedMotionQuery.addEventListener('change', onReducedMotionChange)
 
   const cleanup = event => {
-    if (event?.persisted) { stopCursorTicker(); onPointerLeaveWindow(); return }
+    if (event?.persisted) return
     window.removeEventListener('pagehide', cleanup)
     cleanStories?.()
     window.cancelAnimationFrame(scrollSyncFrame)
-    stopCursorTicker()
-    cursorVisibilityObserver.disconnect()
-    setPointerListening(false)
     cancelInstallationReady()
     window.clearTimeout(lateLegacyTimer)
     gsapCtx?.revert()
@@ -723,10 +565,8 @@ function initializeEditorialRedesign() {
     window.removeEventListener('hipocampo:letter-phase', requestScrollNavSync)
     window.removeEventListener('resize', onViewportResize)
     ScrollTrigger.removeEventListener('refresh', onViewportResize)
-    document.removeEventListener('mouseleave', onPointerLeaveWindow)
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange)
     progressBar.remove()
-    cursorEl?.remove()
     delete header.dataset.navTheme
     delete header.dataset.navigationVisible
     header.classList.remove('hipocampo-header-scrolled')

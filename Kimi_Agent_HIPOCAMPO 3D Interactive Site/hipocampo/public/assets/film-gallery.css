@@ -185,3 +185,18 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
 .film-layer:fullscreen .film-surface { display: none; }
 .film-fallback { z-index: 3; bottom: 5rem; }
 .film-layer:not(.film-playing-slot) .film-poster { visibility: visible; }
+
+.film-explore {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  min-height: 44px;
+  color: #193f85;
+  font: 500 1rem/1.25 system-ui, sans-serif;
+  text-underline-offset: .2em;
+}
+.film-explore:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .film-explore span { transition: transform .15s ease-out; }
+  .film-explore:hover span { transform: translate(.12em, -.12em); }
+}
