@@ -50,7 +50,10 @@ with sync_playwright() as pw:
         for _ in range(6):
             if page.evaluate(docked):
                 break
-            swipe(page.viewport_size["height"] * .82, page.viewport_size["height"] * .25)
+            # Gestures starting on the player controls belong to the player.
+            start = page.evaluate("""() => [0.82, 0.65, 0.5].map(f => f * innerHeight)
+                .find(y => !document.elementFromPoint(70, y)?.closest('.film-controls'))""")
+            swipe(start, page.viewport_size["height"] * .25)
             page.wait_for_timeout(450)
         page.wait_for_function(docked)
         for _ in range(2):
