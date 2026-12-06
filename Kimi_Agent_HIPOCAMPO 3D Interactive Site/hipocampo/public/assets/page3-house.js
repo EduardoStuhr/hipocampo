@@ -522,9 +522,8 @@ async function mount(section, controller, onFailure, onProgress) {
   // Race all preparation against cancellation, including a hung image or shader.
   await untilAborted((async () => {
     onProgress('textures', loadedTextures, textureReady.length)
-    // The facade can move as soon as its own textures and lighting are ready.
-    // Archive photos, material compilation and warm-up continue independently.
-    const firstFrame = Promise.all([
+    // Stage exterior textures while the scroll-synchronised preview is visible.
+    const exteriorReady = Promise.all([
       Promise.all(exteriorTextures),
       archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total)),
     ]).then(async ([textures]) => {
@@ -537,10 +536,8 @@ async function mount(section, controller, onFailure, onProgress) {
         uploadedExterior.add(texture)
       }
       controller.signal.throwIfAborted()
-      canDraw = true
-      updateRenderActivity()
     })
-    await Promise.all([firstFrame, ...textureReady])
+    await Promise.all([exteriorReady, ...textureReady])
     await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 2, uploadedTextures: uploadedExterior })
     await yieldScenePreparation(controller.signal, preparationOptions)
     const warmupCamera = camera.clone()
