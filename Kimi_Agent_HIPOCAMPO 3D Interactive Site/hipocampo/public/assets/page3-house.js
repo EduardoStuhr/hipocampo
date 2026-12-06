@@ -21,6 +21,7 @@ function loadManifest() {
 loadManifest().catch(() => {})
 // Slightly widen the opening interval without extending the whole journey.
 const DOOR_OPEN_START = .28, DOOR_OPEN_END = .51
+const EXIT_PAPER_START = .995
 const UNIT = 16 // the photographed doorway is approximately 1 × 2.3 metres
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -332,7 +333,7 @@ async function mount(section, controller, onFailure, onProgress) {
     pointer.x = x
     pointer.y = y
     pointer.known = true
-    wake()
+    if (target < EXIT_PAPER_START) wake()
   }
   let pointerListening = false
   const setPointerListening = (enabled) => {
@@ -377,7 +378,7 @@ async function mount(section, controller, onFailure, onProgress) {
     const open = smooth(DOOR_OPEN_START, DOOR_OPEN_END, p)
     const explode = smooth(.02, .35, p)
     const vanish = smooth(.24, .42, p)
-    const leave = reduced ? 0 : smooth(.87, .995, p)
+    const leave = reduced ? 0 : smooth(.87, EXIT_PAPER_START, p)
     const interiorMotion = motion * smooth(.47, .55, p) * (1 - smooth(.88, .97, p))
     const fov = lerp(42, viewportW < 760 ? 64 : 48, smooth(.12, .43, p))
     if (Math.abs(camera.fov - fov) > .001) {
@@ -459,9 +460,13 @@ async function mount(section, controller, onFailure, onProgress) {
     // Disjoint intervals prevent the two phrases from cross-fading over each other.
     updateCaptions(capA, capB, reduced ? 0 : p)
     renderer.toneMappingExposure = lerp(.95, 1.35, leave)
-    if (!reduced && p >= .995) {
+    if (!reduced && p >= EXIT_PAPER_START) {
       renderer.setClearColor(exitPaper, 1)
       renderer.clear()
+      // The exit has reached a solid frame. Scroll, resize and visibility
+      // changes can schedule the next draw, including a reverse into the house.
+      cancelAnimationFrame(raf)
+      raf = 0
     } else renderer.render(scene, camera)
     hasDrawn = true
     section.classList.add('has-house-frame')
