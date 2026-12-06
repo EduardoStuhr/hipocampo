@@ -1,0 +1,458 @@
+{
+  "base": "0d24602",
+  "ambiente": "Chromium 151 headless, SwiftShader, DPR 1, 1366 × 768, CPU 4x, build local, compressão Brotli, cache frio",
+  "buildBytes": {
+    "antes": {
+      "javascript": 4124492,
+      "other": 515616,
+      "image": 20881138,
+      "video": 92474348
+    },
+    "depois": {
+      "other": 515956,
+      "javascript": 4118306,
+      "image": 22379150,
+      "video": 92474348
+    }
+  },
+  "amostras": {
+    "antes": [
+      {
+        "bytes": 3041359,
+        "requests": 119,
+        "fps": 23.74380689513295,
+        "p95": 133.3000000000011,
+        "p99": 383.2000000000007,
+        "longTasks": 14,
+        "maxTaskMs": 1592,
+        "blockingMs": 3179,
+        "houseWaitMs": 3069.3000000000466,
+        "heapBytes": 14733736,
+        "jsSeconds": 2.726612,
+        "lcpMs": 3956,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 3041359,
+        "requests": 119,
+        "fps": 22.952144349216447,
+        "p95": 133.29999999999927,
+        "p99": 516.5,
+        "longTasks": 23,
+        "maxTaskMs": 934,
+        "blockingMs": 3697,
+        "houseWaitMs": 3983,
+        "heapBytes": 14414940,
+        "jsSeconds": 2.483204,
+        "lcpMs": 4268,
+        "cls": 0.000988523317605024,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 3041359,
+        "requests": 119,
+        "fps": 24.712125416204216,
+        "p95": 150,
+        "p99": 350.10000000000036,
+        "longTasks": 24,
+        "maxTaskMs": 455,
+        "blockingMs": 2117,
+        "houseWaitMs": 3564.8000000000466,
+        "heapBytes": 12030756,
+        "jsSeconds": 1.684045,
+        "lcpMs": 4084,
+        "cls": 0.000988523317605024,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.55,
+          "maximum": 1,
+          "adjustments": 2,
+          "quality": "low",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      }
+    ],
+    "depois": [
+      {
+        "bytes": 2302104,
+        "requests": 110,
+        "fps": 23.61698754057866,
+        "p95": 150.09999999999945,
+        "p99": 500,
+        "longTasks": 17,
+        "maxTaskMs": 829,
+        "blockingMs": 2838,
+        "houseWaitMs": 3524.5,
+        "heapBytes": 12251620,
+        "jsSeconds": 1.579004,
+        "lcpMs": 4852,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 2302104,
+        "requests": 110,
+        "fps": 24.57934973161519,
+        "p95": 200,
+        "p99": 416.5999999999999,
+        "longTasks": 26,
+        "maxTaskMs": 485,
+        "blockingMs": 2776,
+        "houseWaitMs": 3399.6999999999534,
+        "heapBytes": 12250872,
+        "jsSeconds": 2.212791,
+        "lcpMs": 4416,
+        "cls": 0.000988523317605024,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.55,
+          "maximum": 1,
+          "adjustments": 2,
+          "quality": "low",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 2302104,
+        "requests": 110,
+        "fps": 28.637364942830168,
+        "p95": 116.60000000000036,
+        "p99": 400,
+        "longTasks": 19,
+        "maxTaskMs": 584,
+        "blockingMs": 2156,
+        "houseWaitMs": 3485.5999999998603,
+        "heapBytes": 11075120,
+        "jsSeconds": 1.868181,
+        "lcpMs": 4288,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      }
+    ]
+  },
+  "desenvolvimentoExploratorio": {
+    "antes": [
+      {
+        "width": 1366,
+        "cpu": 4,
+        "homeBytes": 3044616,
+        "requests": 121,
+        "houseWaitSeconds": 2.88,
+        "fps": 26.8,
+        "p95": 133.39999999999964,
+        "p99": 383.39999999999964,
+        "longTasks": 22,
+        "maxTask": 614,
+        "blockingMs": 2104,
+        "heap": 10953440,
+        "scriptSeconds": 1.887145,
+        "lcp": 4340,
+        "cls": 0.000988523317605024,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "cpu": 1,
+        "homeBytes": 3044616,
+        "requests": 121,
+        "houseWaitSeconds": 1.72,
+        "fps": 38.6,
+        "p95": 50,
+        "p99": 266.59999999999945,
+        "longTasks": 5,
+        "maxTask": 325,
+        "blockingMs": 789,
+        "heap": 14516104,
+        "scriptSeconds": 0.825132,
+        "lcp": 2520,
+        "cls": 0,
+        "errors": []
+      },
+      {
+        "width": 1366,
+        "cpu": 6,
+        "homeBytes": 3044616,
+        "requests": 121,
+        "houseWaitSeconds": 4.56,
+        "fps": 24.2,
+        "p95": 166.60000000000036,
+        "p99": 533.2999999999993,
+        "longTasks": 24,
+        "maxTask": 935,
+        "blockingMs": 3962,
+        "heap": 12452868,
+        "scriptSeconds": 2.271893,
+        "lcp": 5480,
+        "cls": 0.000988523317605024,
+        "errors": []
+      },
+      {
+        "width": 1366,
+        "cpu": 1,
+        "homeBytes": 3044616,
+        "requests": 121,
+        "houseWaitSeconds": 1.6,
+        "fps": 29.9,
+        "p95": 66.59999999999991,
+        "p99": 383.2000000000007,
+        "longTasks": 5,
+        "maxTask": 1293,
+        "blockingMs": 1560,
+        "heap": 11747008,
+        "scriptSeconds": 2.1554,
+        "lcp": 2520,
+        "cls": 0,
+        "errors": []
+      }
+    ],
+    "depoisDaDivisaoDeModulos": [
+      {
+        "width": 1366,
+        "cpu": 4,
+        "homeBytes": 2300394,
+        "requests": 109,
+        "houseWaitSeconds": 3.71,
+        "fps": 24.5,
+        "p95": 116.70000000000073,
+        "p99": 600,
+        "longTasks": 17,
+        "maxTask": 680,
+        "blockingMs": 3301,
+        "heap": 10844880,
+        "scriptSeconds": 1.823975,
+        "lcp": 5072,
+        "cls": 0,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "cpu": 1,
+        "homeBytes": 2300394,
+        "requests": 109,
+        "houseWaitSeconds": 1.57,
+        "fps": 40.3,
+        "p95": 50,
+        "p99": 233.29999999999998,
+        "longTasks": 5,
+        "maxTask": 315,
+        "blockingMs": 566,
+        "heap": 14177784,
+        "scriptSeconds": 0.694908,
+        "lcp": 2536,
+        "cls": 0,
+        "errors": []
+      },
+      {
+        "width": 1366,
+        "cpu": 6,
+        "homeBytes": 2300394,
+        "requests": 109,
+        "houseWaitSeconds": 4.38,
+        "fps": 24.2,
+        "p95": 166.5999999999999,
+        "p99": 466.60000000000036,
+        "longTasks": 21,
+        "maxTask": 824,
+        "blockingMs": 3644,
+        "heap": 10739740,
+        "scriptSeconds": 2.262568,
+        "lcp": 5196,
+        "cls": 0.000988523317605024,
+        "errors": []
+      },
+      {
+        "width": 1366,
+        "cpu": 1,
+        "homeBytes": 2300394,
+        "requests": 109,
+        "houseWaitSeconds": 1.54,
+        "fps": 34.2,
+        "p95": 50,
+        "p99": 300,
+        "longTasks": 4,
+        "maxTask": 312,
+        "blockingMs": 320,
+        "heap": 14511924,
+        "scriptSeconds": 0.852958,
+        "lcp": 2568,
+        "cls": 0,
+        "errors": []
+      }
+    ]
+  },
+  "joConexaoLimitada": {
+    "before": [
+      {
+        "bytes": 4313128,
+        "images": [
+          {
+            "file": "camera.jpg",
+            "transfer": 1897564
+          },
+          {
+            "file": "bolsa.jpg",
+            "transfer": 618448
+          },
+          {
+            "file": "criancas.jpg",
+            "transfer": 73736
+          },
+          {
+            "file": "porta-retrato.jpg",
+            "transfer": 524491
+          },
+          {
+            "file": "casal.png",
+            "transfer": 546353
+          }
+        ],
+        "errors": []
+      },
+      {
+        "bytes": 3841,
+        "images": [
+          {
+            "file": "camera.jpg",
+            "transfer": 0
+          },
+          {
+            "file": "bolsa.jpg",
+            "transfer": 0
+          },
+          {
+            "file": "porta-retrato.jpg",
+            "transfer": 0
+          },
+          {
+            "file": "criancas.jpg",
+            "transfer": 0
+          },
+          {
+            "file": "casal.png",
+            "transfer": 0
+          }
+        ],
+        "errors": []
+      }
+    ],
+    "after": [
+      {
+        "bytes": 697206,
+        "images": [
+          {
+            "file": "camera-800.webp",
+            "transfer": 171998
+          },
+          {
+            "file": "bolsa-800.webp",
+            "transfer": 65146
+          },
+          {
+            "file": "criancas.jpg",
+            "transfer": 73736
+          },
+          {
+            "file": "porta-retrato-800.webp",
+            "transfer": 59614
+          },
+          {
+            "file": "casal-711.webp",
+            "transfer": 78538
+          }
+        ],
+        "errors": []
+      },
+      {
+        "bytes": 4208,
+        "images": [
+          {
+            "file": "camera-800.webp",
+            "transfer": 0
+          },
+          {
+            "file": "bolsa-800.webp",
+            "transfer": 0
+          },
+          {
+            "file": "porta-retrato-800.webp",
+            "transfer": 0
+          },
+          {
+            "file": "criancas.jpg",
+            "transfer": 0
+          },
+          {
+            "file": "casal-711.webp",
+            "transfer": 0
+          }
+        ],
+        "errors": []
+      }
+    ]
+  }
+}
