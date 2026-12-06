@@ -23,6 +23,24 @@ async def main():
   await p.wait_for_timeout(1200)
   assert await slot.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}')
   await p.screenshot(path=str(OUT/'progress-pending.png'))
+  async def go(v):
+   await p.evaluate("async v=>{const{t:ST}=await import('/assets/index-BXEErpTi.js?v=perf-1');const s=ST.getById('hipocampo-house')||ST.getById('hipocampo-house-preview');__hipocampoLenis.scrollTo(s.start+v*(s.end-s.start),{immediate:true,force:true});ST.update()}",v)
+  await go(.74)
+  await p.wait_for_function("""() => {
+    const house = document.querySelector('#casa')
+    return house.dataset.houseState === 'loading'
+      && getComputedStyle(house.querySelector('.page3-preview-map')).opacity === '0'
+      && !house.classList.contains('has-house-frame')
+  }""")
+  forward_y = await p.evaluate('scrollY')
+  await go(.65)
+  reverse_y = await p.evaluate('scrollY')
+  assert reverse_y < forward_y
+  await p.wait_for_function("document.querySelector('#casa').classList.contains('has-house-frame')", timeout=120000)
+  first_frame = await p.evaluate("performance.getEntriesByName('hipocampo:house-first-frame')[0].detail")
+  assert abs(first_frame['progress'] - .65) < .002, first_frame
+  assert abs(first_frame['scrollY'] - reverse_y) <= 1, first_frame
+  await p.evaluate("__hipocampoLenis.scrollTo(document.querySelector('#projeto'),{immediate:true,force:true,offset:-5})")
   await p.wait_for_function("document.querySelector('#casa')?.houseJourney&&document.querySelector('.house-preparation-bar').value===100",timeout=120000)
   await p.wait_for_timeout(1200)
   assert height==await slot.evaluate('(e)=>e.getBoundingClientRect().height')
@@ -30,8 +48,6 @@ async def main():
   progress=await p.evaluate('__progress');assert all(a['value']<=b['value']for a,b in zip(progress,progress[1:])),progress
   assert all(e['state']=='ready'for e in progress if e['value']==100),progress
   assert len(progress)>5,progress
-  async def go(v):
-   await p.evaluate("async v=>{const{t:ST}=await import('/assets/index-BXEErpTi.js?v=perf-1');const s=ST.getById('hipocampo-house');__hipocampoLenis.scrollTo(s.start+v*(s.end-s.start),{immediate:true,force:true});ST.update()}",v)
   async def state():return await p.locator('#casa').evaluate('(e)=>e.houseJourney.inspect()')
   await go(.65)
   await p.wait_for_function("document.querySelector('#casa').houseJourney.inspect().visible")
