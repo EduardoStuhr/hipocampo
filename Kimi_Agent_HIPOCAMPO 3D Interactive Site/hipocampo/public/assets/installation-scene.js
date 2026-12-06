@@ -1262,6 +1262,7 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
     for (const shape of geometries) shape.dispose()
     scene.traverse(object => { if (object.isLight) object.dispose?.() })
     renderer.dispose()
+    renderer.forceContextLoss()
     if (root.installationRoom === api) delete root.installationRoom
   }
   root.installationRoom = api
