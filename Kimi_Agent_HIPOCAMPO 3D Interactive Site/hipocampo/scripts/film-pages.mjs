@@ -14,6 +14,10 @@ export function renderFilm(film, assets = {}) {
   const adjacent = (other, label) => other
     ? '<a href="' + link(other) + '"><small>' + label + '</small>' + escape(other.title) + '</a>' : ''
   const video = `<video aria-label="Fotofilme ${title}" controls muted playsinline preload="${film.videoPreload || 'none'}" width="${film.width}" height="${film.height}" poster="${film.poster}" src="${film.video}"></video>`
+  const motion = '(prefers-reduced-motion: no-preference)'
+  const openingSources = (opening.desktopVideo
+    ? `<source src="${opening.desktopVideo}" type="video/mp4" media="${motion} and (min-width: 769px)">` : '')
+    + `<source src="${opening.video}" type="video/mp4" media="${motion}">`
   const images = (film.documents || []).map((image, index) =>
     `<figure class="slide"><img src="${image.src}"${image.small ? ` srcset="${image.small} ${image.smallWidth}w, ${image.src} ${image.width}w" sizes="(max-width: 768px) 100vw, 64vw"` : image.optimized ? ` srcset="${image.optimized}"` : ''} alt="${escape(image.alt)}" width="${image.width}" height="${image.height}" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async"></figure>`).join('')
   return `<!doctype html>
@@ -36,7 +40,7 @@ export function renderFilm(film, assets = {}) {
   <main>
     ${opening ? `<section class="opening opening--${film.slug}" aria-labelledby="film-title">
       <img src="${opening.poster}" width="${opening.width}" height="${opening.height}" fetchpriority="high" alt="${escape(opening.alt)}">
-      <video class="opening-motion"${opening.desktopVideo ? ` data-desktop-src="${opening.desktopVideo}"` : ''} poster="${opening.poster}" autoplay muted loop playsinline preload="${opening.preload || 'none'}" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="${opening.video}" type="video/mp4" media="(prefers-reduced-motion: no-preference)"></video>
+      <video class="opening-motion" poster="${opening.poster}" autoplay muted loop playsinline preload="${opening.preload || 'none'}" disablepictureinpicture aria-hidden="true" tabindex="-1">${openingSources}</video>
       <h1 id="film-title">${escape(opening.title || film.title)}</h1>
       ${opening.preload === 'auto' ? '<button class="opening-play" type="button" hidden>Reproduzir vídeo de abertura</button>' : ''}
     </section>` : ''}

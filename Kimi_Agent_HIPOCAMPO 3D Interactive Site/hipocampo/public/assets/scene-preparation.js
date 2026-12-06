@@ -1,5 +1,3 @@
-import * as THREE from './vendor/three.module.min.js'
-
 // Background WebGL work must yield to the visitor, even when an idle callback
 // times out. In particular, a room far down the page must not freeze the hero.
 let lastInput = -Infinity
@@ -144,6 +142,8 @@ export async function waitForSceneGPU(renderer, signal) {
 }
 
 export async function warmScene(renderer, scene, camera, signal, options) {
+  const THREE = await import('./vendor/three.module.min.js')
+  signal?.throwIfAborted()
   const size = renderer.getSize(new THREE.Vector2())
   const override = scene.overrideMaterial
   const pipelines = new Set(), entries = [], samples = []

@@ -1,0 +1,266 @@
+[
+  {
+    "url": "http://127.0.0.1:4174/media/jo.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 206 Partial Content"
+    ],
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "no-cache",
+      "content-type": "video/mp4",
+      "content-length": "32",
+      "content-range": "bytes 0-31/23340687",
+      "received": "32"
+    },
+    "error": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/media/jo.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 206 Partial Content"
+    ],
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "no-cache",
+      "content-type": "video/mp4",
+      "content-length": "32",
+      "content-range": "bytes 0-31/23340687",
+      "received": "32"
+    },
+    "error": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/media/tereza.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 206 Partial Content"
+    ],
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "no-cache",
+      "content-type": "video/mp4",
+      "content-length": "32",
+      "content-range": "bytes 0-31/11187819",
+      "received": "32"
+    },
+    "error": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/media/tereza.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 206 Partial Content"
+    ],
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "no-cache",
+      "content-type": "video/mp4",
+      "content-length": "32",
+      "content-range": "bytes 0-31/11187819",
+      "received": "32"
+    },
+    "error": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/media/ioio/abertura.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 206 Partial Content"
+    ],
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "no-cache",
+      "content-type": "video/mp4",
+      "content-length": "32",
+      "content-range": "bytes 0-31/1483714",
+      "received": "32"
+    },
+    "error": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/media/ioio/abertura.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 206 Partial Content"
+    ],
+    "headers": {
+      "accept-ranges": "bytes",
+      "cache-control": "no-cache",
+      "content-type": "video/mp4",
+      "content-length": "32",
+      "content-range": "bytes 0-31/1483714",
+      "received": "32"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://e1c3c3a0.hipocampo.pages.dev/media/jo.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 200 "
+    ],
+    "headers": {
+      "content-type": "video/mp4",
+      "content-length": "23340687",
+      "received": "23340687"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://e1c3c3a0.hipocampo.pages.dev/media/jo.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 200 "
+    ],
+    "headers": {
+      "content-type": "video/mp4",
+      "content-length": "23340687",
+      "received": "23340687"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://e1c3c3a0.hipocampo.pages.dev/media/tereza.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 200 "
+    ],
+    "headers": {
+      "content-type": "video/mp4",
+      "content-length": "11187819",
+      "received": "11187819"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://e1c3c3a0.hipocampo.pages.dev/media/tereza.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 200 "
+    ],
+    "headers": {
+      "content-type": "video/mp4",
+      "content-length": "11187819",
+      "received": "11187819"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://e1c3c3a0.hipocampo.pages.dev/media/ioio/abertura.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 200 "
+    ],
+    "headers": {
+      "content-type": "video/mp4",
+      "content-length": "1483714",
+      "received": "1483714"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://e1c3c3a0.hipocampo.pages.dev/media/ioio/abertura.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 200 "
+    ],
+    "headers": {
+      "content-type": "video/mp4",
+      "content-length": "1483714",
+      "received": "1483714"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://hipocampooficina.com.br/media/jo.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 503 "
+    ],
+    "headers": {
+      "content-length": "98",
+      "content-type": "text/plain",
+      "received": "98"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://hipocampooficina.com.br/media/jo.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 503 "
+    ],
+    "headers": {
+      "content-length": "98",
+      "content-type": "text/plain",
+      "received": "98"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://hipocampooficina.com.br/media/tereza.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 503 "
+    ],
+    "headers": {
+      "content-length": "98",
+      "content-type": "text/plain",
+      "received": "98"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://hipocampooficina.com.br/media/tereza.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 503 "
+    ],
+    "headers": {
+      "content-length": "98",
+      "content-type": "text/plain",
+      "received": "98"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://hipocampooficina.com.br/media/ioio/abertura.mp4",
+    "attempt": 1,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 503 "
+    ],
+    "headers": {
+      "content-length": "98",
+      "content-type": "text/plain",
+      "received": "98"
+    },
+    "error": ""
+  },
+  {
+    "url": "https://hipocampooficina.com.br/media/ioio/abertura.mp4",
+    "attempt": 2,
+    "status": [
+      "HTTP/1.1 200 OK",
+      "HTTP/2 503 "
+    ],
+    "headers": {
+      "content-length": "98",
+      "content-type": "text/plain",
+      "received": "98"
+    },
+    "error": ""
+  }
+]

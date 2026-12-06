@@ -2,7 +2,7 @@
 
 O build do commit `0d24602` (PR #68) reproduziu exatamente a identificação `dbee98fd0217` publicada em hipocampo.pages.dev. O navegador do Work abriu a Home nesse endereço. O domínio personalizado devolveu erro de conexão nesta sessão.
 
-## Antes e depois
+## Medições históricas do PR #68 ao #73
 
 Mediana de três execuções por versão. Chromium 151 headless, SwiftShader, viewport de 1366 × 768, DPR 1 e CPU limitada em 4×. Servidor local com compressão e build estático. O roteiro abre uma Home em contexto novo, espera a galeria montar, mede a transferência inicial após dois segundos, avança diretamente para 46% da casa e aplica cinco mudanças de rolagem. O contador de quadros começa com a navegação. Uma execução separada registra o trace. A amostra histórica de 22,9 FPS usou outro roteiro. Os arquivos brutos e o roteiro desta rodada permitem repetir a comparação.
 
@@ -68,3 +68,32 @@ O arquivo `medicoes.json` contém as amostras individuais e os cenários explora
 Em viewport mobile de 390 × 844, com 100 ms de latência e download de 6 Mbit/s, o percurso até as fotografias de Jo transferiu 4,313,128 bytes na primeira visita à referência e 697,206 na implementação. Na segunda visita no mesmo contexto, foram 3,841 e 4,208 bytes, respectivamente. As requisições das imagens por visita estão em `medicoes.json`.
 
 A rodada inicial de Chromium emulado completou 100 voltas com erro de centralização inferior a 3 px. A regressão de primeira rolagem completou dez contextos independentes para cada um dos cinco filmes e o retorno no terceiro gesto de toque. O teste da geladeira verificou abertura, fechamento, limites de projeção e repouso nas larguras 1440 e 390. O teste desktop percorreu galeria, abertura, câmera e casa em ambos os sentidos. Um teste de gestos consecutivos encontrou a barra de controles da Home bloqueando rolagem vertical. A regra de toque foi corrigida preservando a busca horizontal no controle de progresso.
+
+
+## Continuação sobre o commit 652958f
+
+A série #69 a #73 preserva a ordem de ancestralidade a partir de 0d24602, merge do #68. Os cinco commits de ponta passaram no workflow Retorno dos fotofilmes. A execução 47669080402 do #73 passou nos nove jobs, inclusive no de WebKit/macOS com perfil de iPhone que executa a abertura e o retorno de Neuza. A prévia cumulativa abriu no navegador do Work com os links e controles dos cinco filmes.
+
+### Vídeos e fotografias
+
+O build passou de 92.474.348 para 64.487.784 bytes de vídeo (−30,3%). Nove arquivos servidos mudaram. As duas recodificações de Neuza e Tereza integrais ficaram maiores que os originais tanto em CRF 22 quanto 25. Os originais desses filmes já tinham faststart. Continuam montados a partir das partes verificadas por SHA-256. Os originais de Jo, Neuza e Tereza permanecem em media-source. Para os demais, a cópia original e seu caminho em public/media estão preservados no commit 652958f1e9998268fe120b019226a675de4ca941, verificável com o SHA-256 do inventário. O build de entrega contém uma só versão por URL. O build e o servidor de desenvolvimento usam os mesmos MP4.
+
+FFmpeg 7.1.5, libx264, preset slow, sem redimensionamento, com faststart. Antes da troca, para cada arquivo foram comparados dois segundos a partir de 3 s nos CRF 19 e 22. Outras amostras de Jo, Neuza e Tereza usaram 40 s e a abertura mobile de Ioiô usou 4 s. O SSIM mede esses trechos. O inventário videos-entrega.json traz os bytes, a resolução, o FPS nominal, o número de quadros, as durações, as faixas e os hashes. O quadro a seguir mostra o original e a entrega lado a lado, seguidos por dois recortes centrais em escala nativa. A comparação pontual mantém o enquadramento e a cor. A textura mais fina, em especial no filme de Jo, merece também avaliação artística em movimento.
+
+![Quadros e recortes dos onze vídeos](quadros-video.webp)
+
+As cinco faixas AAC foram copiadas ou preservadas e verificadas por hash dos pacotes. A abertura decorativa de Ioiô no desktop tinha uma faixa de áudio apesar de permanecer muda no player. A entrega contém os mesmos 240 quadros em 10 segundos. A remoção da cauda de áudio diminuiu a duração do contêiner de 10,0267 para 10 s. Os onze fluxos de imagem mantêm o número de quadros, duração, dimensões, FPS nominal e sinalização de cor. O player de Ioiô agora anuncia a fonte desktop antes da fonte mobile no HTML para o navegador selecionar um único vídeo na abertura.
+
+Marta, Tereza e a maioria das fotos de Jo e Neuza já tinham alternativas. Foram adicionadas cinco versões de 800 px para as fotos restantes de Ioiô, Jo e Neuza. As três imagens do acervo utilizadas na trilha do ponteiro agora têm cópias limitadas a 450 px para os elementos de até 150 px CSS. As fontes para capítulos e texturas 3D continuam na resolução original.
+
+### Casa e abertura
+
+A trilha de fotografias importava o agendador de preparação, que por sua vez importava Three.js na abertura. A dependência do motor agora começa na função de aquecimento que realmente utiliza suas classes. A casa utiliza uma malha com espaçamento de 0,24 para a iluminação pré-calculada das superfícies planas. A porta, o estêncil, as fotografias e os objetos animados conservam sua geometria funcional. A amostra exploratória passou de 39.508 para 23.372 triângulos com 32 chamadas de desenho. O orçamento adaptativo mantém os três níveis do drawing buffer e das sombras.
+
+### Entrega HTTP
+
+O arquivo range.json registra dois GETs idênticos com Range bytes=0-31 para Jo, Tereza e a abertura móvel de Ioiô em cada origem. O servidor local do projeto retornou 206 e 32 bytes nos seis GETs. A prévia e1c3c3a0 do #73 retornou 200 e os arquivos completos, inclusive 23.340.687 bytes em Jo. O domínio hipocampooficina.com.br retornou 503 por este caminho. Os pedidos foram feitos por curl, fora do player. O primeiro e o segundo acesso não garantem MISS/HIT no CDN. A prévia não expôs CF-Cache-Status a este cliente. O controle de busca mantém o caminho nativo quando o intervalo já está disponível, o download sob demanda com limite de 25 MiB, cancelamento e revogação da URL de Blob no descarte. O volume carregado nesse fallback pode alcançar o tamanho integral do vídeo selecionado.
+
+### Integração
+
+Ordem prevista: #69 → #70 → #71 → #72 → #73 → complementar. Após cada integração, conferir a base e o diff do próximo PR contra a nova ponta integrada, conferir ancestralidade e repetir CI e prévia. Com squash ou rebase, a identidade dos commits muda e a comparação deve ser feita também por conteúdo. A publicação depende de revisão e integração explícitas.

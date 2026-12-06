@@ -1,0 +1,254 @@
+[
+  {
+    "file": "ioio/abertura-desktop.mp4",
+    "sourceBytes": 9832244,
+    "deliveryBytes": 4388223,
+    "sourceSHA256": "7cbcd48a830d44106bbad39b03356eadd0fa6b4c6843d65e77412db50a8fcfca",
+    "deliverySHA256": "a72dd8857b713d7c03783dd7daee8052e8b91d5188f899883e746475dabaca2c",
+    "crf": 22,
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "fps": "24/1",
+    "frames": "240",
+    "videoSeconds": "10.000000",
+    "sourceSeconds": "10.026667",
+    "deliverySeconds": "10.000000",
+    "bitrate": "3510578",
+    "audio": [],
+    "sampleSSIM": {
+      "19": 0.99085,
+      "22": 0.98733
+    }
+  },
+  {
+    "file": "ioio/abertura.mp4",
+    "sourceBytes": 1483714,
+    "deliveryBytes": 1276764,
+    "sourceSHA256": "f33a8602fc6778e580d839ace3659674f0ac56fe4b280a55542b530d2797fac9",
+    "deliverySHA256": "c6b9dc6bf550e8d128992775bd1d763ac2d5db20275470ec21b9e3a0bae8e174",
+    "crf": 24,
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "fps": "24/1",
+    "frames": "228",
+    "videoSeconds": "9.500000",
+    "sourceSeconds": "9.500000",
+    "deliverySeconds": "9.500000",
+    "bitrate": "1075169",
+    "audio": [],
+    "sampleSSIM": {
+      "19": 0.99347,
+      "22": 0.9917
+    }
+  },
+  {
+    "file": "jo/abertura.mp4",
+    "sourceBytes": 2718623,
+    "deliveryBytes": 1368755,
+    "sourceSHA256": "fb9d9464556dee316e2d7bf5a655978201118d14888743905d85a3edbdda16c5",
+    "deliverySHA256": "6f4180337ddfc198034eaa6aabb46f4233691a63d28dc49a256fc0200df663f7",
+    "crf": 22,
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "fps": "24/1",
+    "frames": "240",
+    "videoSeconds": "10.000000",
+    "sourceSeconds": "10.000000",
+    "deliverySeconds": "10.000000",
+    "bitrate": "1095004",
+    "audio": [],
+    "sampleSSIM": {
+      "19": 0.99349,
+      "22": 0.99041
+    }
+  },
+  {
+    "file": "jo.mp4",
+    "sourceBytes": 23340687,
+    "deliveryBytes": 15398578,
+    "sourceSHA256": "145e4e62c4b67d441ac5fd7567d95c7a6d7f5dc6a8924a7d2a03cae4da5972ad",
+    "deliverySHA256": "6db13d92c110f053b4fa1a8c16a158c6c3bafcf2c65f67776b4050ff32beb70b",
+    "crf": 25,
+    "codec": "h264",
+    "width": 1394,
+    "height": 1034,
+    "fps": "24/1",
+    "frames": "1829",
+    "videoSeconds": "76.208333",
+    "sourceSeconds": "76.224000",
+    "deliverySeconds": "76.224000",
+    "bitrate": "1616139",
+    "audio": [
+      "aac"
+    ],
+    "sampleSSIM": {
+      "19": 0.99316,
+      "22": 0.99026
+    }
+  },
+  {
+    "file": "marta-clarisse/abertura.mp4",
+    "sourceBytes": 1378351,
+    "deliveryBytes": 1351504,
+    "sourceSHA256": "f6ea18f03fe019fa753c8ea935c4d840ca2a1a5afa9c2ff5e2c75df8e04d9ca7",
+    "deliverySHA256": "5c6f23e52a69666f549a357e1786d471426f8483ea362caedefb7cd7de1c6f4e",
+    "crf": 22,
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "fps": "24/1",
+    "frames": "240",
+    "videoSeconds": "10.000000",
+    "sourceSeconds": "10.000000",
+    "deliverySeconds": "10.000000",
+    "bitrate": "1081203",
+    "audio": [],
+    "sampleSSIM": {
+      "19": 0.9932,
+      "22": 0.99103
+    }
+  },
+  {
+    "file": "marta-clarisse.mp4",
+    "sourceBytes": 11297312,
+    "deliveryBytes": 6489472,
+    "sourceSHA256": "2adee4a92595e9c30b2557e7d5fe0e57025853776d41f99d7cbb4eb3971d8f6b",
+    "deliverySHA256": "76486a043fd8d6e4fda90bf0de65e53473773734718a2f231c78d9e79791f448",
+    "crf": 22,
+    "codec": "h264",
+    "width": 816,
+    "height": 576,
+    "fps": "30/1",
+    "frames": "3214",
+    "videoSeconds": "107.765000",
+    "sourceSeconds": "107.765000",
+    "deliverySeconds": "107.765000",
+    "bitrate": "481749",
+    "audio": [
+      "aac"
+    ],
+    "sampleSSIM": {
+      "19": 0.99176,
+      "22": 0.98723
+    }
+  },
+  {
+    "file": "neuza/abertura.mp4",
+    "sourceBytes": 1908790,
+    "deliveryBytes": 1053808,
+    "sourceSHA256": "c222e30ba2873c6aa0b89d658ef16f266f9dcace0703281004d858da7ad0eae1",
+    "deliverySHA256": "de89d3aab3935e8aabc0fdf2982fda770b32f2d79e06169ae99e9fa4e344198e",
+    "crf": 22,
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "fps": "24/1",
+    "frames": "240",
+    "videoSeconds": "10.000000",
+    "sourceSeconds": "10.000000",
+    "deliverySeconds": "10.000000",
+    "bitrate": "843046",
+    "audio": [],
+    "sampleSSIM": {
+      "19": 0.9936,
+      "22": 0.99171
+    }
+  },
+  {
+    "file": "neuza.mp4",
+    "sourceBytes": 10449312,
+    "deliveryBytes": 10449312,
+    "sourceSHA256": "9bffcad838ff5ac13eb6d5490e90ab39d1f5962352f153cfe20305c3072a8f23",
+    "deliverySHA256": "9bffcad838ff5ac13eb6d5490e90ab39d1f5962352f153cfe20305c3072a8f23",
+    "crf": null,
+    "codec": "h264",
+    "width": 960,
+    "height": 720,
+    "fps": "24/1",
+    "frames": "2852",
+    "videoSeconds": "118.833333",
+    "sourceSeconds": "118.848000",
+    "deliverySeconds": "118.848000",
+    "bitrate": "703373",
+    "audio": [
+      "aac"
+    ],
+    "sampleSSIM": {
+      "19": 0.99984,
+      "22": 0.99977
+    }
+  },
+  {
+    "file": "tereza/abertura.mp4",
+    "sourceBytes": 6727741,
+    "deliveryBytes": 3703023,
+    "sourceSHA256": "56199f861abc6a76da47d79608f4d8e793ad909415ff882a40cecc5f9d254048",
+    "deliverySHA256": "163d3eb3cdd50b7a7b6ababce19bc31815430f06e9a41a069c439ebe812a7144",
+    "crf": 22,
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "fps": "24/1",
+    "frames": "192",
+    "videoSeconds": "8.000000",
+    "sourceSeconds": "8.000000",
+    "deliverySeconds": "8.000000",
+    "bitrate": "3703023",
+    "audio": [],
+    "sampleSSIM": {
+      "19": 0.99172,
+      "22": 0.98831
+    }
+  },
+  {
+    "file": "tereza.mp4",
+    "sourceBytes": 11187819,
+    "deliveryBytes": 11187819,
+    "sourceSHA256": "168fa4d92359536137b5a74f6132f86fd89764882a355faebb7541bc718b6f2e",
+    "deliverySHA256": "168fa4d92359536137b5a74f6132f86fd89764882a355faebb7541bc718b6f2e",
+    "crf": null,
+    "codec": "h264",
+    "width": 960,
+    "height": 720,
+    "fps": "24/1",
+    "frames": "3138",
+    "videoSeconds": "130.750000",
+    "sourceSeconds": "130.752000",
+    "deliverySeconds": "130.752000",
+    "bitrate": "684521",
+    "audio": [
+      "aac"
+    ],
+    "sampleSSIM": {
+      "19": 0.9984,
+      "22": 0.99807
+    }
+  },
+  {
+    "file": "yolanda.mp4",
+    "sourceBytes": 12149755,
+    "deliveryBytes": 7820526,
+    "sourceSHA256": "a442b68edfceee4e929c2c7a9a527c438c8f231e0ae429d7892f6e11364724af",
+    "deliverySHA256": "999b7e681eb976c3167275c9dfcaa1990fc53c42f7ba20fffac634a019e35d61",
+    "crf": 22,
+    "codec": "h264",
+    "width": 640,
+    "height": 446,
+    "fps": "30/1",
+    "frames": "5784",
+    "videoSeconds": "192.800000",
+    "sourceSeconds": "192.848889",
+    "deliverySeconds": "192.848889",
+    "bitrate": "324420",
+    "audio": [
+      "aac"
+    ],
+    "sampleSSIM": {
+      "19": 1.0,
+      "22": 1.0
+    }
+  }
+]
