@@ -6,22 +6,24 @@ export function createRenderBudget(renderer, { maxPixelRatio = 1.25, minPixelRat
   let level = 0
   const tiers = () => [maximum, Math.min(maximum, Math.sqrt(maximum * minPixelRatio)), Math.min(maximum, minPixelRatio)]
   let ratio = maximum, last = null, slow = 0, fast = 0, changedAt = -Infinity
+  let resized = false
   let adjustments = 0
   const apply = nextLevel => {
     level = nextLevel
     ratio = Math.round(tiers()[level] * 100) / 100
-    renderer.setPixelRatio(ratio)
-    renderer.setSize(width, height, false)
+    renderer.setDrawingBufferSize(width, height, ratio)
     adjustments++
     onQualityChange?.({ level: ['high', 'balanced', 'low'][level], shadowSize: [1024, 768, 512][level] })
   }
   return {
     resize(w, h) {
+      const nextMaximum = Math.min(window.devicePixelRatio || 1, maxPixelRatio)
+      if (resized && width === w && height === h && maximum === nextMaximum) return
+      resized = true
       width = Math.max(1, w); height = Math.max(1, h)
-      maximum = Math.min(window.devicePixelRatio || 1, maxPixelRatio)
+      maximum = nextMaximum
       ratio = Math.round(tiers()[level] * 100) / 100
-      renderer.setPixelRatio(ratio)
-      renderer.setSize(width, height, false)
+      renderer.setDrawingBufferSize(width, height, ratio)
       this.reset()
     },
     reset() { last = null; slow = fast = 0 },
