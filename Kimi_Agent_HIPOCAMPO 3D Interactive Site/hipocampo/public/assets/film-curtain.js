@@ -128,6 +128,7 @@
       let upwardGestures = 0
       let gestureTravel = 0
       let lastWheel = -Infinity
+      let nativeWheelAt = -Infinity
       let state = wasDocked ? 'loop' : 'opening'
       function setState(next) {
         state = next
@@ -222,6 +223,10 @@
         opening.focus({ preventScroll: true })
         align(() => 0, 'leaving', 'opening')
       }
+      function enterFromDocument(position) {
+        enter()
+        if (!mobile) turn(Math.min(stride * .22, Math.max(16, position - dock)))
+      }
       function inEntryRegion(position) {
         return position >= dock - frameHeight * .18 && position < dock + frameHeight * .5
       }
@@ -257,13 +262,21 @@
         }
         return true
       }
-      on('wheel', e => {
-        if (e.target.closest?.('.film-controls') || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return
+      // A stationary pointer can end up over the player controls while the
+      // document docks. The wheel still belongs to the curtain; clicks, range
+      // drags and touch gestures continue to belong to the player.
+      window.addEventListener('wheel', e => {
+        if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return
         const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)
         const fresh = e.timeStamp - lastWheel > 170
         lastWheel = e.timeStamp
-        if (e.cancelable && engage(dy, fresh)) e.preventDefault()
-      }, false)
+        // A burst that began on the hero can continue with non-cancelable
+        // events. Once docked, carry that same input into the curtain.
+        if (!e.cancelable && state !== 'entering' && state !== 'loop') return
+        if (!engage(dy, fresh)) return
+        if (e.cancelable) e.preventDefault()
+        else nativeWheelAt = performance.now()
+      }, { capture: true, passive: false, signal: handlers.signal })
       let touchY = null
       let touchX = 0
       let touchVelocity = 0
@@ -315,11 +328,13 @@
           return
         }
         if (state === 'opening' && down && (inEntryRegion(position) ||
-            (lastPosition < dock && position >= dock))) enter()
+            (lastPosition < dock && position >= dock))) enterFromDocument(position)
         // A scrollbar drag, keyboard navigation or native fling may leave
         // the dock. Yield to it instead of fighting each scroll event.
         if (state === 'loop' && Math.abs(position - dock) > 2) {
-          if (inEntryRegion(position)) enter()
+          if (performance.now() - nativeWheelAt < 170) {
+            window.scrollTo({ top: dock, behavior: 'instant' })
+          } else if (inEntryRegion(position)) enter()
           else setState('opening')
         }
       })
@@ -334,7 +349,7 @@
       measure()
       paint()
       if (state === 'opening' && scrollY > 0 && scrollY >= dock - frameHeight * .18 &&
-          !document.activeElement.closest('#film-nav') && !location.hash) enter()
+          !document.activeElement.closest('#film-nav') && !location.hash) enterFromDocument(scrollY)
       const sizes = new ResizeObserver(syncLayout)
       sizes.observe(opening)
       sizes.observe(aperture)

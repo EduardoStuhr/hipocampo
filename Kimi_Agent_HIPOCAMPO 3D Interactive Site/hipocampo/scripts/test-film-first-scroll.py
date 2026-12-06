@@ -20,15 +20,33 @@ with sync_playwright() as pw:
             stage.wait_for(state="attached")
             page.wait_for_function("document.styleSheets.length && getComputedStyle(document.querySelector('.spread')).display === 'grid'")
             assert abs(stage.evaluate("s => s.offsetHeight - innerHeight")) <= 1, "dock changes height on mount"
-            page.mouse.wheel(0, 4200)
+            page.evaluate("window.pointerMoves = 0; addEventListener('mousemove', () => pointerMoves++, { once: true })")
+            x = round(viewport["width"] * (.2, .72, .97)[run % 3])
+            y = round(viewport["height"] * (.41, .78, .82)[run % 3])
+
+            def wheel(delta, point_x=x, point_y=y):
+                session.send("Input.dispatchMouseEvent", {
+                    "type": "mouseWheel", "x": point_x, "y": point_y,
+                    "deltaX": 0, "deltaY": delta,
+                })
+
+            wheel(round(viewport["height"] * 1.35))
             page.wait_for_function("scrollY >= document.querySelector('.opening').offsetHeight")
             while not held:
                 page.wait_for_timeout(10)
             held[0].continue_()
             page.wait_for_function("document.documentElement.dataset.curtainState === 'loop'")
             assert abs(stage.bounding_box()["y"]) <= 2
-            page.keyboard.press("PageDown")
-            page.wait_for_function("!document.querySelectorAll('.slide')[1].inert")
+
+            page.wait_for_function("Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.slide')).transform).m41) > .1")
+            transforms = "() => [...document.querySelectorAll('.slide')].map(el => el.style.transform).join()"
+            for delta in (180, 260):
+                previous = page.evaluate(transforms)
+                wheel(delta)
+                page.wait_for_function(f"previous => ({transforms})() !== previous", arg=previous)
+            assert abs(stage.bounding_box()["y"]) <= 2
+            assert page.evaluate("pointerMoves") == 0
+
         finally:
             context.close()
     with browser.new_context(**pw.devices["Pixel 7"]) as mobile:
@@ -63,4 +81,4 @@ with sync_playwright() as pw:
         page.wait_for_function("scrollY === 0 && !document.querySelector('.opening-motion').paused")
         print(f"{slug}: entrada e retorno no terceiro gesto de toque no Android emulado")
     browser.close()
-    print(f"{slug}: 10 primeiras entradas com um único gesto antes do controlador")
+    print(f"{slug}: 10 primeiras entradas e continuidade com cursor fixo")
