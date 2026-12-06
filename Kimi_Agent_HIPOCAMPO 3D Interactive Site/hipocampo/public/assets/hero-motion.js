@@ -88,8 +88,8 @@ function initializeHeroMotion() {
     if (!canUsePointerEffect()) { charCenters = []; return }
     charCenters = chars.map((char) => {
       const rect = char.getBoundingClientRect()
-      const translateX = Number.parseFloat(gsap.getProperty(char, 'x')) || 0
-      const translateY = Number.parseFloat(gsap.getProperty(char, 'y')) || 0
+      const translateX = charMotions.has(char) ? Number.parseFloat(gsap.getProperty(char, 'x')) || 0 : 0
+      const translateY = charMotions.has(char) ? Number.parseFloat(gsap.getProperty(char, 'y')) || 0 : 0
       return {
         char,
         x: rect.left + rect.width / 2 - translateX,
@@ -133,6 +133,7 @@ function initializeHeroMotion() {
       return
     }
 
+    if (!charCenters.length) measureCharCenters()
     const candidates = []
     charCenters.forEach(({ char, x, y }) => {
       const deltaX = x - pointerX
@@ -213,13 +214,14 @@ function initializeHeroMotion() {
       field.removeEventListener('pointermove', onPointerMove)
       field.removeEventListener('pointerleave', onPointerLeave)
       onPointerLeave()
+      charCenters = []
     }
   }
 
   const resizeOnTicker = () => {
     resizePending = false
     gsap.ticker.remove(resizeOnTicker)
-    measureCharCenters()
+    charCenters = []
     lenis.resize()
     ScrollTrigger.refresh()
   }
@@ -239,8 +241,6 @@ function initializeHeroMotion() {
     }, 150)
   }
 
-  measureCharCenters()
-
   // Mede uma única vez a expansão desejada. Durante o scroll ela é reproduzida
   // por transform composto, sem relayout tipográfico a cada quadro.
   const baseLineWidths = lines.map((line) => line.getBoundingClientRect().width)
@@ -258,9 +258,6 @@ function initializeHeroMotion() {
     })
   }
   const ctx = gsap.context(() => {
-    // Immediate type on entry; pointer motion and the scroll/circle remain.
-    gsap.set(chars, { opacity: 1, y: 0 })
-
     transitionTimeline = gsap.timeline({
       defaults: { overwrite: 'auto' },
       scrollTrigger: {
@@ -515,7 +512,7 @@ function initializeHeroMotion() {
   menuAnchors.forEach((anchor) => anchor.addEventListener('click', onAnchorClick))
 
   document.fonts?.ready.then(() => {
-    measureCharCenters()
+    charCenters = []
     lenis.resize()
     ScrollTrigger.refresh()
 
