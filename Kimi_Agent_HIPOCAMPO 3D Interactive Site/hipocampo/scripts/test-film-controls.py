@@ -23,12 +23,15 @@ def run(pw, webkit):
             bar.get_by_role("button", name="Pausar", exact=True).wait_for()
             page.wait_for_function("""slug => {
                 const v = document.querySelector('[data-slug="'+slug+'"] video')
-                return v.currentTime > 0 && v.parentElement.classList.contains('has-picture')
+                const r = v.getBoundingClientRect()
+                return v.currentTime > 0 && !v.paused && v.parentElement.classList.contains('has-picture')
+                    && Math.abs(r.top + (r.height - innerHeight) / 2) < 3
+                    && [...document.querySelectorAll('.film-screen')].filter(player => !player.paused).length === 1
             }""", arg=slug)
-            assert page.locator(".film-screen").evaluate_all("vs=>vs.filter(v=>!v.paused).length") == 1
             assert panel.locator(".film-poster").evaluate("e=>getComputedStyle(e).visibility") == "hidden"
-            page.keyboard.press("Shift")
-            y = page.evaluate("scrollY")
+            # The installation can change document height above the gallery on a cold visit.
+            # The control must stay at the same position on the visitor's screen.
+            top = video.evaluate("v => v.getBoundingClientRect().top")
             bar.get_by_role("button", name="Pausar", exact=True).tap()
             progress = bar.get_by_role("slider")
             for fraction in (.65, .2):
@@ -39,7 +42,8 @@ def run(pw, webkit):
                     return !v.seeking && Math.abs(v.currentTime/v.duration-f)<.06 && v.paused
                 }""", arg=[slug, fraction])
             assert "/" in bar.locator(".film-time").inner_text()
-            assert abs(page.evaluate("scrollY") - y) < 3
+            after = video.evaluate("v => v.getBoundingClientRect().top")
+            assert abs(after - top) < 3, (slug, top, after)
             bar.get_by_role("button", name="Reproduzir", exact=True).tap()
             bar.get_by_role("button", name="Pausar", exact=True).wait_for()
             bar.get_by_role("button", name="Tela cheia", exact=True).tap()
