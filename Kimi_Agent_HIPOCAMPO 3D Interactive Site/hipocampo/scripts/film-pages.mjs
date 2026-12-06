@@ -15,7 +15,7 @@ export function renderFilm(film, assets = {}) {
     ? '<a href="' + link(other) + '"><small>' + label + '</small>' + escape(other.title) + '</a>' : ''
   const video = `<video aria-label="Fotofilme ${title}" controls muted playsinline preload="${film.videoPreload || 'none'}" width="${film.width}" height="${film.height}" poster="${film.poster}" src="${film.video}"></video>`
   const images = (film.documents || []).map((image, index) =>
-    `<figure class="slide"><img src="${image.src}"${image.small ? ` srcset="${image.small} ${image.smallWidth}w, ${image.src} ${image.width}w" sizes="(max-width: 768px) 100vw, 64vw"` : ''} alt="${escape(image.alt)}" width="${image.width}" height="${image.height}" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async"></figure>`).join('')
+    `<figure class="slide"><img src="${image.src}"${image.small ? ` srcset="${image.small} ${image.smallWidth}w, ${image.src} ${image.width}w" sizes="(max-width: 768px) 100vw, 64vw"` : image.optimized ? ` srcset="${image.optimized}"` : ''} alt="${escape(image.alt)}" width="${image.width}" height="${image.height}" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async"></figure>`).join('')
   return `<!doctype html>
 <html lang="pt-BR">
 <head>

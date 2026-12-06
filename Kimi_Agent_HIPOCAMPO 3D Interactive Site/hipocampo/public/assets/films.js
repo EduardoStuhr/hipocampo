@@ -68,7 +68,7 @@ export const films = [
       { src: '/media/jo/bolsa.jpg', small: '/media/jo/bolsa-800.webp', smallWidth: 800, alt: 'Bolsa de couro e objetos pessoais', width: 2048, height: 1536 },
       { src: '/media/jo/porta-retrato.jpg', small: '/media/jo/porta-retrato-800.webp', smallWidth: 800, alt: 'Porta-retrato oval com uma criança', width: 2048, height: 1018 },
       { src: '/media/jo/criancas.jpg', alt: 'Fotografia histórica de três crianças', width: 903, height: 1262 },
-      { src: '/media/jo/casal-711.webp', alt: 'Fotografia histórica de um casal em frente a uma igreja', width: 711, height: 1080 },
+      { src: '/media/jo/casal.png', optimized: '/media/jo/casal-711.webp', alt: 'Fotografia histórica de um casal em frente a uma igreja', width: 711, height: 1080 },
     ],
     video: '/media/jo.mp4', poster: '/media/jo-capa.webp', videoPreload: 'none',
   },
