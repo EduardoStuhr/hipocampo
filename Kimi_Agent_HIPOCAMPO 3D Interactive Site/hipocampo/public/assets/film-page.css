@@ -150,6 +150,8 @@ html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
   :is(.opening--marta-clarisse, .opening--neuza, .opening--tereza, .opening--jo) h1 { font-size: min(10.4vw, 16.8svh); }
 }
 
+.opening--jo h1 { left: max(4%, .64em); }
+
 .opening-play {
   position: absolute;
   bottom: 1rem;

@@ -72,8 +72,13 @@ def test_opening(browser, profile, index, fault=None):
             assert title.evaluate("""el => {
                 const title = el.getBoundingClientRect();
                 const hero = el.parentElement.getBoundingClientRect();
-                return getComputedStyle(el).color === 'rgb(255, 255, 255)'
-                    && title.left >= hero.left && title.right <= hero.right
+                const style = getComputedStyle(el);
+                const canvas = document.createElement('canvas').getContext('2d');
+                canvas.font = style.fontWeight + ' ' + style.fontSize + ' AquilineTwo';
+                const ink = canvas.measureText(el.textContent);
+                return style.color === 'rgb(255, 255, 255)'
+                    && title.left - ink.actualBoundingBoxLeft >= hero.left
+                    && title.left + ink.actualBoundingBoxRight <= hero.right
                     && title.top >= hero.top && title.bottom <= hero.bottom
                     && document.documentElement.scrollWidth <= innerWidth;
             }""")
