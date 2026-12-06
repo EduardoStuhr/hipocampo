@@ -1,0 +1,759 @@
+{
+  "exit": {
+    "before": {
+      "1": [
+        {
+          "clear": 8,
+          "pending": true,
+          "fps": 10.244402165959313,
+          "p95": 150,
+          "p99": 150,
+          "maxTask": 259,
+          "blocking": 209,
+          "over50": 4
+        },
+        {
+          "clear": 31,
+          "pending": true,
+          "fps": 46.14674665436084,
+          "p95": 16.799999999999272,
+          "p99": 16.80000000000109,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 1
+        },
+        {
+          "clear": 21,
+          "pending": true,
+          "fps": 40.00800160031995,
+          "p95": 66.59999999999854,
+          "p99": 66.59999999999854,
+          "maxTask": 119,
+          "blocking": 130,
+          "over50": 2
+        },
+        {
+          "clear": 10,
+          "pending": true,
+          "fps": 13.499325033748299,
+          "p95": 100,
+          "p99": 100,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 7
+        },
+        {
+          "clear": 10,
+          "pending": true,
+          "fps": 14.99750041659727,
+          "p95": 99.90000000000146,
+          "p99": 99.90000000000146,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 8
+        }
+      ],
+      "3": [
+        {
+          "clear": 9,
+          "pending": true,
+          "fps": 9.231479344564963,
+          "p95": 133.39999999999964,
+          "p99": 133.39999999999964,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 5
+        },
+        {
+          "clear": 25,
+          "pending": true,
+          "fps": 36.00360036003598,
+          "p95": 50,
+          "p99": 66.59999999999854,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 2
+        },
+        {
+          "clear": 22,
+          "pending": true,
+          "fps": 33.159639981051484,
+          "p95": 83.29999999999927,
+          "p99": 83.29999999999927,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 5
+        },
+        {
+          "clear": 17,
+          "pending": true,
+          "fps": 21.33617815708757,
+          "p95": 100,
+          "p99": 100,
+          "maxTask": 189,
+          "blocking": 139,
+          "over50": 6
+        },
+        {
+          "clear": 13,
+          "pending": true,
+          "fps": 17.999100044997732,
+          "p95": 116.60000000000218,
+          "p99": 116.60000000000218,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 5
+        }
+      ]
+    },
+    "after": {
+      "1": [
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 43.40610238733557,
+          "p95": 16.80000000000109,
+          "p99": 99.89999999999964,
+          "maxTask": 167,
+          "blocking": 170,
+          "over50": 2
+        },
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 53.84615384615384,
+          "p95": 16.700000000000728,
+          "p99": 16.80000000000109,
+          "maxTask": 97,
+          "blocking": 47,
+          "over50": 1
+        },
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 59.99999999999999,
+          "p95": 16.700000000000728,
+          "p99": 16.799999999999272,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 0
+        },
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 59.99999999999999,
+          "p95": 16.700000000000728,
+          "p99": 16.700000000000728,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 0
+        },
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 59.99999999999999,
+          "p95": 16.700000000000728,
+          "p99": 16.700000000000728,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 0
+        }
+      ],
+      "3": [
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 37.50375037503758,
+          "p95": 83.29999999999927,
+          "p99": 83.29999999999927,
+          "maxTask": 99,
+          "blocking": 85,
+          "over50": 4
+        },
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 52.49737513124338,
+          "p95": 16.80000000000109,
+          "p99": 50,
+          "maxTask": 81,
+          "blocking": 48,
+          "over50": 1
+        },
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 59.99999999999999,
+          "p95": 16.700000000000728,
+          "p99": 16.700000000000728,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 0
+        },
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 59.99414691249621,
+          "p95": 16.700000000000728,
+          "p99": 16.799999999999272,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 0
+        },
+        {
+          "clear": 0,
+          "pending": false,
+          "fps": 60.01170960187379,
+          "p95": 16.700000000000728,
+          "p99": 16.700000000000728,
+          "maxTask": 0,
+          "blocking": 0,
+          "over50": 0
+        }
+      ]
+    }
+  },
+  "memory": [
+    {
+      "cycle": 1,
+      "slug": "ioio",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 4664000,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 1,
+      "slug": "marta-clarisse",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7441564,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 739
+      }
+    },
+    {
+      "cycle": 1,
+      "slug": "jo",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7118544,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 718
+      }
+    },
+    {
+      "cycle": 1,
+      "slug": "tereza",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6870504,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 719
+      }
+    },
+    {
+      "cycle": 1,
+      "slug": "neuza",
+      "mode": "native",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6941428,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 729
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 33,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "loading",
+      "heapBytes": 7433508,
+      "dom": {
+        "documents": 8,
+        "nodes": 3434,
+        "jsEventListeners": 742
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5270772,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 712
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "jo",
+      "mode": "forced-fallback",
+      "exit": {
+        "persisted": false,
+        "blobs": [
+          15398578
+        ],
+        "revoked": 1,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6972068,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 719
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7071588,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 731
+      }
+    },
+    {
+      "cycle": 2,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7055300,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 733
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "loading",
+      "heapBytes": 7020884,
+      "dom": {
+        "documents": 8,
+        "nodes": 3387,
+        "jsEventListeners": 726
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5268988,
+      "dom": {
+        "documents": 8,
+        "nodes": 3378,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7216000,
+      "dom": {
+        "documents": 8,
+        "nodes": 3383,
+        "jsEventListeners": 739
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6912484,
+      "dom": {
+        "documents": 8,
+        "nodes": 3390,
+        "jsEventListeners": 718
+      }
+    },
+    {
+      "cycle": 3,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7115132,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 733
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "ioio",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 33,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "loading",
+      "heapBytes": 7151848,
+      "dom": {
+        "documents": 8,
+        "nodes": 3432,
+        "jsEventListeners": 738
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "marta-clarisse",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 3,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 5272480,
+      "dom": {
+        "documents": 8,
+        "nodes": 3377,
+        "jsEventListeners": 713
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "jo",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6871348,
+      "dom": {
+        "documents": 8,
+        "nodes": 3382,
+        "jsEventListeners": 729
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "tereza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 6942588,
+      "dom": {
+        "documents": 8,
+        "nodes": 3383,
+        "jsEventListeners": 728
+      }
+    },
+    {
+      "cycle": 4,
+      "slug": "neuza",
+      "mode": "navigation",
+      "exit": {
+        "persisted": false,
+        "blobs": [],
+        "revoked": 0,
+        "videosPaused": true,
+        "controls": 0
+      },
+      "triggers": 32,
+      "timelines": 7,
+      "canvases": 4,
+      "roomReady": false,
+      "roomFrame": null,
+      "house": "pending",
+      "heapBytes": 7453496,
+      "dom": {
+        "documents": 8,
+        "nodes": 3380,
+        "jsEventListeners": 719
+      }
+    }
+  ],
+  "home6x": {
+    "bytes": 1460237,
+    "requests": 109,
+    "fps": 21.408829889304176,
+    "p95": 183.39999999999964,
+    "p99": 616.5999999999999,
+    "longTasks": 28,
+    "maxTaskMs": 1043,
+    "blockingMs": 3997,
+    "houseWaitMs": 5748.5,
+    "heapBytes": 11629964,
+    "jsSeconds": 3.229811,
+    "lcpMs": 6060,
+    "cls": 0.000988523317605024,
+    "drawCalls": 32,
+    "triangles": 23372,
+    "quality": {
+      "pixelRatio": 0.55,
+      "maximum": 1,
+      "adjustments": 2,
+      "quality": "low",
+      "levels": [
+        1,
+        0.7416198487095663,
+        0.55
+      ]
+    },
+    "errors": []
+  },
+  "traceCountsAndAggregateMs": {
+    "UpdateLayoutTree": [
+      787,
+      1090.0649999999996
+    ],
+    "FunctionCall": [
+      2082,
+      3672.35
+    ],
+    "FireAnimationFrame": [
+      1242,
+      3139.818000000004
+    ],
+    "Layout": [
+      233,
+      934.0469999999998
+    ],
+    "Paint": [
+      608,
+      357.6349999999992
+    ],
+    "MinorGC": [
+      14,
+      80.426
+    ],
+    "MajorGC": [
+      2,
+      54.032
+    ]
+  }
+}
