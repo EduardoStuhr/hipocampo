@@ -46,7 +46,7 @@ export const films = [
     },
     documents: [
       { src: '/media/marta-clarisse/oratorio.webp', alt: 'Imagem religiosa em um oratório', width: 1600, height: 1149 },
-      { src: '/media/marta-clarisse/livros.webp', alt: 'Três livros, óculos e xícara', width: 1600, height: 1046 },
+      { src: '/media/marta-clarisse/livros-sem-bordas.webp', alt: 'Três livros, óculos e xícara', width: 1600, height: 1046 },
       { src: '/media/marta-clarisse/discos.webp', alt: 'Capas de discos, incluindo uma de Cartola', width: 1600, height: 1215 },
       { src: '/media/marta-clarisse/retrato.webp', alt: 'Fotografia antiga de duas mulheres', width: 1119, height: 1600 },
       { src: '/media/marta-clarisse/cartas.webp', alt: 'Porta-retratos antigos e cartas manuscritas', width: 1600, height: 918 },
