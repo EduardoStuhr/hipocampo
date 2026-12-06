@@ -26,9 +26,20 @@ jobs:
         run: |
           (cd dist && python -m RangeHTTPServer 4173) > /tmp/hipocampo-server.log 2>&1 &
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
+          python scripts/test-editorial-mount.py
           python scripts/test-film-navigation.py
           python scripts/test-ioio-entry.py
           python scripts/test-gallery-boundary.py
+      - name: Registrar entrega HTTP dos vídeos na produção e na prévia do PR
+        if: always()
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          mkdir -p artifacts/retorno
+          origins=(https://hipocampooficina.com.br https://hipocampo.pages.dev)
+          if [[ "$HEAD_BRANCH" == "perf/entrega-midia-e-casa" ]]; then origins+=(https://perf-entrega-midia-e-casa.hipocampo.pages.dev); fi
+          python tools/check-media-range.py "${origins[@]}" > artifacts/retorno/http-range.json
+          cat artifacts/retorno/http-range.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

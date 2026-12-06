@@ -2,7 +2,7 @@ import { yieldScenePreparation } from './scene-preparation.js?v=scroll-start-1'
 // Photo trail is scoped to the opening; it does not capture clicks or scrolling.
 const photoSources = [
   ...Array.from({ length: 9 }, (_, i) => ({ src: `/images/trail/photo-${i + 1}.webp`, shape: 'square' })),
-  ...[3, 4, 5].map(i => ({ src: `/images/client-2026-11/foto-${i}.webp`, shape: 'square' })),
+  ...[3, 4, 5].map(i => ({ src: `/images/trail/arquivo-${i}.webp`, shape: 'square' })),
 ]
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const style = document.createElement('style')

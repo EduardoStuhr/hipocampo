@@ -21,25 +21,33 @@ def run(pw, webkit):
             video.wait_for()
             bar = panel.locator(".film-controls")
             bar.get_by_role("button", name="Pausar", exact=True).wait_for()
+            # The separate delayed-installation test touches this same slider while
+            # its upstream chapter mounts. Here measure controls in the settled layout.
+            page.locator("#installation-title").wait_for(state="attached")
             page.wait_for_function("""slug => {
                 const v = document.querySelector('[data-slug="'+slug+'"] video')
-                return v.currentTime > 0 && v.parentElement.classList.contains('has-picture')
+                const r = v.getBoundingClientRect()
+                return v.currentTime > 0 && !v.paused && v.parentElement.classList.contains('has-picture')
+                    && Math.abs(r.top + (r.height - innerHeight) / 2) < 3
+                    && [...document.querySelectorAll('.film-screen')].filter(player => !player.paused).length === 1
             }""", arg=slug)
-            assert page.locator(".film-screen").evaluate_all("vs=>vs.filter(v=>!v.paused).length") == 1
             assert panel.locator(".film-poster").evaluate("e=>getComputedStyle(e).visibility") == "hidden"
-            page.keyboard.press("Shift")
-            y = page.evaluate("scrollY")
+            # The installation can change document height above the gallery on a cold visit.
+            # The control must stay at the same position on the visitor's screen.
+            top = video.evaluate("v => v.getBoundingClientRect().top")
             bar.get_by_role("button", name="Pausar", exact=True).tap()
+            bar.get_by_role("button", name="Reproduzir", exact=True).wait_for()
             progress = bar.get_by_role("slider")
             for fraction in (.65, .2):
-                rect = progress.bounding_box()
-                page.touchscreen.tap(rect["x"] + rect["width"] * fraction, rect["y"] + rect["height"] / 2)
+                box = progress.bounding_box()
+                progress.tap(position={"x": box["width"] * fraction, "y": box["height"] / 2})
                 page.wait_for_function("""([slug,f])=>{
                     const v=document.querySelector('[data-slug="'+slug+'"] video')
                     return !v.seeking && Math.abs(v.currentTime/v.duration-f)<.06 && v.paused
                 }""", arg=[slug, fraction])
             assert "/" in bar.locator(".film-time").inner_text()
-            assert abs(page.evaluate("scrollY") - y) < 3
+            after = video.evaluate("v => v.getBoundingClientRect().top")
+            assert abs(after - top) < 3, (slug, top, after)
             bar.get_by_role("button", name="Reproduzir", exact=True).tap()
             bar.get_by_role("button", name="Pausar", exact=True).wait_for()
             bar.get_by_role("button", name="Tela cheia", exact=True).tap()
@@ -71,6 +79,8 @@ def run(pw, webkit):
                 page.evaluate("""() => window.addEventListener('pagehide', () => {
                     if (window.__blockedReturn) sessionStorage.setItem('returnFallbackTest', 'passed')
                 }, {once: true})""")
+            page.locator(".stage").evaluate("stage => stage.scrollIntoView({block:'start'})")
+            page.wait_for_function("Math.abs(document.querySelector('.stage').getBoundingClientRect().top) < 2")
             page.get_by_role("link", name="Voltar à galeria").tap()
             page.wait_for_function("slug=>location.hash==='#galeria-'+slug", arg=slug)
             if not webkit and slug == "ioio":

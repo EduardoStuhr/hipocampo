@@ -20,6 +20,9 @@ export function mountFridgeShowcase(figure) {
   let open = false, visible = false, angle = 0, target = 0, previous = 0, disposed = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const doors = [], geometries = new Set(), materials = new Set(), maps = new Set()
+  const viewProjection = new THREE.Matrix4()
+  const projectedMesh = new THREE.Matrix4()
+  const localBounds = new WeakMap()
   const paint = () => {
     if (disposed || !renderer || !visible || document.hidden) return
     const now = performance.now(), dt = previous ? Math.min((now - previous) / 1000, .12) : 1 / 60
@@ -30,16 +33,28 @@ export function mountFridgeShowcase(figure) {
     // Fit the complete open doors as well as the closed cabinet, without clipping.
     camera.left = -2 * aspect; camera.right = 2 * aspect; camera.top = 2; camera.bottom = -2
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); model.updateMatrixWorld(true)
-    const point = new THREE.Vector3()
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     let min = Infinity, max = -Infinity
     model.traverse(mesh => {
       if (!mesh.isMesh) return
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
-      const bounds = mesh.geometry.boundingBox
-      for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
-        point.set(x, y, z).applyMatrix4(mesh.matrixWorld).project(camera)
-        min = Math.min(min, point.x); max = Math.max(max, point.x)
+      const geometry = mesh.geometry
+      let bounds = localBounds.get(geometry)
+      if (!bounds) {
+        if (!geometry.boundingBox) geometry.computeBoundingBox()
+        bounds = {
+          center: geometry.boundingBox.getCenter(new THREE.Vector3()),
+          half: geometry.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(.5),
+        }
+        localBounds.set(geometry, bounds)
       }
+      // Orthographic projection is affine. Its X row gives the exact horizontal
+      // extent of all eight corners, including rotated doors and nonuniform scales.
+      const m = projectedMesh.multiplyMatrices(viewProjection, mesh.matrixWorld).elements
+      const { center, half } = bounds
+      const x = m[0] * center.x + m[4] * center.y + m[8] * center.z + m[12]
+      const radius = Math.abs(m[0]) * half.x + Math.abs(m[4]) * half.y + Math.abs(m[8]) * half.z
+      min = Math.min(min, x - radius)
+      max = Math.max(max, x + radius)
     })
     const center = (min + max) * aspect
     const scale = Math.max(1, (max - min) / 1.8)

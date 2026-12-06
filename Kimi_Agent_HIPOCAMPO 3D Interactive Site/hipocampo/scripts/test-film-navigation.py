@@ -2,6 +2,7 @@
 
 BASE_URL, CHROMIUM_PATH and TEST_PROFILE (android, iphone, desktop, slow)
 select the server, optional Chrome binary and device profile respectively.
+FILM_CYCLES sets complete passes through the five films (default four).
 """
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.getenv("BASE_URL", "http://127.0.0.1:4173").rstrip("/")
 PROFILE = os.getenv("TEST_PROFILE", "android")
-SLUGS = ["ioio", "marta-clarisse", "jo"]
+SLUGS = ["ioio", "marta-clarisse", "jo", "tereza", "neuza"]
 CENTER_ERROR = """slug => {
     const video = document.querySelector('[data-slug="' + slug + '"] video')
     if (!video) return Infinity
@@ -141,8 +142,9 @@ def run(p):
     assert len(runtimes) == 1, runtimes
     action = "click" if desktop else "tap"
     snapshots = []
-    for i in range(12):
-        slug = SLUGS[i % 3]
+    total = len(SLUGS) * int(os.getenv("FILM_CYCLES", "4"))
+    for i in range(total):
+        slug = SLUGS[i % len(SLUGS)]
         panel = page.locator(f'[data-slug="{slug}"]')
         # Approach a different stop without navigating to a fragment. The
         # history entry must be set by the real title or surface activation.
@@ -158,7 +160,8 @@ def run(p):
             page.wait_for_function("slug => !document.querySelector('[data-slug=' + slug + ']').inert", arg=slug)
         if i == 0 and os.getenv("REQUIRE_BFCACHE"):
             page.wait_for_load_state("load")
-        getattr(panel.locator("h3 a" if i % 4 == 3 else ".film-surface"), action)()
+        entry = panel.locator((".film-explore", "h3 a", ".film-surface")[i % 3])
+        getattr(entry, action)()
         page.wait_for_url(lambda url: urlsplit(url).path.rstrip("/") == "/fotofilmes/" + slug)
         if slug in ("ioio", "marta-clarisse"):
             page.wait_for_selector("html.curtain-ready", state="attached")
@@ -217,7 +220,7 @@ def run(p):
                 # Report those separately so only site-owned inputs are compared.
                 counts["testInterceptors"] = sum("_hitTargetInterceptor" in x["handler"]["description"] for x in inputs)
                 counts["input"] = len(inputs) - counts["testInterceptors"]
-                if i in (0, 11):
+                if i in (0, total - 1):
                     print("Input handlers", [(x["type"], x["handler"]["description"][:90]) for x in inputs], flush=True)
             finally:
                 cdp.send("Runtime.releaseObjectGroup", {"objectGroup": "film-input-audit"})

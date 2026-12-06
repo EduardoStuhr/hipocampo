@@ -1,3 +1,4 @@
+import { requestLayoutRefresh } from './layout-refresh.js'
 import { prepareClientNavigation, prepareClientEditorial } from './client-editorial.js?v=fotofilme-1'
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 
@@ -77,7 +78,7 @@ function prepareEditorialHeading(heading) {
  */
 function clearLegacySectionTriggers(sections) {
   const sectionSet = new Set(sections.filter(Boolean))
-  const processSlides = new Set(document.querySelectorAll('#oficina .process-slide'))
+  const processSlides = new Set(sections.find(section => section.id === 'oficina')?.querySelectorAll('.process-slide') || [])
 
   ScrollTrigger.getAll().forEach((trigger) => {
     if (sectionSet.has(trigger.trigger) || processSlides.has(trigger.trigger)) {
@@ -164,8 +165,7 @@ function initializeEditorialRedesign() {
   const clearLateLegacyOnce = () => {
     window.clearTimeout(lateLegacyTimer)
     lateLegacyTimer = window.setTimeout(() => {
-      const mountedInstallation = document.querySelector('#instalacao')
-      clearLateLegacyTriggers([projeto, ...managedSections, mountedInstallation])
+      clearLateLegacyTriggers([projeto, ...managedSections])
     }, 180)
   }
   clearLateLegacyOnce()
@@ -175,22 +175,16 @@ function initializeEditorialRedesign() {
 
   const setupScrollAnimations = () => {
     gsapCtx?.revert()
+    gsapCtx = null
     splitRecords.splice(0).forEach((record) => record.revert())
 
     if (reducedMotionQuery.matches) {
       return
     }
 
-    gsapCtx = gsap.context(() => {
-      // Preparar e animar títulos e cabeçalhos editoriais nas seções
-      const narrativeSections = [
-        oficina,
-        instalacao,
-        fotofilmes,
-        informacoes,
-      ].filter(section => section && !section.classList.contains('team-finale'))
-
-      narrativeSections.forEach((section) => {
+    gsapCtx = gsap.context((context) => {
+      context.add('animateSection', (section) => {
+        if (section.classList.contains('team-finale')) return
         const headings = section.querySelectorAll(section === fotofilmes ? '.film-heading h2' : 'h2, h3')
 
         headings.forEach((heading) => {
@@ -272,6 +266,8 @@ function initializeEditorialRedesign() {
         })
       })
 
+      managedSections.forEach(section => context.animateSection(section))
+
       // Seção 02 — Oficina: cartões de processo com entrada reversível e parallax sutil
       const processSlides = gsap.utils.toArray('#oficina .process-slide')
       processSlides.forEach((slide, index) => {
@@ -342,30 +338,13 @@ function initializeEditorialRedesign() {
       }
     })
 
-    ScrollTrigger.refresh()
+    requestLayoutRefresh()
   }
 
   setupScrollAnimations()
 
-  // Observar quando a seção #instalacao (lazy loaded) montar no DOM para integrá-la sem conflitos
-  let instalacaoConfigured = !!document.querySelector('#instalacao')
-  const configureInstallation = () => {
-    const inst = document.querySelector('#instalacao')
-    if (!inst) return false
-
-    clearLateLegacyOnce()
-    if (inst && !instalacaoConfigured) {
-      instalacaoConfigured = true
-      clearLegacySectionTriggers([inst])
-      setupScrollAnimations()
-      window.requestAnimationFrame(measureSectionRanges)
-    }
-    return true
-  }
   let cancelInstallationReady = () => {}
-  if (!configureInstallation()) {
-    cancelInstallationReady = window.__hipocampoWhenReady?.(configureInstallation) || (() => {})
-  }
+  let rangeFrame = 0
 
   // 5. Sincronização de navegação ativa, tema do cabeçalho e barra de progresso
   const navLinks = [...header.querySelectorAll('nav a[href^="#"]')]
@@ -543,6 +522,20 @@ function initializeEditorialRedesign() {
     updateScrollNavigation()
   }
 
+  if (!instalacao) {
+    const configureInstallation = () => {
+      const section = document.getElementById('instalacao')
+      if (!section) return false
+      managedSections.push(section)
+      clearLegacySectionTriggers([section])
+      clearLateLegacyOnce()
+      gsapCtx?.animateSection(section)
+      rangeFrame = requestAnimationFrame(onViewportResize)
+      return true
+    }
+    cancelInstallationReady = window.__hipocampoWhenReady?.(configureInstallation) || (() => {})
+  }
+
   measureSectionRanges()
   updateScrollNavigation()
   window.addEventListener('scroll', requestScrollNavSync, { passive: true })
@@ -557,6 +550,7 @@ function initializeEditorialRedesign() {
     cleanStories?.()
     window.cancelAnimationFrame(scrollSyncFrame)
     cancelInstallationReady()
+    window.cancelAnimationFrame(rangeFrame)
     window.clearTimeout(lateLegacyTimer)
     gsapCtx?.revert()
     splitRecords.splice(0).forEach((record) => record.revert())

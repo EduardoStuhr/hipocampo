@@ -1,14 +1,11 @@
+import { photoOpeningCorners } from './house-photo-opening.js'
 // A continuous camera passes through a physical doorway, crosses the archive
 // and leaves through its far opening. The original memory map stays aligned.
-import * as THREE from './vendor/three.module.min.js'
 import { houseScrollProgress } from './house-scroll-state.js'
 import { createHousePreparation } from './house-preparation.js?v=house-gpu-2'
 import { createRenderBudget } from './render-budget.js?v=fps-1'
-import { createHouseInterior } from './house-interior.js?v=quadro-entrada-1'
-import { fitHouseDoorway } from './house-doorway.js?v=door-fit-1'
 import { createHouseLook } from './house-look.js?v=phone-gestures-1'
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
-import { yieldScenePreparation, prepareSceneMaterials, warmScene } from './scene-preparation.js?v=house-staged-upload'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -76,7 +73,14 @@ async function mount(section, controller, onFailure, onProgress) {
   }
   controller.signal.addEventListener('abort', cancelled, { once: true })
   try {
-  const manifest = await untilAborted(loadManifest(), controller.signal)
+  const [manifest, THREE, { createHouseInterior }, { fitHouseDoorway }, preparation] = await untilAborted(Promise.all([
+    loadManifest(),
+    import('./vendor/three.module.min.js'),
+    import('./house-interior.js?v=quadro-entrada-1'),
+    import('./house-doorway.js?v=door-fit-1'),
+    import('./scene-preparation.js'),
+  ]), controller.signal)
+  const { yieldScenePreparation, prepareSceneMaterials, warmScene } = preparation
   const preparationOptions = { allowDuringScroll: true, isUrgent: () => {
     const rect = section.getBoundingClientRect()
     return rect.top < innerHeight && rect.bottom > 0
@@ -575,9 +579,9 @@ async function mount(section, controller, onFailure, onProgress) {
 function populatePreview(section, manifest) {
   const fragments = []
   const facade = manifest.pieces.find(piece => piece.tipo === 'casa')
-  const profile = fitHouseDoorway(facade, UNIT, (x, y) => new THREE.Vector3(x / UNIT, -y / UNIT, 0))
-  const doorX = profile.center.x * UNIT / manifest.width
-  const eyeY = -(profile.floorY + 1.55) * UNIT / manifest.height
+  const corners = photoOpeningCorners(facade, (x, y) => ({ x, y }))
+  const doorX = corners.reduce((sum, p) => sum + p.x, 0) / (4 * manifest.width)
+  const eyeY = ((corners[2].y + corners[3].y) / 2 - 1.55 * UNIT) / manifest.height
   const preview = section.querySelector('.page3-preview')
   const map = document.createElement('div')
   map.className = 'page3-preview-map'
@@ -642,7 +646,8 @@ function init() {
     const spread = smooth(.02, .35, p), fade = 1 - smooth(.24, .42, p)
     // Project the original collage around its photographed doorway as the
     // camera approaches. All measurements come from the last layout pass.
-    const focal = g.vh / (2 * Math.tan(THREE.MathUtils.degToRad(lerp(42, g.vw < 760 ? 64 : 48, smooth(.12, .43, p))) / 2))
+    const fov = lerp(42, g.vw < 760 ? 64 : 48, smooth(.12, .43, p))
+    const focal = g.vh / (2 * Math.tan(fov * Math.PI / 360))
     const unitScale = g.height / mapHeight * UNIT
     const zoom = focal / (lerp(focal / unitScale, 4.8, focus) * unitScale)
     const x = lerp(facade.center.xPct / 100, doorX, approach)

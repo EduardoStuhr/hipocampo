@@ -14,7 +14,12 @@
     const aperture = stage.querySelector('.aperture')
     for (const slide of slides) {
       const sheet = slide.firstElementChild
-      slide.style.setProperty('--edge-image', 'url("' + (sheet.poster || sheet.src) + '")')
+      const updateEdge = () => {
+        const src = sheet.poster || sheet.currentSrc || (!sheet.srcset && sheet.src)
+        if (src) slide.style.setProperty('--edge-image', 'url("' + src + '")')
+      }
+      if (sheet.srcset) listen(sheet, 'load', updateEdge)
+      updateEdge()
       slide.style.setProperty('--aspect', Number(sheet.getAttribute('width')) / Number(sheet.getAttribute('height')))
     }
     document.documentElement.classList.add('curtain-ready')

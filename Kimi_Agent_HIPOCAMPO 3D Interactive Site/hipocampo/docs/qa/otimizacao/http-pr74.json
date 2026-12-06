@@ -1,0 +1,720 @@
+{
+  "local206": [
+    {
+      "url": "http://127.0.0.1:4173/media/yolanda.mp4",
+      "requested": "0-31",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 0-31/7820526",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/yolanda.mp4",
+      "requested": "1048576-1048607",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 1048576-1048607/7820526",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/marta-clarisse.mp4",
+      "requested": "0-31",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 0-31/6489472",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/marta-clarisse.mp4",
+      "requested": "1048576-1048607",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 1048576-1048607/6489472",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/jo.mp4",
+      "requested": "0-31",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 0-31/15398578",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/jo.mp4",
+      "requested": "1048576-1048607",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 1048576-1048607/15398578",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/tereza.mp4",
+      "requested": "0-31",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 0-31/11187819",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/tereza.mp4",
+      "requested": "1048576-1048607",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 1048576-1048607/11187819",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/neuza.mp4",
+      "requested": "0-31",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 0-31/10449312",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/media/neuza.mp4",
+      "requested": "1048576-1048607",
+      "status": 206,
+      "headers": {
+        "Content-Type": "video/mp4",
+        "Content-Range": "bytes 1048576-1048607/10449312",
+        "Content-Length": "32",
+        "Accept-Ranges": "bytes"
+      },
+      "bytesRead": 32
+    }
+  ],
+  "curl": [
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/yolanda.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "7820526",
+        "server": "envoy",
+        "cf-ray": "a65cceb32e6b74a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/yolanda.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "7820526",
+        "server": "envoy",
+        "cf-ray": "a65cced8cf0e74a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/marta-clarisse.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "6489472",
+        "server": "envoy",
+        "cf-ray": "a65cceea7e0874a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/marta-clarisse.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "6489472",
+        "server": "envoy",
+        "cf-ray": "a65ccf06aca174a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/jo.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "15398578",
+        "server": "envoy",
+        "cf-ray": "a65ccf27fc9c74a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/jo.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "15398578",
+        "server": "envoy",
+        "cf-ray": "a65ccf513bcb74a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/tereza.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "11187819",
+        "server": "envoy",
+        "cf-ray": "a65ccf653e5474a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/tereza.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "11187819",
+        "server": "envoy",
+        "cf-ray": "a65ccfa13d5574a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/neuza.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "10449312",
+        "server": "envoy",
+        "cf-ray": "a65ccfb5c81e74a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/neuza.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 200 ",
+      "headers": {
+        "content-type": "video/mp4",
+        "content-length": "10449312",
+        "server": "envoy",
+        "cf-ray": "a65ccfc82f3374a9-GRU"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/yolanda.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/yolanda.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/marta-clarisse.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/marta-clarisse.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/jo.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/jo.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/tereza.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/tereza.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/neuza.mp4",
+      "requested": "0-31",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/neuza.mp4",
+      "requested": "1048576-1048607",
+      "status": "HTTP/2 503 ",
+      "headers": {
+        "content-length": "98",
+        "content-type": "text/plain",
+        "server": "envoy"
+      },
+      "bytesRead": 33
+    }
+  ],
+  "urllib": [
+    {
+      "url": "https://hipocampooficina.com.br/media/yolanda.mp4",
+      "requested": "0-31",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/yolanda.mp4",
+      "requested": "1048576-1048607",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/marta-clarisse.mp4",
+      "requested": "0-31",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/marta-clarisse.mp4",
+      "requested": "1048576-1048607",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/jo.mp4",
+      "requested": "0-31",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/jo.mp4",
+      "requested": "1048576-1048607",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/tereza.mp4",
+      "requested": "0-31",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/tereza.mp4",
+      "requested": "1048576-1048607",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/neuza.mp4",
+      "requested": "0-31",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://hipocampooficina.com.br/media/neuza.mp4",
+      "requested": "1048576-1048607",
+      "status": 503,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Length": "98",
+        "Server": "envoy"
+      },
+      "bytesRead": 33
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/yolanda.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca071e6774a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/yolanda.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca1da8f674a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/marta-clarisse.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca30bbc174a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/marta-clarisse.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca429cb674a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/jo.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca5a78b274a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/jo.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca6bedc874a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/tereza.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca7d3bdf74a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/tereza.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca95c86b74a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/neuza.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65ccaa93c0d74a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://044944d8.hipocampo.pages.dev/media/neuza.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65ccab9986774a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/yolanda.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca0a9c7674a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/yolanda.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca26284b74a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/marta-clarisse.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca3a2eb974a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/marta-clarisse.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca576bb374a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/jo.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca6c59056276-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/jo.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca7d7bd86276-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/tereza.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65cca989dc474a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/tereza.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65ccaaaff0e74a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/neuza.mp4",
+      "requested": "0-31",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65ccabe0ff074a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    },
+    {
+      "url": "https://perf-entrega-midia-e-casa.hipocampo.pages.dev/media/neuza.mp4",
+      "requested": "1048576-1048607",
+      "status": 403,
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "17",
+        "CF-Ray": "a65ccadf2d7174a9-GRU",
+        "Server": "envoy"
+      },
+      "bytesRead": 17
+    }
+  ],
+  "previewPlayback": {
+    "origin": "https://fa28def5.hipocampo.pages.dev",
+    "revision": "1f8577afbc8a1785d0a09196b0afd7dd301ae75c",
+    "seconds": {
+      "ioio": 12.031595,
+      "marta-clarisse": 12.041898,
+      "jo": 48,
+      "tereza": 12.126752,
+      "neuza": 12.010418
+    },
+    "source": "blob: in all five players"
+  }
+}

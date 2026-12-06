@@ -17,9 +17,9 @@
         if (fallback) fallback.hidden = true
         return
       }
-      const desktopSrc = matchMedia('(min-width: 769px)').matches && background.dataset.desktopSrc
-      if ((desktopSrc || !background.currentSrc) && !background.src) {
-        background.src = desktopSrc || background.querySelector('source').src
+      if (!background.currentSrc && !background.src) {
+        const selected = Array.from(background.querySelectorAll('source')).find(source => matchMedia(source.media).matches)
+        if (selected) background.src = selected.src
       }
       if (startOnMount) {
         if (!background.paused) {

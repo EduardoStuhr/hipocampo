@@ -18,11 +18,13 @@ cpSync(publicRoot, outputRoot, { recursive: true })
 // address the exact bytes, including both sides of the React/gallery cycle.
 const assetRoot = path.join(publicRoot, 'assets')
 const assetText = name => readFileSync(path.join(assetRoot, name), 'utf8')
+const hashedPaths = new Set()
 function writeVersionedAsset(name, contents = assetText(name)) {
   const hash = createHash('sha256').update(contents).digest('hex').slice(0, 12)
   const extension = path.extname(name)
   const versionedName = name.slice(0, -extension.length) + '-' + hash + extension
   writeFileSync(path.join(outputRoot, 'assets', versionedName), contents)
+  hashedPaths.add('/assets/' + versionedName)
   return versionedName
 }
 
@@ -78,5 +80,11 @@ for (const film of films) {
   mkdirSync(directory, { recursive: true })
   writeFileSync(path.join(directory, 'index.html'), renderFilm(film, filmAssets))
 }
+
+// Pages supports 100 header rules. Unlisted future files retain revalidation.
+const immutable = [...hashedPaths].sort().slice(0, 100)
+writeFileSync(path.join(outputRoot, '_headers'), immutable.map(url =>
+  url + '\n  Cache-Control: public, max-age=31536000, immutable\n'
+).join('\n'))
 
 console.log('Build estático criado em ' + outputRoot)
