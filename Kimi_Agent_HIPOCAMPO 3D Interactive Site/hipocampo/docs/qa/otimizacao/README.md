@@ -97,3 +97,31 @@ O arquivo range.json registra dois GETs idênticos com Range bytes=0-31 para Jo,
 ### Integração
 
 Ordem prevista: #69 → #70 → #71 → #72 → #73 → complementar. Após cada integração, conferir a base e o diff do próximo PR contra a nova ponta integrada, conferir ancestralidade e repetir CI e prévia. Com squash ou rebase, a identidade dos commits muda e a comparação deve ser feita também por conteúdo. A publicação depende de revisão e integração explícitas.
+
+## Homologação do PR #74
+
+O checkout anterior disponível correspondia ao trabalho de retorno do PR #58. A ponta remota do #74 era `ed088b7`. Não foram encontrados o patch experimental nem as cinco amostras que originaram 21,4 e 28,0 FPS. Não foi possível atribuir os 28 FPS a uma revisão. As medições abaixo são de uma nova comparação controlada. Todos os arquivos de mídia da ponta `ed088b7` foram preservados.
+
+Em `73c6559`, a chegada tardia da Instalação passou a registrar apenas as animações da seção no contexto GSAP existente. A Oficina mantém os triggers dos cartões. A montagem atualiza os limites da navegação no quadro seguinte e a observação de layout existente acompanha alterações reais na altura da página. O teste `scripts/test-editorial-mount.py` retarda a entrega do módulo, compara a identidade dos triggers já ativos e alterna a preferência de movimento reduzido.
+
+Em `50b34f6`, as letras aparecem desde a primeira pintura. A geometria individual é lida no primeiro movimento elegível e invalidada após fontes, resize ou saída da interação. Três aberturas frias por versão, em ordem alternada, deram mediana de **239,3 → 86,3 ms** na parte síncrona de inicialização da hero. Houve **1.128 → 0** leituras dos retângulos das letras em repouso. O teste separado exercitou o primeiro movimento no desktop, visibilidade sem movimento e rolagem por teclado. A visita mobile também registrou zero leituras em repouso. O intervalo instrumentado abrange JavaScript e layout. Ele não isola o tempo interno de recálculo de estilos.
+
+### Home e preparação da casa
+
+Mediana de cinco visitas frias por revisão, alternadas no mesmo executor. Chrome Headless Shell 151.0.7922.138 para Linux, SwiftShader, CPU 4×, 1366 × 768, DPR 1. Cada execução abriu um navegador novo. Os dois servidores locais usaram o algoritmo do `server.mjs` (Brotli, qualidade 5) sobre os arquivos de `dist`. O roteiro versionado foi idêntico nos dois lados. O patch exato do navegador e o servidor temporário da sessão interrompida não foram recuperados.
+
+| Indicador | #73 · 652958f | #74 · 50b34f6 |
+|---|---:|---:|
+| FPS médio de cada percurso, mediana | 26,6 | 27,3 |
+| Frame time p95 / p99 (ms) | 150,0 / 466,7 | 116,7 / 416,7 |
+| Maior tarefa (ms) | 569 | 545 |
+| Tarefas longas / bloqueio acumulado (ms) | 22 / 2.409 | 18 / 1.714 |
+| LCP (ms) / CLS do percurso | 4.168 / 0,0010 | 4.016 / 0 |
+| Heap JS ao final (bytes) | 11.179.264 | 10.037.884 |
+| Espera pela casa pronta (ms) | 3.716,6 | 3.320,7 |
+| Transferência inicial (bytes) / requisições | 2.302.241 / 110 | 1.461.129 / 109 |
+| Draw calls / triângulos no quadro amostrado | 32 / 39.508 | 32 / 23.372 |
+
+O bloqueio acumulado caiu 695 ms e o p95 caiu 33,3 ms. O FPS ainda ficou abaixo da meta de 30 neste renderizador por software. O contraste entre #73 e #74 inclui todas as mudanças da série após o #73. As cinco execuções por lado estão em [medicoes-pr74.json](medicoes-pr74.json), com SHAs completos, ordem, erros e valores sem arredondamento.
+
+Para reproduzir, faça o build de cada SHA com `npm run build`. Sirva os builds em portas distintas com a mesma configuração Brotli. Para medir apenas a Home com o servidor do projeto, copie `server.mjs` para uma pasta temporária por revisão, vincule `public` a `dist`, `index.html` a `dist/index.html` e `scripts` ao diretório de scripts da revisão. Execute `PORT=<porta> node server.mjs` nessa pasta. Para cada visita, rode `CPU=4 BASE_URL=<origem> OUTPUT=<amostra.json> CHROMIUM_PATH=<headless-shell> python tools/profile-gallery-and-house.py`. Para isolar a abertura, use `tools/profile-hero-startup.py` com `BEFORE_URL`, `BASE_URL`, `OUTPUT` e `CHROMIUM_PATH`.
