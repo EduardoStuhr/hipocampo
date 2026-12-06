@@ -99,7 +99,7 @@ def test_opening(browser, profile, index, fault=None):
 
 JOURNEYS = {
     "ioio": (["documento.jpg", "grupo.jpg", "carta.jpg"], 20),
-    "marta-clarisse": (["oratorio.webp", "livros.webp", "discos.webp", "retrato.webp", "cartas.webp"], 20),
+    "marta-clarisse": (["oratorio.webp", "livros-sem-bordas.webp", "discos.webp", "retrato.webp", "cartas.webp"], 20),
     "jo": (["camera.jpg", "bolsa.jpg", "porta-retrato.jpg", "criancas.jpg", "casal.png"], 20),
     "neuza": (["oculos.jpg", "caixa-musical.jpg", "cinzeiro.jpg", "retrato.jpg"], 20),
     "tereza": (["camera-artesanal.jpg", "caderno.jpg", "camera-antiga.jpg", "costura.jpg", "retrato.png"], 20),
