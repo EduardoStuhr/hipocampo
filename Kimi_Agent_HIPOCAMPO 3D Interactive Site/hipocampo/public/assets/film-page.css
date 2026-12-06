@@ -29,7 +29,6 @@ nav small { display: block; font-size: .85rem; }
   .opening .opening-motion { display: none; }
 }
 .opening h1 { position: absolute; left: max(4%, env(safe-area-inset-left)); top: max(2.8%, env(safe-area-inset-top)); margin: 0; color: #fff; max-width: 92%; font: 400 min(14vw, 21.6svh)/1.05 AquilineTwo, cursive; letter-spacing: -.045em; }
-.opening--ioio h1 { color: inherit; }
 .credits.immersive { display: block; padding: 0; }
 .spread { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); align-items: center; }
 .credit-copy { padding: 1rem; }
