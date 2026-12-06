@@ -30,6 +30,7 @@ jobs:
           python scripts/test-film-navigation.py
           python scripts/test-ioio-entry.py
           python scripts/test-gallery-boundary.py
+          python scripts/test-house-preparation.py
       - name: Registrar entrega HTTP dos vídeos na produção e na prévia do PR
         if: always()
         env:
