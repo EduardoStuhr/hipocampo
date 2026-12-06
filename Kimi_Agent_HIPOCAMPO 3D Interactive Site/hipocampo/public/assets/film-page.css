@@ -163,3 +163,19 @@ html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
   border: 1px solid currentColor;
   cursor: pointer;
 }
+
+/* Reserve the dock before deferred scripts run. The ordinary document remains
+   available when scripting is disabled. */
+@media (scripting: enabled) {
+  html:not(.curtain-ready) .stage { position: relative; height: 100vh; height: 100dvh; }
+  html:not(.curtain-ready) .aperture { height: 100%; overflow: auto; }
+  html:not(.curtain-ready) .slide:first-child { min-height: 100%; display: grid; align-content: center; }
+  html:not(.curtain-ready) .loop-exit { position: absolute; bottom: .6rem; left: 1rem; }
+}
+
+@media (max-width: 768px) {
+  /* Once docked, one-finger vertical travel belongs to the curtain. */
+  html:is([data-curtain-state="entering"], [data-curtain-state="loop"]) .aperture {
+    touch-action: pinch-zoom;
+  }
+}

@@ -329,7 +329,12 @@
         if (state === 'opening' && scrollY > 0 && inEntryRegion(scrollY) &&
             !document.activeElement.closest('#film-nav')) enter()
       }
-      syncLayout()
+      // A fling may finish before this deferred controller gets its first event.
+      // Adopt that position once, including an overshoot into the short footer.
+      measure()
+      paint()
+      if (state === 'opening' && scrollY > 0 && scrollY >= dock - frameHeight * .18 &&
+          !document.activeElement.closest('#film-nav') && !location.hash) enter()
       const sizes = new ResizeObserver(syncLayout)
       sizes.observe(opening)
       sizes.observe(aperture)

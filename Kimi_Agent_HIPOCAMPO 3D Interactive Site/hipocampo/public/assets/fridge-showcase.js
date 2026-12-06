@@ -1,3 +1,4 @@
+import { yieldScenePreparation } from './scene-preparation.js'
 import * as THREE from './vendor/three.module.min.js'
 
 // A small, isolated model. Render only on resize, visibility or door movement.
@@ -12,6 +13,9 @@ export function mountFridgeShowcase(figure) {
   figure.append(button)
   let renderer, scene, camera, model, resize, observer, texture, environment, frame = 0
   let aspect = 1, projectedBounds = null
+  const preparation = new AbortController()
+  const yieldWork = () => yieldScenePreparation(preparation.signal, { allowDuringScroll: true })
+  let ready = false
   const memoryItems = []
   let open = false, visible = false, angle = 0, target = 0, previous = 0, disposed = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -47,7 +51,7 @@ export function mountFridgeShowcase(figure) {
     frame = angle !== target ? requestAnimationFrame(paint) : 0
     if (!frame) previous = 0
   }
-  const request = () => { if (renderer && doors.length && !frame && visible && !document.hidden && !disposed) frame = requestAnimationFrame(() => { frame = 0; paint() }) }
+  const request = () => { if (ready && !frame && visible && !document.hidden && !disposed) frame = requestAnimationFrame(() => { frame = 0; paint() }) }
   const material = options => { const m = new THREE.MeshStandardMaterial(options); materials.add(m); return m }
   // A fine, deterministic enamel finish, not an extra photographic replacement.
   const grainData = new Uint8Array(96 * 96 * 4)
@@ -201,8 +205,8 @@ export function mountFridgeShowcase(figure) {
     button.setAttribute('aria-label', 'Geladeira antiga verde')
   }
   const build = async () => {
-    if (renderer || disposed) return
     try {
+      await yieldWork()
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25))
       renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -216,7 +220,9 @@ export function mountFridgeShowcase(figure) {
       camera = new THREE.OrthographicCamera(-1.5, 1.5, 2, -2, .1, 30)
       camera.position.set(2.5, 1.1, 7)
       camera.lookAt(0, 0, .35)
+      await yieldWork()
       makeEnvironment()
+      await yieldWork()
       scene.add(new THREE.HemisphereLight(0xe8efff, 0x716b52, .75))
       const light = new THREE.DirectionalLight(0xfff1d9, 3)
       light.position.set(-3, 5, 6); light.castShadow = true
@@ -245,6 +251,7 @@ export function mountFridgeShowcase(figure) {
       // Frost compartment: wire rack and its mounting points.
       for (let x = -.55; x <= .56; x += .11) rod(body, [[x, .89, -.3], [x, .89, .34]], .009, chrome)
       for (const z of [-.29, .33]) box(body, 1.22, .018, .018, chrome, 0, .89, z)
+      await yieldWork()
       // Glass shelves with polished front edges and individual supports.
       for (const y of [-.88, -.37, .14]) {
         rounded(body, 1.25, .022, .70, .006, glass, 0, y, .015)
@@ -266,6 +273,7 @@ export function mountFridgeShowcase(figure) {
       insideLight.position.set(.48, .28, .12); body.add(insideLight)
       for (const x of [-.57, .57]) rounded(body, .10, .13, .38, .02, dark, x, -1.55, -.1)
       for (const y of [-1.31, .53, 1.32]) mesh(body, new THREE.CylinderGeometry(.028, .028, .14, 12), chrome, -.76, y, .43)
+      await yieldWork()
       // Soft contact shadow fades to transparency instead of a clipped floor edge.
       const shadowData = new Uint8Array(64 * 64 * 4)
       for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
@@ -286,6 +294,7 @@ export function mountFridgeShowcase(figure) {
       const memoryArchive = await addMemoryArchive(body)
       if (disposed) return
       for (const [y, h, imageTop, imageHeight] of [[.97, 1, 20, 79], [-.51, 1.9, 99, 143]]) {
+        await yieldWork()
         const map = texture.clone()
         map.repeat.set(108 / 146, imageHeight / 248)
         map.offset.set(13 / 146, (248 - imageTop - imageHeight) / 248)
@@ -308,11 +317,15 @@ export function mountFridgeShowcase(figure) {
         const handleY = h > 1.5 ? .74 : -.35
         rod(hinge, [[.16, handleY, .11], [.21, handleY + .018, .19], [.57, handleY + .018, .19], [.62, handleY, .11]], .025, chrome)
       }
+      await yieldWork()
+      await renderer.compileAsync(scene, camera)
+      if (disposed) return
+      ready = true
       renderer.domElement.addEventListener('webglcontextlost', lost)
       resize = new ResizeObserver(setSize); resize.observe(button)
       figure.classList.add('is-3d-ready')
       setSize(); request()
-    } catch { fallback() }
+    } catch { if (!disposed) fallback() }
   }
   const click = () => {
     if (button.disabled) return
@@ -328,6 +341,7 @@ export function mountFridgeShowcase(figure) {
   const cleanup = event => {
     if (event?.persisted) { cancelAnimationFrame(frame); frame = 0; previous = 0; return }
     if (disposed) return
+    preparation.abort()
     disposed = true; delete figure.fridgeShowcase; cancelAnimationFrame(frame)
     observer?.disconnect(); resize?.disconnect()
     document.removeEventListener('visibilitychange', visibility)
@@ -341,9 +355,11 @@ export function mountFridgeShowcase(figure) {
   }
   observer = new IntersectionObserver(entries => {
     visible = entries.some(entry => entry.isIntersecting)
-    if (visible) { build(); request() } else { cancelAnimationFrame(frame); frame = 0; previous = 0 }
+    if (visible) { request() } else { cancelAnimationFrame(frame); frame = 0; previous = 0 }
   }, { rootMargin: '100px 0px' })
   observer.observe(figure)
+  // The page starts this module only when the photo is approaching.
+  build()
   button.addEventListener('click', click)
   document.addEventListener('visibilitychange', visibility)
   window.addEventListener('pagehide', cleanup)

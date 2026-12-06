@@ -10,19 +10,13 @@ function watchGallery(track, measure, sync) {
   let frame = 0
   let near = false
   let dirty = true
-  let trackTop = 0
-  let height = 0
   function render() {
     frame = 0
     if (dirty) {
       measure()
-      const bounds = track.getBoundingClientRect()
-      trackTop = scrollY + bounds.top
-      height = bounds.height
       dirty = false
     }
-    const top = trackTop - scrollY
-    sync({ top, bottom: top + height })
+    sync(track.getBoundingClientRect())
   }
   function schedule() {
     if (near && !document.hidden && !frame) frame = requestAnimationFrame(render)
@@ -32,14 +26,22 @@ function watchGallery(track, measure, sync) {
     else schedule()
   }
   function invalidate() { dirty = true; schedule() }
-  const visibility = new IntersectionObserver(([entry]) => {
+  const visibility = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1]
     near = entry.isIntersecting
     if (near) {
       window.addEventListener('scroll', schedule, { passive: true })
     } else window.removeEventListener('scroll', schedule)
     invalidate()
-    if (!near) render()
+    if (!near) sync({ top: entry.boundingClientRect.top, bottom: entry.boundingClientRect.bottom })
   }, { rootMargin: '100% 0px' })
+  // Programmatic return can cross the observer margin and land on the
+  // sticky stage in one frame. Measure after the anchor scroll is applied.
+  function onAlign() {
+    dirty = true
+    if (!frame) frame = requestAnimationFrame(render)
+  }
+  track.addEventListener('hipocampo:align-film', onAlign)
   visibility.observe(track)
   const sizes = new ResizeObserver(invalidate)
   for (const el of [document.body, track, track.previousElementSibling, ...track.querySelectorAll('.film-stage,.film-layer')]) sizes.observe(el)
@@ -47,9 +49,12 @@ function watchGallery(track, measure, sync) {
   window.addEventListener('resize', invalidate)
   document.addEventListener('visibilitychange', onVisibility)
   document.addEventListener('fullscreenchange', invalidate)
-  render()
+  // A gallery deep link can be the first painted content. Establish its hit
+  // targets synchronously instead of waiting for an intersection notification.
+  if (location.hash.startsWith('#galeria-') || history.state?.hipocampoReturnFilm) render()
   return () => {
     visibility.disconnect()
+    track.removeEventListener('hipocampo:align-film', onAlign)
     sizes.disconnect()
     ScrollTrigger.removeEventListener('refresh', invalidate)
     window.removeEventListener('scroll', schedule)
@@ -207,6 +212,10 @@ function animateFilms(track) {
       const delta = Math.round(offset / step) * step - offset
       if (Math.abs(delta) < 2) return
       const lenis = window.__hipocampoLenis
+      // Lenis can still have a destination beyond the sticky track while
+      // the last video is passing its centre. Leave that gesture to Lenis.
+      const intended = offset + ((lenis?.targetScroll ?? scrollY) - scrollY)
+      if (intended >= distance || intended <= 0) return
       const cursor = { y: scrollY }
       snap = gsap.to(cursor, {
         y: cursor.y + delta, duration: .25 + .18 * Math.abs(delta / step), ease: 'power2.out',
@@ -268,7 +277,8 @@ function animateFilms(track) {
           const x = depth * depth * (3 - 2 * depth) * 28
           layer.style.transform = `translate3d(${x}%, ${centers[i] - center}px, 0)`
         })
-        if (offset > 0 && offset < distance) queueSnap()
+        if (offset <= 0 || offset >= distance) interrupt()
+        else queueSnap()
         previousOffset = offset
       }
       // Keep the current film playing throughout its active interval, even during the handoff.

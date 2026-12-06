@@ -22,7 +22,7 @@ async def main():
   await go(.10);a=await captions();assert a[0]>.9 and a[1]<.01,a
   await p.screenshot(path=str(OUT/'house-caption-a.png'))
   await go(.275);a=await captions();assert a[0]<.01 and a[1]>.9,a
-  assert await p.locator('header').get_attribute('data-nav-theme')=='light'
+  assert await p.locator('#root > header').get_attribute('data-nav-theme')=='light'
   light=await p.locator('#casa').evaluate('(e)=>e.houseJourney.inspect().interior.entranceDaylight')
   assert not light['visible'] and light['opacity']==0,light
   assert (await p.locator('#casa').evaluate('(e)=>e.houseJourney.inspect().doorOpen'))==0
@@ -40,7 +40,7 @@ async def main():
   await go(.65);a=await captions();assert max(a)<.01,a
   state=await p.locator('#casa').evaluate('(e)=>e.houseJourney.inspect()')
   assert not state['interior']['entranceDaylight']['visible'],state
-  assert await p.locator('header').get_attribute('data-nav-theme')=='dark'
+  assert await p.locator('#root > header').get_attribute('data-nav-theme')=='dark'
   await p.screenshot(path=str(OUT/'house-room.png'))
   x=180 if MOBILE else 700
   await p.mouse.move(x,300);await p.mouse.down();await p.mouse.move(x+100,320,steps=5);await p.mouse.up()
