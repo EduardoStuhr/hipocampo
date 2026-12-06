@@ -133,9 +133,7 @@
 }
 
 html.hipocampo-on-page2 .hipocampo-scroll-progress-bar,
-html.hipocampo-on-page2 .hipocampo-editorial-cursor,
-html.hipocampo-transition-white .hipocampo-scroll-progress-bar,
-html.hipocampo-transition-white .hipocampo-editorial-cursor {
+html.hipocampo-transition-white .hipocampo-scroll-progress-bar {
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
