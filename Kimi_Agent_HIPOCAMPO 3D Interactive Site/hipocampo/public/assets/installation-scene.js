@@ -1167,15 +1167,13 @@ export async function createInstallationRoom(root, callbacks, { signal } = {}) {
       // Reuse the warmed renderer for one frame. Copy immediately, before WebGL
       // clears its drawing buffer; no permanent preserveDrawingBuffer overhead.
       for (const group of Object.values(groups)) if (group !== groups.future) group.visible = false
-      renderer.setPixelRatio(1)
-      renderer.setSize(1600, 1000, false)
+      renderer.setDrawingBufferSize(1600, 1000, 1)
       prepareShadowUpdates(true)
       renderer.render(scene, shotCamera)
       context.drawImage(canvas, 0, 0)
     } finally {
       for (const [group, wasVisible] of visibility) group.visible = wasVisible
-      renderer.setPixelRatio(ratio)
-      renderer.setSize(width, height, false)
+      renderer.setDrawingBufferSize(width, height, ratio)
       prepareShadowUpdates(true)
       renderer.render(scene, camera)
       overlayCameraReady = false

@@ -5,8 +5,10 @@ globalThis.window = { devicePixelRatio: 2 }
 function fixture(options) {
   const calls = []
   const renderer = {
-    setPixelRatio(ratio) { calls.push(ratio) },
-    setSize(w, h, style) { assert.equal(style, false); assert.ok(w > 0 && h > 0) },
+    setDrawingBufferSize(w, h, ratio) {
+      assert.ok(w > 0 && h > 0)
+      calls.push(ratio)
+    },
   }
   const budget = createRenderBudget(renderer, options)
   budget.resize(1366, 768)
@@ -21,6 +23,8 @@ function fixture(options) {
 }
 
 const sustained = fixture()
+sustained.budget.resize(1366, 768)
+assert.equal(sustained.calls.length, 1)
 sustained.tick(16.7, 60)
 sustained.tick(120)
 sustained.tick(16.7, 60)
