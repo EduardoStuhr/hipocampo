@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 rows = []
 nonce = time.time_ns()
 for origin in sys.argv[1:]:
-    for media in ("jo.mp4", "tereza.mp4", "ioio/abertura.mp4"):
+    for media in ("yolanda.mp4", "marta-clarisse.mp4", "jo.mp4", "tereza.mp4", "neuza.mp4", "ioio/abertura.mp4"):
         url = f"{origin.rstrip('/')}/media/{media}?range-qa={nonce}"
         for attempt in (1, 2):
             row = {"url": url, "attempt": attempt}
