@@ -46,7 +46,7 @@ export const films = [
     },
     documents: [
       { src: '/media/marta-clarisse/oratorio.webp', alt: 'Imagem religiosa em um oratório', width: 1600, height: 1149 },
-      { src: '/media/marta-clarisse/livros.webp', alt: 'Livros, óculos e xícara', width: 1600, height: 918 },
+      { src: '/media/marta-clarisse/livros.webp', alt: 'Três livros, óculos e xícara', width: 1600, height: 1046 },
       { src: '/media/marta-clarisse/discos.webp', alt: 'Capas de discos, incluindo uma de Cartola', width: 1600, height: 1215 },
       { src: '/media/marta-clarisse/retrato.webp', alt: 'Fotografia antiga de duas mulheres', width: 1119, height: 1600 },
       { src: '/media/marta-clarisse/cartas.webp', alt: 'Porta-retratos antigos e cartas manuscritas', width: 1600, height: 918 },
@@ -94,7 +94,7 @@ export const films = [
   },
   {
     id: 'neuza', slug: 'neuza', title: 'Neuza', width: 960, height: 720,
-    credits: workshopCredits('Guilherme Brandão', 'Guilherme Brandão', [
+    credits: workshopCredits('Heitor Lopes', 'Guilherme Brandão', [
       'Clara Loureiro', 'Gabriel Rafael', 'Gabi Cella', 'Giulia Miranda', 'Joao Siqueira', 'Nicolly Novais',
     ]),
     opening: {
