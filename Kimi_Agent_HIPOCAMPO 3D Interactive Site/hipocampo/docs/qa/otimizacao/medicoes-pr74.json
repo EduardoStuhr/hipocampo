@@ -1,0 +1,520 @@
+{
+  "browser": "Chrome Headless Shell 151.0.7922.138 linux64",
+  "viewport": [
+    1366,
+    768
+  ],
+  "dpr": 1,
+  "cpu": 4,
+  "renderer": "SwiftShader",
+  "server": "Node server.mjs Brotli quality 5, dist, loopback",
+  "order": [
+    "652958f1e9998268fe120b019226a675de4ca941",
+    "50b34f633e5f5fec2b1f5267fabf7b7dd228d622",
+    "50b34f633e5f5fec2b1f5267fabf7b7dd228d622",
+    "652958f1e9998268fe120b019226a675de4ca941",
+    "652958f1e9998268fe120b019226a675de4ca941",
+    "50b34f633e5f5fec2b1f5267fabf7b7dd228d622",
+    "50b34f633e5f5fec2b1f5267fabf7b7dd228d622",
+    "652958f1e9998268fe120b019226a675de4ca941",
+    "652958f1e9998268fe120b019226a675de4ca941",
+    "50b34f633e5f5fec2b1f5267fabf7b7dd228d622"
+  ],
+  "samples": {
+    "652958f1e9998268fe120b019226a675de4ca941": [
+      {
+        "bytes": 2302241,
+        "requests": 110,
+        "fps": 24.254409316397503,
+        "p95": 149.90000000000003,
+        "p99": 533.3,
+        "longTasks": 23,
+        "maxTaskMs": 702,
+        "blockingMs": 3239,
+        "houseWaitMs": 3809.600000000035,
+        "heapBytes": 14401372,
+        "jsSeconds": 2.051332,
+        "lcpMs": 4808,
+        "cls": 0.000988523317605024,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 2302241,
+        "requests": 110,
+        "fps": 27.198632717382313,
+        "p95": 166.69999999999982,
+        "p99": 399.9000000000001,
+        "longTasks": 22,
+        "maxTaskMs": 507,
+        "blockingMs": 2137,
+        "houseWaitMs": 3838.3000000000466,
+        "heapBytes": 10989756,
+        "jsSeconds": 1.550031,
+        "lcpMs": 4044,
+        "cls": 0.000988523317605024,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 2302241,
+        "requests": 110,
+        "fps": 26.30749132843822,
+        "p95": 166.5,
+        "p99": 450,
+        "longTasks": 24,
+        "maxTaskMs": 569,
+        "blockingMs": 2409,
+        "houseWaitMs": 3716.5999999999767,
+        "heapBytes": 11179264,
+        "jsSeconds": 1.955396,
+        "lcpMs": 4124,
+        "cls": 0.000988523317605024,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 2302241,
+        "requests": 110,
+        "fps": 26.557174969182796,
+        "p95": 150,
+        "p99": 499.9999999999991,
+        "longTasks": 19,
+        "maxTaskMs": 954,
+        "blockingMs": 2707,
+        "houseWaitMs": 3314.0999999999767,
+        "heapBytes": 12210760,
+        "jsSeconds": 2.18724,
+        "lcpMs": 4320,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 2302241,
+        "requests": 110,
+        "fps": 28.412100665517343,
+        "p95": 133.3000000000011,
+        "p99": 466.7,
+        "longTasks": 20,
+        "maxTaskMs": 326,
+        "blockingMs": 1528,
+        "houseWaitMs": 3297,
+        "heapBytes": 10415028,
+        "jsSeconds": 1.629235,
+        "lcpMs": 4168,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 39508,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      }
+    ],
+    "50b34f633e5f5fec2b1f5267fabf7b7dd228d622": [
+      {
+        "bytes": 1461129,
+        "requests": 109,
+        "fps": 27.67159240029668,
+        "p95": 116.60000000000036,
+        "p99": 416.6,
+        "longTasks": 17,
+        "maxTaskMs": 478,
+        "blockingMs": 1437,
+        "houseWaitMs": 3332.5,
+        "heapBytes": 10037884,
+        "jsSeconds": 1.528222,
+        "lcpMs": 4016,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461129,
+        "requests": 109,
+        "fps": 26.770054463214255,
+        "p95": 116.59999999999945,
+        "p99": 516.6999999999998,
+        "longTasks": 20,
+        "maxTaskMs": 735,
+        "blockingMs": 2168,
+        "houseWaitMs": 3320.7000000000116,
+        "heapBytes": 10535284,
+        "jsSeconds": 1.904171,
+        "lcpMs": 4140,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461129,
+        "requests": 109,
+        "fps": 27.628678009618877,
+        "p95": 116.70000000000005,
+        "p99": 383.4000000000001,
+        "longTasks": 17,
+        "maxTaskMs": 725,
+        "blockingMs": 1908,
+        "houseWaitMs": 3157,
+        "heapBytes": 12478384,
+        "jsSeconds": 1.84053,
+        "lcpMs": 4060,
+        "cls": 0.000988523317605024,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461129,
+        "requests": 109,
+        "fps": 27.15695988843627,
+        "p95": 149.89999999999964,
+        "p99": 433.2999999999993,
+        "longTasks": 20,
+        "maxTaskMs": 545,
+        "blockingMs": 1714,
+        "houseWaitMs": 3337.2999999999884,
+        "heapBytes": 9504820,
+        "jsSeconds": 1.382433,
+        "lcpMs": 4004,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461129,
+        "requests": 109,
+        "fps": 27.273966998499933,
+        "p95": 133.4000000000001,
+        "p99": 416.7000000000007,
+        "longTasks": 18,
+        "maxTaskMs": 399,
+        "blockingMs": 1292,
+        "houseWaitMs": 3223.5,
+        "heapBytes": 9864036,
+        "jsSeconds": 1.432712,
+        "lcpMs": 3972,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      }
+    ],
+    "1f8577afbc8a1785d0a09196b0afd7dd301ae75c": [
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 27.265179818106343,
+        "p95": 100,
+        "p99": 483.39999999999964,
+        "longTasks": 12,
+        "maxTaskMs": 647,
+        "blockingMs": 1973,
+        "houseWaitMs": 3436.1999999999534,
+        "heapBytes": 9795960,
+        "jsSeconds": 1.466579,
+        "lcpMs": 4332,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 27.628935030140656,
+        "p95": 116.70000000000073,
+        "p99": 433.29999999999995,
+        "longTasks": 22,
+        "maxTaskMs": 813,
+        "blockingMs": 2012,
+        "houseWaitMs": 3194.5,
+        "heapBytes": 10015840,
+        "jsSeconds": 1.906139,
+        "lcpMs": 4060,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 26.129875157263136,
+        "p95": 133.40000000000055,
+        "p99": 466.60000000000036,
+        "longTasks": 21,
+        "maxTaskMs": 602,
+        "blockingMs": 1917,
+        "houseWaitMs": 3331.5999999999767,
+        "heapBytes": 10750832,
+        "jsSeconds": 1.681772,
+        "lcpMs": 4064,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 27.981845455594446,
+        "p95": 150,
+        "p99": 500,
+        "longTasks": 19,
+        "maxTaskMs": 462,
+        "blockingMs": 1305,
+        "houseWaitMs": 3223.3000000000466,
+        "heapBytes": 9855900,
+        "jsSeconds": 1.67626,
+        "lcpMs": 3956,
+        "cls": 0,
+        "drawCalls": 31,
+        "triangles": 23360,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 26.932449020721496,
+        "p95": 150,
+        "p99": 450.1,
+        "longTasks": 20,
+        "maxTaskMs": 630,
+        "blockingMs": 1845,
+        "houseWaitMs": 3514.8000000000466,
+        "heapBytes": 12809708,
+        "jsSeconds": 1.3729,
+        "lcpMs": 4236,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      }
+    ]
+  },
+  "hero": {
+    "reference": "ed088b72cf8b72c41417ef4d45874d67e6e4f1f4",
+    "candidate": "50b34f633e5f5fec2b1f5267fabf7b7dd228d622",
+    "samples": [
+      {
+        "initMs": 289.70000000001164,
+        "letterReadsAtRest": 1128,
+        "visible": true,
+        "version": "reference"
+      },
+      {
+        "initMs": 86.30000000004657,
+        "letterReadsAtRest": 0,
+        "visible": true,
+        "version": "candidate"
+      },
+      {
+        "initMs": 65.5,
+        "letterReadsAtRest": 0,
+        "visible": true,
+        "version": "candidate"
+      },
+      {
+        "initMs": 165.59999999997672,
+        "letterReadsAtRest": 1128,
+        "visible": true,
+        "version": "reference"
+      },
+      {
+        "initMs": 239.29999999998836,
+        "letterReadsAtRest": 1128,
+        "visible": true,
+        "version": "reference"
+      },
+      {
+        "initMs": 90.30000000004657,
+        "letterReadsAtRest": 0,
+        "visible": true,
+        "version": "candidate"
+      },
+      {
+        "mobile": true,
+        "initMs": 155.09999999997672,
+        "letterReadsAtRest": 0,
+        "visible": true,
+        "version": "candidate"
+      }
+    ]
+  },
+  "finalBatch": {
+    "revision": "1f8577afbc8a1785d0a09196b0afd7dd301ae75c",
+    "runs": 5,
+    "order": "after the paired series, same host, script, browser and server"
+  }
+}

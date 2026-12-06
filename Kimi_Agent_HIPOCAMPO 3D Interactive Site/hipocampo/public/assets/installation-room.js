@@ -67,13 +67,18 @@ export default function Installation() {
       start()
     }, { rootMargin: `${Math.round(window.innerHeight * 3)}px 0px` })
     approach.observe(element)
-    return () => {
+    const dispose = () => {
+      if (disposed) return
       disposed = true
+      window.removeEventListener('pagehide', onPageHide)
       approach.disconnect()
       controller.abort()
       room.current?.dispose()
       room.current = null
     }
+    const onPageHide = event => { if (!event.persisted) dispose() }
+    window.addEventListener('pagehide', onPageHide)
+    return dispose
   }, [])
 
   React.useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url) }, [photo])
