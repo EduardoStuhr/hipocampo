@@ -100,7 +100,7 @@ Ordem prevista: #69 → #70 → #71 → #72 → #73 → complementar. Após cada
 
 ## Homologação do PR #74
 
-O checkout anterior disponível correspondia ao trabalho de retorno do PR #58. A ponta remota do #74 era `ed088b7`. Não foram encontrados o patch experimental nem as cinco amostras que originaram 21,4 e 28,0 FPS. Não foi possível atribuir os 28 FPS a uma revisão. As medições abaixo são de uma nova comparação controlada. Todos os arquivos de mídia da ponta `ed088b7` foram preservados.
+O checkout anterior disponível correspondia ao trabalho de retorno do PR #58. A ponta remota do #74 era `ed088b7`. Não foram encontrados o patch experimental nem as cinco amostras que originaram 21,4 e 28,0 FPS (p95 relatado de 150,1 e 100 ms). Não foi possível atribuir os 28 FPS a uma revisão. As medições abaixo são de uma nova comparação controlada. Todos os arquivos de mídia da ponta `ed088b7` foram preservados.
 
 Em `73c6559`, a chegada tardia da Instalação passou a registrar apenas as animações da seção no contexto GSAP existente. A Oficina mantém os triggers dos cartões. A montagem atualiza os limites da navegação no quadro seguinte e a observação de layout existente acompanha alterações reais na altura da página. O teste `scripts/test-editorial-mount.py` retarda a entrega do módulo, compara a identidade dos triggers já ativos e alterna a preferência de movimento reduzido.
 
@@ -108,20 +108,73 @@ Em `50b34f6`, as letras aparecem desde a primeira pintura. A geometria individua
 
 ### Home e preparação da casa
 
-Mediana de cinco visitas frias por revisão, alternadas no mesmo executor. Chrome Headless Shell 151.0.7922.138 para Linux, SwiftShader, CPU 4×, 1366 × 768, DPR 1. Cada execução abriu um navegador novo. Os dois servidores locais usaram o algoritmo do `server.mjs` (Brotli, qualidade 5) sobre os arquivos de `dist`. O roteiro versionado foi idêntico nos dois lados. O patch exato do navegador e o servidor temporário da sessão interrompida não foram recuperados.
+Mediana de cinco visitas frias por revisão no mesmo executor. As duas primeiras revisões foram alternadas. As cinco visitas finais ocorreram após a correção de descarte em `1f8577a`, com a mesma configuração. Chrome Headless Shell 151.0.7922.138 para Linux, SwiftShader, CPU 4×, 1366 × 768, DPR 1. Cada execução abriu um navegador novo. Os dois servidores locais usaram o algoritmo do `server.mjs` (Brotli, qualidade 5) sobre os arquivos de `dist`. O roteiro versionado foi idêntico nos dois lados. O patch exato do navegador e o servidor temporário da sessão interrompida não foram recuperados.
 
-| Indicador | #73 · 652958f | #74 · 50b34f6 |
-|---|---:|---:|
-| FPS médio de cada percurso, mediana | 26,6 | 27,3 |
-| Frame time p95 / p99 (ms) | 150,0 / 466,7 | 116,7 / 416,7 |
-| Maior tarefa (ms) | 569 | 545 |
-| Tarefas longas / bloqueio acumulado (ms) | 22 / 2.409 | 18 / 1.714 |
-| LCP (ms) / CLS do percurso | 4.168 / 0,0010 | 4.016 / 0 |
-| Heap JS ao final (bytes) | 11.179.264 | 10.037.884 |
-| Espera pela casa pronta (ms) | 3.716,6 | 3.320,7 |
-| Transferência inicial (bytes) / requisições | 2.302.241 / 110 | 1.461.129 / 109 |
-| Draw calls / triângulos no quadro amostrado | 32 / 39.508 | 32 / 23.372 |
+| Indicador | #73 · 652958f | #74 · 50b34f6 | #74 final · 1f8577a |
+|---|---:|---:|---:|
+| FPS médio de cada percurso, mediana | 26,6 | 27,3 | 27,3 |
+| Frame time p95 / p99 (ms) | 150,0 / 466,7 | 116,7 / 416,7 | 133,4 / 466,6 |
+| Maior tarefa (ms) | 569 | 545 | 630 |
+| Tarefas longas / bloqueio acumulado (ms) | 22 / 2.409 | 18 / 1.714 | 20 / 1.917 |
+| LCP (ms) / CLS do percurso | 4.168 / 0,0010 | 4.016 / 0 | 4.064 / 0 |
+| Heap JS ao final (bytes) | 11.179.264 | 10.037.884 | 10.015.840 |
+| Espera pela casa pronta (ms) | 3.716,6 | 3.320,7 | 3.331,6 |
+| Transferência inicial (bytes) / requisições | 2.302.241 / 110 | 1.461.129 / 109 | 1.461.203 / 109 |
+| Draw calls / triângulos no quadro amostrado | 32 / 39.508 | 32 / 23.372 | 32 / 23.372 |
 
-O bloqueio acumulado caiu 695 ms e o p95 caiu 33,3 ms. O FPS ainda ficou abaixo da meta de 30 neste renderizador por software. O contraste entre #73 e #74 inclui todas as mudanças da série após o #73. As cinco execuções por lado estão em [medicoes-pr74.json](medicoes-pr74.json), com SHAs completos, ordem, erros e valores sem arredondamento.
+Na revisão final, o bloqueio acumulado caiu 492 ms (20,4%) e o p95 caiu 16,6 ms frente ao #73. O p99 ficou praticamente igual e a mediana da maior tarefa subiu de 569 para 630 ms. Os cinco percursos finais variaram de 26,1 a 28,0 FPS. O FPS ainda ficou abaixo da meta de 30 neste renderizador por software. O contraste entre #73 e #74 inclui todas as mudanças da série após o #73. As cinco execuções por lado estão em [medicoes-pr74.json](medicoes-pr74.json), com SHAs completos, ordem, erros e valores sem arredondamento.
 
 Para reproduzir, faça o build de cada SHA com `npm run build`. Sirva os builds em portas distintas com a mesma configuração Brotli. Para medir apenas a Home com o servidor do projeto, copie `server.mjs` para uma pasta temporária por revisão, vincule `public` a `dist`, `index.html` a `dist/index.html` e `scripts` ao diretório de scripts da revisão. Execute `PORT=<porta> node server.mjs` nessa pasta. Para cada visita, rode `CPU=4 BASE_URL=<origem> OUTPUT=<amostra.json> CHROMIUM_PATH=<headless-shell> python tools/profile-gallery-and-house.py`. Para isolar a abertura, use `tools/profile-hero-startup.py` com `BEFORE_URL`, `BASE_URL`, `OUTPUT` e `CHROMIUM_PATH`.
+
+### Memória e descarte na revisão final
+
+Em `1f8577a`, um único contexto Chromium mobile (390 × 844, DPR 1) completou vinte voltas por fotofilme. Cada volta abriu o filme pelo link da Home e usou “Voltar à galeria”. As cem saídas foram definitivas nesse ensaio. Após coleta de lixo, a mediana de heap dos cinco retornos da primeira volta foi 6.715.408 bytes e a da última foi 6.713.520. Nas voltas 5, 10 e 15, foram 6.718.196, 6.759.416 e 6.741.776 bytes. Não houve crescimento contínuo do heap observado.
+
+| Recurso | Evidência |
+|---|---|
+| Listeners e DOM | CDP registrou 706–718 listeners, 3.377–3.390 nós e oito documentos após GC. Os contadores incluem instrumentação do navegador. |
+| Timelines e triggers | Sete timelines, 32–33 triggers e três a quatro canvases nos retornos. |
+| Vídeos e controles | Todos os vídeos do fotofilme estavam pausados no último listener de saída. Os controles da ficha já haviam sido desmontados nas cem saídas. |
+| Blob de Jo | Forçar um destino fora de `seekable` acionou o fallback real. Duas buscas compartilharam um único Blob de **15.398.578 bytes**. A URL foi revogada na saída definitiva. |
+| Casa e sala 3D | Na revisão anterior o contexto da sala ainda estava ativo no último listener da saída. Em `1f8577a`, ambos os contextos sinalizaram perda na saída definitiva e as duas APIs de cena foram removidas. Um par de eventos persistidos preservou a mesma sala. |
+| Texturas, geometrias, observadores e frames | Na sala preparada, foram excluídos os 908 buffers que haviam sido criados e 33 de 37 texturas antes da perda do contexto. Na casa foram 45 de 49 texturas. O ensaio registrou desconexões dos observadores de tamanho e interseção. Ao repousar, ambas as cenas reportaram zero frame pendente. A perda do contexto encerra os recursos WebGL remanescentes. |
+
+Os cem retornos cobrem descarte de documentos. O teste separado aproxima-se da casa e da sala, prepara os dois renderizadores e verifica a saída com WebGL ativo. O CI desktop também exige pelo menos um retorno nativo pelo bfcache. Os números de heap e os contadores WebGL não medem a VRAM nem o consumo total do processo.
+
+As amostras de cada retorno e os contadores das cenas antes e depois estão em [memoria-pr74.json](memoria-pr74.json). Para repetir, execute `tools/profile-film-returns.py` com `FILM_CYCLES=20` e `tools/probe-scene-disposal.py`, com o mesmo `BASE_URL`, `CHROMIUM_PATH` e um `OUTPUT` distinto por teste.
+
+### Reprodução e HTTP Range
+
+Na prévia imutável da revisão final de código, o navegador abriu os cinco fotofilmes. Após o primeiro gesto, o controle de posição levou Jo a 48 s e os demais a cerca de 12 s. Nos cinco, o elemento de vídeo reproduziu a partir de uma URL `blob:`. Em Jo, a ficha técnica e a imagem do trecho apareceram lado a lado, e o link de volta levou a `/#galeria-jo`. Na Home foram inspecionados a abertura azul, a tipografia, o menu e a entrada da galeria. [Prévia do código homologado](https://fa28def5.hipocampo.pages.dev/)
+
+| Origem e cliente | Resultado observado |
+|---|---|
+| Build local, cinco MP4 integrais | Dez GETs (início e deslocamento de 1 MiB) devolveram 206, 32 bytes e `Content-Range` correspondente. A busca nativa a 65% e 20% funcionou nos cinco, sem criar Blob. |
+| Prévia `044944d8`, curl pelo executor | Os dez GETs devolveram 200 e anunciaram o comprimento total do MP4. A sonda interrompeu a leitura após 33 bytes. Os arquivos de mídia são idênticos aos de `1f8577a`. |
+| Prévia e alias da branch, cliente Python | Resposta 403 neste caminho. O runner do GitHub também recebeu 403 ao sondar o alias da branch. Essas respostas não medem o suporte a intervalos para visitantes. |
+| Domínio oficial | O executor recebeu 503 para os cinco MP4. O runner do GitHub registrou falha de resolução de nome. O comportamento de Range no domínio oficial continua sem verificação. |
+
+O risco observado é baixar o filme inteiro para buscar um único trecho. Jo pode consumir 15,40 MB adicionais ao acionar o fallback. Os resultados não isolam a origem do HTTP 200 entre o cache, a configuração de entrega e os intermediários. O tipo de cliente e a origem alteraram a resposta. Dados por arquivo e cabeçalhos estão em [http-pr74.json](http-pr74.json).
+
+**Alternativa para aprovação.** Pilotar Jo com uma playlist HLS VOD e segmentos estáticos curtos no mesmo Pages. A busca passaria a solicitar o segmento correspondente por GET comum. O piloto deve medir bytes até o primeiro quadro após a busca, avaliar o player nativo em Safari e o suporte via Media Source em Chromium, conferir o áudio e preservar o MP4 de fallback. O piloto está fora deste PR e não requer a contratação de outro serviço.
+
+### Primeira visita e controles móveis
+
+O #68, integrado em `0d24602`, permanece a referência funcional para o primeiro gesto. O workflow exercita a primeira abertura dos cinco filmes, autoplay, gestos com recursos em trânsito, galeria e retorno. Também cobre desktop Chromium, Android emulado, Firefox e WebKit em macOS com perfil de iPhone. Não houve validação em aparelhos físicos.
+
+O teste de controles móveis chegou a acusar deslocamento de 663 px em `scrollY` enquanto a Instalação montava acima da galeria. No mesmo intervalo, o topo do player de Marta passou de 285,27 a 285,48 px na tela. O teste passou a medir a posição visível do player, com a mesma tolerância de 3 px. A primeira visita tem de chegar ao filme centralizado e reproduzindo sozinho antes de qualquer gesto no controle. Avanço e retrocesso continuam verificados pelo tempo real do vídeo. Um cenário independente retém o módulo da Instalação, pausa o filme, libera a montagem e toca no ponto da barra registrado antes da mudança. Ele confere o elemento sob o dedo e o tempo atingido. No ensaio geral, o toque usa coordenadas relativas à barra para evitar enviar um toque fora da viewport após a rolagem automática do navegador.
+
+### Ordem de revisão e integração
+
+A comparação local por `git merge-base --is-ancestor` confirmou cada base na história da ponta seguinte. O CI passou nas pontas de #69 a #73. Na tabela, a ponta do #74 identifica o código da aplicação sob teste. Os commits seguintes dessa branch registram testes e documentação.
+
+| PR | Branch | Base atual | Ponta de código verificada |
+|---|---|---|---|
+| #69 | `perf/fotofilmes-acesso` | `main` | `9d314b9` |
+| #70 | `perf/midia-seletiva` | `perf/fotofilmes-acesso` | `a98c4cc` |
+| #71 | `perf/webgl-adaptativo` | `perf/midia-seletiva` | `49a9d68` |
+| #72 | `perf/inicializacao-progressiva` | `perf/webgl-adaptativo` | `b7d5dd6` |
+| #73 | `perf/homologacao-hipocampo` | `perf/inicializacao-progressiva` | `652958f` |
+| #74 | `perf/entrega-midia-e-casa` | `perf/homologacao-hipocampo` | `1f8577a` |
+
+Integrar manualmente **#69 → #70 → #71 → #72 → #73 → #74**. Usar commits de merge preserva a ancestralidade verificada. Após cada integração em `main`, manter a branch integrada enquanto ainda houver um PR apontando para ela, mudar a base do próximo PR para `main` e conferir o diff incremental, o CI e a prévia antes de aprovar. Com squash ou rebase, comparar também por conteúdo e reaplicar apenas os commits exclusivos do próximo PR sobre a nova base. Manter as branches da série até terminar a revisão dos dependentes.

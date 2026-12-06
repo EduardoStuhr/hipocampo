@@ -314,6 +314,153 @@
         },
         "errors": []
       }
+    ],
+    "1f8577afbc8a1785d0a09196b0afd7dd301ae75c": [
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 27.265179818106343,
+        "p95": 100,
+        "p99": 483.39999999999964,
+        "longTasks": 12,
+        "maxTaskMs": 647,
+        "blockingMs": 1973,
+        "houseWaitMs": 3436.1999999999534,
+        "heapBytes": 9795960,
+        "jsSeconds": 1.466579,
+        "lcpMs": 4332,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 27.628935030140656,
+        "p95": 116.70000000000073,
+        "p99": 433.29999999999995,
+        "longTasks": 22,
+        "maxTaskMs": 813,
+        "blockingMs": 2012,
+        "houseWaitMs": 3194.5,
+        "heapBytes": 10015840,
+        "jsSeconds": 1.906139,
+        "lcpMs": 4060,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 26.129875157263136,
+        "p95": 133.40000000000055,
+        "p99": 466.60000000000036,
+        "longTasks": 21,
+        "maxTaskMs": 602,
+        "blockingMs": 1917,
+        "houseWaitMs": 3331.5999999999767,
+        "heapBytes": 10750832,
+        "jsSeconds": 1.681772,
+        "lcpMs": 4064,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 27.981845455594446,
+        "p95": 150,
+        "p99": 500,
+        "longTasks": 19,
+        "maxTaskMs": 462,
+        "blockingMs": 1305,
+        "houseWaitMs": 3223.3000000000466,
+        "heapBytes": 9855900,
+        "jsSeconds": 1.67626,
+        "lcpMs": 3956,
+        "cls": 0,
+        "drawCalls": 31,
+        "triangles": 23360,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      },
+      {
+        "bytes": 1461203,
+        "requests": 109,
+        "fps": 26.932449020721496,
+        "p95": 150,
+        "p99": 450.1,
+        "longTasks": 20,
+        "maxTaskMs": 630,
+        "blockingMs": 1845,
+        "houseWaitMs": 3514.8000000000466,
+        "heapBytes": 12809708,
+        "jsSeconds": 1.3729,
+        "lcpMs": 4236,
+        "cls": 0,
+        "drawCalls": 32,
+        "triangles": 23372,
+        "quality": {
+          "pixelRatio": 0.74,
+          "maximum": 1,
+          "adjustments": 1,
+          "quality": "balanced",
+          "levels": [
+            1,
+            0.7416198487095663,
+            0.55
+          ]
+        },
+        "errors": []
+      }
     ]
   },
   "hero": {
@@ -364,5 +511,10 @@
         "version": "candidate"
       }
     ]
+  },
+  "finalBatch": {
+    "revision": "1f8577afbc8a1785d0a09196b0afd7dd301ae75c",
+    "runs": 5,
+    "order": "after the paired series, same host, script, browser and server"
   }
 }
