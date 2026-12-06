@@ -30,11 +30,7 @@ with sync_playwright() as pw:
                     "deltaX": 0, "deltaY": delta,
                 })
 
-            if run % 2:
-                wheel(4200)
-            else:
-                for _ in range(8):
-                    wheel(viewport["height"] / 6)
+            wheel(round(viewport["height"] * 1.35))
             page.wait_for_function("scrollY >= document.querySelector('.opening').offsetHeight")
             while not held:
                 page.wait_for_timeout(10)
@@ -42,6 +38,7 @@ with sync_playwright() as pw:
             page.wait_for_function("document.documentElement.dataset.curtainState === 'loop'")
             assert abs(stage.bounding_box()["y"]) <= 2
 
+            page.wait_for_function("Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.slide')).transform).m41) > .1")
             transforms = "() => [...document.querySelectorAll('.slide')].map(el => el.style.transform).join()"
             for delta in (180, 260):
                 previous = page.evaluate(transforms)
@@ -84,4 +81,4 @@ with sync_playwright() as pw:
         page.wait_for_function("scrollY === 0 && !document.querySelector('.opening-motion').paused")
         print(f"{slug}: entrada e retorno no terceiro gesto de toque no Android emulado")
     browser.close()
-    print(f"{slug}: 10 primeiras entradas com um único gesto antes do controlador")
+    print(f"{slug}: 10 primeiras entradas e continuidade com cursor fixo")

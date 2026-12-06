@@ -223,6 +223,10 @@
         opening.focus({ preventScroll: true })
         align(() => 0, 'leaving', 'opening')
       }
+      function enterFromDocument(position) {
+        enter()
+        if (!mobile) turn(Math.min(stride * .22, Math.max(16, position - dock)))
+      }
       function inEntryRegion(position) {
         return position >= dock - frameHeight * .18 && position < dock + frameHeight * .5
       }
@@ -324,10 +328,7 @@
           return
         }
         if (state === 'opening' && down && (inEntryRegion(position) ||
-            (lastPosition < dock && position >= dock))) {
-          enter()
-          if (!mobile) turn(Math.min(stride * .22, Math.max(16, position - dock)))
-        }
+            (lastPosition < dock && position >= dock))) enterFromDocument(position)
         // A scrollbar drag, keyboard navigation or native fling may leave
         // the dock. Yield to it instead of fighting each scroll event.
         if (state === 'loop' && Math.abs(position - dock) > 2) {
@@ -348,7 +349,7 @@
       measure()
       paint()
       if (state === 'opening' && scrollY > 0 && scrollY >= dock - frameHeight * .18 &&
-          !document.activeElement.closest('#film-nav') && !location.hash) enter()
+          !document.activeElement.closest('#film-nav') && !location.hash) enterFromDocument(scrollY)
       const sizes = new ResizeObserver(syncLayout)
       sizes.observe(opening)
       sizes.observe(aperture)
