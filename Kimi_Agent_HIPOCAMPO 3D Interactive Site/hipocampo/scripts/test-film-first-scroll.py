@@ -31,5 +31,33 @@ with sync_playwright() as pw:
             page.wait_for_function("!document.querySelectorAll('.slide')[1].inert")
         finally:
             context.close()
+    with browser.new_context(**pw.devices["Pixel 7"]) as mobile:
+        page = mobile.new_page()
+        page.goto(f"{base}/fotofilmes/{slug}/", wait_until="domcontentloaded")
+        page.wait_for_selector(".curtain-ready", state="attached")
+        session = mobile.new_cdp_session(page)
+
+        def swipe(start, end):
+            for step in range(12):
+                session.send("Input.dispatchTouchEvent", {
+                    "type": "touchStart" if step == 0 else "touchMove",
+                    "touchPoints": [{"x": 70, "y": start + (end - start) * step / 11}],
+                })
+                page.wait_for_timeout(22)
+            session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+        docked = "document.documentElement.dataset.curtainState === 'loop'"
+        for _ in range(6):
+            if page.evaluate(docked):
+                break
+            swipe(page.viewport_size["height"] * .82, page.viewport_size["height"] * .25)
+            page.wait_for_timeout(450)
+        page.wait_for_function(docked)
+        for _ in range(2):
+            swipe(45, 320)
+            assert page.evaluate(docked), "saída antes do terceiro gesto"
+        swipe(45, 320)
+        page.wait_for_function("scrollY === 0 && !document.querySelector('.opening-motion').paused")
+        print(f"{slug}: entrada e retorno no terceiro gesto de toque no Android emulado")
     browser.close()
     print(f"{slug}: 10 primeiras entradas com um único gesto antes do controlador")
