@@ -65,6 +65,12 @@ function watchGallery(track, measure, sync) {
   }
 }
 
+export function filmEntryOffset(video) {
+  const layer = video.parentElement
+  if (!layer.parentElement.classList.contains('film-entry')) return 0
+  return parseFloat(getComputedStyle(layer).translate.split(' ')[1]) || 0
+}
+
 // Observe the stationary article. Moving its contents cannot change the
 // intersection, including when a gesture reverses mid-transition.
 function watchFilmEntrances(panels) {
@@ -181,8 +187,7 @@ function animateFilms(track) {
         frames = videos.map(video => {
           const rect = video.getBoundingClientRect()
           // Read the transient translation only when refreshing cached geometry.
-          const translate = phoneMotion ? getComputedStyle(video.parentElement).translate : 'none'
-          const offset = parseFloat(translate.split(' ')[1]) || 0
+          const offset = filmEntryOffset(video)
           return { video, top: rect.top - top - offset, height: rect.height }
         })
       }, bounds => {
