@@ -209,7 +209,7 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
 }
 
 @media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
-  #fotofilmes .film-entry:not(:focus-within) > :is(.film-caption, .film-layer) {
-    translate: var(--film-entry-translate, none);
+  #fotofilmes .film-entry:focus-within > :is(.film-caption, .film-layer) {
+    translate: none !important;
   }
 }

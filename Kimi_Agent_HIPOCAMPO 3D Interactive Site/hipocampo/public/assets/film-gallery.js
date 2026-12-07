@@ -73,7 +73,7 @@ export function filmEntryOffset(video) {
 
 // Measure stationary articles only when the gallery invalidates its layout.
 function mobileFilmEntrances(panels) {
-  const entries = panels.map(panel => ({ panel, side: 0, offset: 0 }))
+  const entries = panels.map(panel => ({ panel, layers: Array.from(panel.children), side: 0, offset: 0 }))
   let previousTop
 
   function measure(trackTop) {
@@ -109,8 +109,8 @@ function mobileFilmEntrances(panels) {
         }
       }
       if (entry.offset !== offset) {
-        if (offset) entry.panel.style.setProperty('--film-entry-translate', '0 ' + offset + 'px')
-        else entry.panel.style.removeProperty('--film-entry-translate')
+        const translate = offset ? '0 ' + offset + 'px' : ''
+        for (const layer of entry.layers) layer.style.translate = translate
         entry.offset = offset
       }
     }
@@ -119,9 +119,9 @@ function mobileFilmEntrances(panels) {
 
   for (const panel of panels) panel.classList.add('film-entry')
   function stop() {
-    for (const panel of panels) {
+    for (const { panel, layers } of entries) {
       panel.classList.remove('film-entry')
-      panel.style.removeProperty('--film-entry-translate')
+      for (const layer of layers) layer.style.removeProperty('translate')
     }
   }
   return { measure, sync, stop }
