@@ -61,3 +61,29 @@
 .team-bottom-brand { display: inline-block; font: 400 clamp(2.5rem, 4vw, 4rem)/1.5 "AquilineTwo", Georgia, serif; padding-block: .25em; }
 
 @media (max-width: 767px) { #informacoes.team-finale .team-finale-bottom > a { margin-top: 1.5rem; } }
+
+.team-signature-baseline { position: relative; display: inline-block; width: 0; height: 0; }
+.team-bottom-brand svg { position: absolute; top: 0; left: 0; width: 1em; height: 1em; overflow: visible; display: inline; vertical-align: baseline; pointer-events: none; visibility: hidden; }
+.team-bottom-brand text { font: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .signature-pending .team-bottom-brand, .signature-pending .team-bottom-brand + span { opacity: 0; }
+  .signature-writing .team-bottom-brand svg { animation: signature-overlay 2s step-end; }
+  .signature-writing .team-signature-label { animation: signature-label 2s step-end; }
+  .signature-writing tspan {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: .014em;
+    stroke-dasharray: 6em;
+    animation: signature-ink .8s ease-out backwards;
+    animation-delay: calc(var(--letter) * .14s);
+  }
+  .signature-writing .team-bottom-brand + span { animation: signature-caption 1s .55s ease-out backwards; }
+}
+@keyframes signature-ink {
+  from { stroke-dashoffset: 6em; fill-opacity: 0; }
+  65% { fill-opacity: 0; }
+  to { stroke-dashoffset: 0; fill-opacity: 1; }
+}
+@keyframes signature-overlay { from { visibility: visible; } to { visibility: hidden; } }
+@keyframes signature-label { from { opacity: 0; } to { opacity: 1; } }
+@keyframes signature-caption { from { opacity: 0; } to { opacity: 1; } }

@@ -49,7 +49,7 @@ export const films = [
       { src: '/media/marta-clarisse/livros-sem-bordas.webp', alt: 'Três livros, óculos e xícara', width: 1600, height: 1046 },
       { src: '/media/marta-clarisse/discos.webp', small: '/media/marta-clarisse/discos-800.webp', smallWidth: 800, alt: 'Capas de discos, incluindo uma de Cartola', width: 1600, height: 1215 },
       { src: '/media/marta-clarisse/retrato.webp', small: '/media/marta-clarisse/retrato-800.webp', smallWidth: 800, alt: 'Fotografia antiga de duas mulheres', width: 1119, height: 1600 },
-      { src: '/media/marta-clarisse/cartas.webp', small: '/media/marta-clarisse/cartas-800.webp', smallWidth: 800, alt: 'Porta-retratos antigos e cartas manuscritas', width: 1600, height: 918 },
+      { src: '/media/marta-clarisse/caneca.webp', small: '/media/marta-clarisse/caneca-800.webp', smallWidth: 800, alt: 'Caneca azul com uma representação arquitetônica ao lado de flores', width: 1600, height: 1157 },
     ],
     video: '/media/marta-clarisse.mp4', poster: '/media/marta-clarisse-capa.webp',
   },
