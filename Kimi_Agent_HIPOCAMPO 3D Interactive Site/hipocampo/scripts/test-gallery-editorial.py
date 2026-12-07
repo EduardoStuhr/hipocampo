@@ -58,14 +58,29 @@ def visit(browser, url, width, changed, reduced=False):
             assert all(not shift for shift in shifts)
         if changed:
             page.screenshot(path=str(OUT / f"{ENGINE}-{profile}-galeria.png"))
-            # Use the site's own scrolling controller also when leaving the pinned
-            # desktop gallery, so a pending smooth-scroll target cannot undo the jump.
-            page.locator(".team-bottom-brand").evaluate("""e => window.__hipocampoLenis.scrollTo(
-                e, {offset: -innerHeight / 2, immediate: true, force: true})""")
-            page.wait_for_function("""() => {
-                const r = document.querySelector('.team-bottom-brand').getBoundingClientRect()
-                return r.top < innerHeight && r.bottom > 0
-            }""")
+            # A real navigation gesture releases the gallery deep-link anchor.
+            # Programmatic scrollTo alone doesn't express that intent to the page.
+            page.keyboard.press("End")
+            brand = page.locator(".team-bottom-brand")
+            if profile == "mobile":
+                brand.evaluate("e=>window.__hipocampoLenis.scrollTo(e, {offset:-innerHeight/2, immediate:true, force:true})")
+            else:
+                page.mouse.move(24, 400)
+                for _ in range(6):
+                    bounds = brand.bounding_box()
+                    if 0 <= bounds["y"] < 820:
+                        break
+                    page.mouse.wheel(0, round(bounds["y"] - 400))
+                    page.evaluate("""async () => {
+                        for (let frame=0; frame<45; frame++) {
+                            await new Promise(requestAnimationFrame)
+                            const y = document.querySelector('.team-bottom-brand').getBoundingClientRect().top
+                            if (y >= 0 && y < innerHeight) break
+                        }
+                    }""")
+            assert page.locator(".team-bottom-brand").evaluate(
+                "e => e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().bottom > 0"
+            ), page.locator(".team-bottom-brand").bounding_box()
             page.wait_for_selector(".signature-writing", state="attached")
             brand = page.locator(".team-bottom-brand")
             assert brand.locator("tspan").all_text_contents() == list("Hipocampo")
