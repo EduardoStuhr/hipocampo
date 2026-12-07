@@ -1,3 +1,4 @@
+import { filmEntryOffset } from './film-gallery.js'
 import { prepareClientNavigation } from './client-editorial.js?v=fotofilme-1'
 import { n as gsap, t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 import Lenis from './vendor/lenis.mjs'
@@ -369,7 +370,8 @@ function initializeHeroMotion() {
   function anchorPosition(target) {
     const player = target.matches('.film-spread') && target.querySelector('video')
     const bounds = (player || target).getBoundingClientRect()
-    return scrollY + bounds.top + (player ? (bounds.height - innerHeight) / 2 : 0)
+    // The mobile reveal moves the player visually before and during entry.
+    return scrollY + bounds.top + (player ? (bounds.height - innerHeight) / 2 - filmEntryOffset(player) : 0)
   }
 
   function takeFilmReturn() {
@@ -455,7 +457,11 @@ function initializeHeroMotion() {
 
   const onHashChange = () => scrollToHash(window.location.hash)
 
-  const clearAnchorLock = () => {
+  const clearAnchorLock = event => {
+    // Tapping mobile playback controls does not leave the film opened by its anchor.
+    // Keep its alignment while upstream sections finish mounting.
+    if (filmHash && (event?.type === 'pointerdown' || event?.type === 'touchstart') &&
+        event.target.closest?.('.film-entry .film-controls :is(button, input)')) return
     cancelAnimationFrame(filmFrame)
     filmFrame = 0
     alignedPosition = null
