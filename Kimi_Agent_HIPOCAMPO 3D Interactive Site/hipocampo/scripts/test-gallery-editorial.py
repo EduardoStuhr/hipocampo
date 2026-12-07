@@ -58,7 +58,14 @@ def visit(browser, url, width, changed, reduced=False):
             assert all(not shift for shift in shifts)
         if changed:
             page.screenshot(path=str(OUT / f"{ENGINE}-{profile}-galeria.png"))
-            page.locator(".team-bottom-brand").evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+            # Use the site's own scrolling controller also when leaving the pinned
+            # desktop gallery, so a pending smooth-scroll target cannot undo the jump.
+            page.locator(".team-bottom-brand").evaluate("""e => window.__hipocampoLenis.scrollTo(
+                e, {offset: -innerHeight / 2, immediate: true, force: true})""")
+            page.wait_for_function("""() => {
+                const r = document.querySelector('.team-bottom-brand').getBoundingClientRect()
+                return r.top < innerHeight && r.bottom > 0
+            }""")
             page.wait_for_selector(".signature-writing", state="attached")
             brand = page.locator(".team-bottom-brand")
             assert brand.locator("tspan").all_text_contents() == list("Hipocampo")
