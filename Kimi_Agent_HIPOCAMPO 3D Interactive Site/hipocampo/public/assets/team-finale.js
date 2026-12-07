@@ -20,7 +20,10 @@ function prepareSignature(brand) {
     word.append(glyph)
   }
   svg.append(word)
-  brand.replaceChildren(svg, label)
+  const baseline = document.createElement('span')
+  baseline.className = 'team-signature-baseline'
+  baseline.append(svg)
+  brand.replaceChildren(baseline, label)
 }
 
 function mount() {

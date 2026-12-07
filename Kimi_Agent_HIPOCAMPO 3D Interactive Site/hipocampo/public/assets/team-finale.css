@@ -62,7 +62,8 @@
 
 @media (max-width: 767px) { #informacoes.team-finale .team-finale-bottom > a { margin-top: 1.5rem; } }
 
-.team-bottom-brand svg { width: 0; height: 0; overflow: visible; display: inline; vertical-align: baseline; pointer-events: none; visibility: hidden; }
+.team-signature-baseline { position: relative; display: inline-block; width: 0; height: 0; }
+.team-bottom-brand svg { position: absolute; top: 0; left: 0; width: 1em; height: 1em; overflow: visible; display: inline; vertical-align: baseline; pointer-events: none; visibility: hidden; }
 .team-bottom-brand text { font: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .signature-pending .team-bottom-brand, .signature-pending .team-bottom-brand + span { opacity: 0; }

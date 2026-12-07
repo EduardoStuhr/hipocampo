@@ -15,6 +15,8 @@ jobs:
         working-directory: Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - run: npm run build
       - run: python -m pip install playwright rangehttpserver==1.4.0
       - name: Navegar no build com o Chrome completo e registrar o bfcache
@@ -26,6 +28,10 @@ jobs:
         run: |
           (cd dist && python -m RangeHTTPServer 4173) > /tmp/hipocampo-server.log 2>&1 &
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
+          git worktree add --detach /tmp/hipocampo-base HEAD^1
+          (cd "/tmp/hipocampo-base/Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo" && npm run build && cd dist && python -m RangeHTTPServer 4174) > /tmp/hipocampo-base.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4174/ -o /dev/null
+          BASELINE_URL=http://127.0.0.1:4174 python scripts/test-gallery-editorial.py
           python scripts/test-editorial-mount.py
           python scripts/test-film-navigation.py
           python scripts/test-ioio-entry.py
@@ -105,6 +111,7 @@ jobs:
         run: |
           (cd dist && python -m RangeHTTPServer 4173) > /tmp/hipocampo-mobile.log 2>&1 &
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
+          if [ "$TEST_ENGINE" = webkit ]; then python scripts/test-gallery-editorial.py; fi
           if [ "$TEST_PROFILE" != desktop ]; then python scripts/test-film-controls.py; fi
           if [ "$TEST_ENGINE" != chromium ]; then
             python scripts/test-film-opening.py
@@ -113,3 +120,9 @@ jobs:
             FILM_SLUG=ioio python scripts/test-film-opening.py
             FILM_SLUG=jo python scripts/test-film-opening.py
           fi
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'webkit'
+        with:
+          name: editorial-webkit
+          path: Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo/artifacts/retorno/editorial/
