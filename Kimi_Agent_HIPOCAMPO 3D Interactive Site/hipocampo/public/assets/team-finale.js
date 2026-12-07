@@ -2,6 +2,27 @@ import { requestLayoutRefresh } from './layout-refresh.js'
 import { TEAM } from './team-members.js?v=editorial-copy-1'
 import { t as ScrollTrigger } from './index-BXEErpTi.js?v=fotofilme-1'
 
+// Render the same Aquiline glyphs at the inline text baseline while the ink forms.
+// The text underneath reserves its original width, including at mobile breakpoints.
+function prepareSignature(brand) {
+  const label = document.createElement('span')
+  label.className = 'team-signature-label'
+  label.textContent = brand.textContent
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+  const word = document.createElementNS(ns, 'text')
+  for (const [index, letter] of Array.from(label.textContent).entries()) {
+    const glyph = document.createElementNS(ns, 'tspan')
+    glyph.textContent = letter
+    glyph.style.setProperty('--letter', index)
+    word.append(glyph)
+  }
+  svg.append(word)
+  brand.replaceChildren(svg, label)
+}
+
 function mount() {
   const section = document.querySelector('#informacoes')
   if (!section || document.documentElement.dataset.editorialMotionReady !== 'true') return false
@@ -79,13 +100,25 @@ function mount() {
   bottom.innerHTML = '<p><span class="team-bottom-brand">Hipocampo</span><span>uma história em construção.</span></p><a href="https://www.instagram.com/hipocampo.oficina/" target="_blank" rel="noopener noreferrer">@hipocampo.oficina</a>'
   section.append(header, intro, grid, bottom)
 
+  const signature = bottom.querySelector('.team-bottom-brand')
+  prepareSignature(signature)
+  bottom.classList.add('signature-pending')
+
   // Each row enters when reached. Only visible portraits keep floating.
   const observer = new IntersectionObserver(entries => {
     entries.forEach(({ target, isIntersecting }) => {
+      if (target === signature) {
+        if (isIntersecting) {
+          bottom.classList.replace('signature-pending', 'signature-writing')
+          observer.unobserve(signature)
+        }
+        return
+      }
       target.classList.toggle('team-in-view', isIntersecting && !document.hidden)
       if (isIntersecting) target.classList.add('team-revealed')
     })
   }, { threshold: .08 })
+  observer.observe(signature)
   grid.querySelectorAll('.team-credit').forEach(item => observer.observe(item))
   const visibility = () => {
     if (document.hidden) grid.querySelectorAll('.team-in-view').forEach(item => item.classList.remove('team-in-view'))

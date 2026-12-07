@@ -154,12 +154,16 @@ function animateFilms(track) {
     if (!context.conditions.scrubbed) {
       // Without the pinned stage, pick the visible film closest to the viewport center.
       let frames = []
+      const offsets = new WeakMap()
       const stopWatching = watchGallery(track, () => {
         measureHeader()
         const top = track.getBoundingClientRect().top
         frames = videos.map((video, i) => {
           const rect = video.getBoundingClientRect()
-          return { video, panel: panels[i], panelTop: panels[i].getBoundingClientRect().top - top, top: rect.top - top, height: rect.height }
+          // Layout offsets exclude the visual entrance translation on the panel.
+          const panel = panels[i]
+          const offset = offsets.get(panel) || 0
+          return { video, panel, panelTop: panel.getBoundingClientRect().top - top - offset, top: rect.top - top - offset, height: rect.height }
         })
       }, bounds => {
         updateHeader(bounds)
@@ -171,6 +175,9 @@ function animateFilms(track) {
           if (context.conditions.phoneMotion) {
             const progress = gsap.utils.clamp(0, 1, (innerHeight - bounds.top - frame.panelTop) / (.35 * innerHeight))
             if (progress !== frame.progress) {
+              const offset = 30 * (1 - progress) ** 2
+              offsets.set(frame.panel, offset)
+              frame.panel.style.translate = offset ? `0 ${offset}px` : ''
               frame.panel.style.opacity = .78 + .22 * progress
               frame.progress = progress
             }
@@ -186,7 +193,10 @@ function animateFilms(track) {
       })
       return () => {
         stopWatching()
-        panels.forEach(panel => panel.style.removeProperty('opacity'))
+        panels.forEach(panel => {
+          panel.style.removeProperty('opacity')
+          panel.style.removeProperty('translate')
+        })
         selectVideo(null)
       }
     }
