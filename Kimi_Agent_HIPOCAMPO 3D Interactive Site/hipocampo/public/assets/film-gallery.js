@@ -71,23 +71,60 @@ export function filmEntryOffset(video) {
   return parseFloat(getComputedStyle(layer).translate.split(' ')[1]) || 0
 }
 
-// Observe the stationary article. Moving its contents cannot change the
-// intersection, including when a gesture reverses mid-transition.
-function watchFilmEntrances(panels) {
-  const observer = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      target.classList.toggle('film-entry-ready', !isIntersecting)
-    }
-  }, { rootMargin: '30px 0px 0px' })
+// Measure stationary articles only when the gallery invalidates its layout.
+function mobileFilmEntrances(panels) {
+  const entries = panels.map(panel => ({ panel, layers: Array.from(panel.children), side: 0, offset: 0 }))
+  let previousTop
 
-  for (const panel of panels) {
-    panel.classList.add('film-entry')
-    observer.observe(panel)
+  function measure(trackTop) {
+    for (const entry of entries) {
+      const rect = entry.panel.getBoundingClientRect()
+      entry.top = rect.top - trackTop
+      entry.height = rect.height
+    }
   }
-  return () => {
-    observer.disconnect()
-    for (const panel of panels) panel.classList.remove('film-entry', 'film-entry-ready')
+
+  function sync(trackTop, viewport) {
+    if (!entries.length || entries[0].top === undefined) return
+    for (const entry of entries) {
+      const top = trackTop + entry.top
+      const bottom = top + entry.height
+      let offset = 0
+      if (top >= viewport || bottom <= 0) {
+        // Arm the next entry only beyond an edge, including jumps over a card.
+        entry.side = top >= viewport ? 1 : -1
+        offset = entry.side * 48
+      } else {
+        if (previousTop === undefined) {
+          entry.side = top > 0 ? 1 : bottom < viewport ? -1 : 0
+        }
+        const movedOut = (trackTop - previousTop) * entry.side > 0
+        if (movedOut) entry.side = 0
+        if (entry.side) {
+          const depth = entry.side > 0 ? viewport - top : bottom
+          const travel = Math.min(viewport * .24, entry.height / 2)
+          const remaining = Math.max(0, 1 - depth / travel)
+          offset = Math.round(entry.side * 48 * remaining)
+          if (!offset) entry.side = 0
+        }
+      }
+      if (entry.offset !== offset) {
+        const translate = offset ? '0 ' + offset + 'px' : ''
+        for (const layer of entry.layers) layer.style.translate = translate
+        entry.offset = offset
+      }
+    }
+    previousTop = trackTop
   }
+
+  for (const panel of panels) panel.classList.add('film-entry')
+  function stop() {
+    for (const { panel, layers } of entries) {
+      panel.classList.remove('film-entry')
+      for (const layer of layers) layer.style.removeProperty('translate')
+    }
+  }
+  return { measure, sync, stop }
 }
 
 // The track supplies scroll distance. Its sticky stage contains one persistent player per film.
@@ -180,10 +217,11 @@ function animateFilms(track) {
       // Without the pinned stage, pick the visible film closest to the viewport center.
       let frames = []
       const phoneMotion = context.conditions.phoneMotion
-      const stopEntrances = phoneMotion ? watchFilmEntrances(panels) : null
+      const entrances = phoneMotion ? mobileFilmEntrances(panels) : null
       const stopWatching = watchGallery(track, () => {
         measureHeader()
         const top = track.getBoundingClientRect().top
+        entrances?.measure(top)
         frames = videos.map(video => {
           const rect = video.getBoundingClientRect()
           // Read the transient translation only when refreshing cached geometry.
@@ -192,6 +230,7 @@ function animateFilms(track) {
         })
       }, bounds => {
         updateHeader(bounds)
+        entrances?.sync(bounds.top, innerHeight)
         const center = window.innerHeight / 2
         let nearest = null
         let shortest = Infinity
@@ -208,7 +247,7 @@ function animateFilms(track) {
       })
       return () => {
         stopWatching()
-        stopEntrances?.()
+        entrances?.stop()
         selectVideo(null)
       }
     }

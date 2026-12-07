@@ -209,13 +209,7 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
 }
 
 @media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .film-entry:not(:focus-within) > :is(.film-caption, .film-layer) {
-    transition: translate .4s cubic-bezier(.2, .75, .3, 1), opacity .35s ease-out;
-  }
-  .film-entry.film-entry-ready:not(:focus-within) > :is(.film-caption, .film-layer) {
-    /* Instant reset outside the viewport. Keep this distance in sync with the observer margin. */
-    translate: 0 30px;
-    opacity: 0;
-    transition: none;
+  #fotofilmes .film-entry:focus-within > :is(.film-caption, .film-layer) {
+    translate: none !important;
   }
 }

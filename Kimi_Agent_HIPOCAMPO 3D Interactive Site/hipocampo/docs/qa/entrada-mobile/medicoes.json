@@ -1,0 +1,112 @@
+[
+  {
+    "version": "main",
+    "fps": 28.1,
+    "avg": 35.6,
+    "p95": 83.3,
+    "p99": 550,
+    "longTasks": 5,
+    "triggers": 28,
+    "heapMB": 8.03,
+    "ScriptDurationMs": 319.1,
+    "LayoutDurationMs": 98.3,
+    "RecalcStyleDurationMs": 149.8
+  },
+  {
+    "version": "pr",
+    "fps": 31.8,
+    "avg": 31.5,
+    "p95": 50.1,
+    "p99": 400,
+    "longTasks": 5,
+    "triggers": 28,
+    "heapMB": 10.06,
+    "ScriptDurationMs": 383.3,
+    "LayoutDurationMs": 116.8,
+    "RecalcStyleDurationMs": 174.4
+  },
+  {
+    "version": "pr",
+    "fps": 34.2,
+    "avg": 29.3,
+    "p95": 49.9,
+    "p99": 249.9,
+    "longTasks": 6,
+    "triggers": 28,
+    "heapMB": 9.04,
+    "ScriptDurationMs": 463.8,
+    "LayoutDurationMs": 99.9,
+    "RecalcStyleDurationMs": 152.4
+  },
+  {
+    "version": "main",
+    "fps": 32.7,
+    "avg": 30.6,
+    "p95": 50,
+    "p99": 283.3,
+    "longTasks": 5,
+    "triggers": 28,
+    "heapMB": 9.05,
+    "ScriptDurationMs": 406.0,
+    "LayoutDurationMs": 93.6,
+    "RecalcStyleDurationMs": 209.0
+  },
+  {
+    "version": "main",
+    "fps": 29.3,
+    "avg": 34.1,
+    "p95": 66.6,
+    "p99": 333.3,
+    "longTasks": 4,
+    "triggers": 28,
+    "heapMB": 8.28,
+    "ScriptDurationMs": 519.9,
+    "LayoutDurationMs": 147.9,
+    "RecalcStyleDurationMs": 234.7,
+    "Paint": [
+      320,
+      281.9
+    ],
+    "Layout": [
+      101,
+      143.6
+    ],
+    "MinorGC": [
+      4,
+      6.8
+    ],
+    "MajorGC": [
+      2,
+      26.2
+    ]
+  },
+  {
+    "version": "pr",
+    "fps": 28.9,
+    "avg": 34.6,
+    "p95": 50,
+    "p99": 333.3,
+    "longTasks": 4,
+    "triggers": 28,
+    "heapMB": 9.33,
+    "ScriptDurationMs": 583.0,
+    "LayoutDurationMs": 180.6,
+    "RecalcStyleDurationMs": 186.2,
+    "Paint": [
+      279,
+      174.0
+    ],
+    "Layout": [
+      132,
+      173.7
+    ],
+    "MinorGC": [
+      6,
+      12.8
+    ],
+    "MajorGC": [
+      2,
+      27.1
+    ]
+  }
+]
