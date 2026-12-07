@@ -65,6 +65,25 @@ function watchGallery(track, measure, sync) {
   }
 }
 
+// Observe the stationary article. Moving its contents cannot change the
+// intersection, including when a gesture reverses mid-transition.
+function watchFilmEntrances(panels) {
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      target.classList.toggle('film-entry-ready', !isIntersecting)
+    }
+  }, { rootMargin: '30px 0px 0px' })
+
+  for (const panel of panels) {
+    panel.classList.add('film-entry')
+    observer.observe(panel)
+  }
+  return () => {
+    observer.disconnect()
+    for (const panel of panels) panel.classList.remove('film-entry', 'film-entry-ready')
+  }
+}
+
 // The track supplies scroll distance. Its sticky stage contains one persistent player per film.
 function animateFilms(track) {
   const panels = Array.from(track.querySelectorAll('.film-spread'))
@@ -154,16 +173,17 @@ function animateFilms(track) {
     if (!context.conditions.scrubbed) {
       // Without the pinned stage, pick the visible film closest to the viewport center.
       let frames = []
-      const offsets = new WeakMap()
+      const phoneMotion = context.conditions.phoneMotion
+      const stopEntrances = phoneMotion ? watchFilmEntrances(panels) : null
       const stopWatching = watchGallery(track, () => {
         measureHeader()
         const top = track.getBoundingClientRect().top
-        frames = videos.map((video, i) => {
+        frames = videos.map(video => {
           const rect = video.getBoundingClientRect()
-          // Layout offsets exclude the visual entrance translation on the panel.
-          const panel = panels[i]
-          const offset = offsets.get(panel) || 0
-          return { video, panel, panelTop: panel.getBoundingClientRect().top - top - offset, top: rect.top - top - offset, height: rect.height }
+          // Read the transient translation only when refreshing cached geometry.
+          const translate = phoneMotion ? getComputedStyle(video.parentElement).translate : 'none'
+          const offset = parseFloat(translate.split(' ')[1]) || 0
+          return { video, top: rect.top - top - offset, height: rect.height }
         })
       }, bounds => {
         updateHeader(bounds)
@@ -172,16 +192,6 @@ function animateFilms(track) {
         let shortest = Infinity
         for (const frame of frames) {
           const { video, top, height } = frame
-          if (context.conditions.phoneMotion) {
-            const progress = gsap.utils.clamp(0, 1, (innerHeight - bounds.top - frame.panelTop) / (.35 * innerHeight))
-            if (progress !== frame.progress) {
-              const offset = 30 * (1 - progress) ** 2
-              offsets.set(frame.panel, offset)
-              frame.panel.style.translate = offset ? `0 ${offset}px` : ''
-              frame.panel.style.opacity = .78 + .22 * progress
-              frame.progress = progress
-            }
-          }
           const start = bounds.top + top
           const distance = Math.abs(start + height / 2 - center)
           if (start + height > 0 && start < innerHeight && distance < shortest) {
@@ -193,10 +203,7 @@ function animateFilms(track) {
       })
       return () => {
         stopWatching()
-        panels.forEach(panel => {
-          panel.style.removeProperty('opacity')
-          panel.style.removeProperty('translate')
-        })
+        stopEntrances?.()
         selectVideo(null)
       }
     }
