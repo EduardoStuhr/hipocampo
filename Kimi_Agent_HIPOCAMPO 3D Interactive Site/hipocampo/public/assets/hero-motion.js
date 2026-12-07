@@ -457,7 +457,11 @@ function initializeHeroMotion() {
 
   const onHashChange = () => scrollToHash(window.location.hash)
 
-  const clearAnchorLock = () => {
+  const clearAnchorLock = event => {
+    // Tapping mobile playback controls does not leave the film opened by its anchor.
+    // Keep its alignment while upstream sections finish mounting.
+    if (filmHash && (event?.type === 'pointerdown' || event?.type === 'touchstart') &&
+        event.target.closest?.('.film-entry .film-controls :is(button, input)')) return
     cancelAnimationFrame(filmFrame)
     filmFrame = 0
     alignedPosition = null
