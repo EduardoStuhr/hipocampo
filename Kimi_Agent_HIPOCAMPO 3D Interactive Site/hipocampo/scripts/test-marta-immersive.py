@@ -28,7 +28,7 @@ def check(browser, width, height, mobile):
                 v.querySelector('source').src.endsWith('/media/marta-clarisse/abertura.mp4')""")
         assert page.locator(".slide img").evaluate_all(
             "imgs => imgs.map(img => img.src.split('/').pop())") == [
-                "oratorio.webp", "livros-sem-bordas.webp", "discos.webp", "retrato.webp", "cartas.webp",
+                "oratorio.webp", "livros-sem-bordas.webp", "discos.webp", "retrato.webp", "caneca.webp",
             ]
         assert page.locator(".film-controls").count() == 1
         assert page.locator(".credits dd").last.inner_text() == "Matheus Guima"
