@@ -42,7 +42,6 @@ export function renderFilm(film, assets = {}) {
       <img src="${opening.poster}" width="${opening.width}" height="${opening.height}" fetchpriority="high" alt="${escape(opening.alt)}">
       <video class="opening-motion" poster="${opening.poster}" autoplay muted loop playsinline preload="${opening.preload || 'none'}" disablepictureinpicture aria-hidden="true" tabindex="-1">${openingSources}</video>
       <h1 id="film-title">${escape(opening.title || film.title)}</h1>
-      ${opening.preload === 'auto' ? '<button class="opening-play" type="button" hidden>Reproduzir vídeo de abertura</button>' : ''}
     </section>` : ''}
     <section class="credits${opening ? ' immersive immersive--' + film.slug : ''}" aria-labelledby="credits-title">
       ${opening ? '<div class="journey"><div class="spread">' : ''}

@@ -65,7 +65,9 @@ with sync_playwright() as pw:
             assert link.evaluate("""e=>e.textContent === 'Explorar fotofilme' && !e.childElementCount &&
       e.getAttribute('href') === '/fotofilmes/' + e.closest('article').dataset.slug &&
       getComputedStyle(e).fontFamily.includes('SquidBoy') &&
-      getComputedStyle(e).color === 'rgb(240, 215, 101)' &&
+      getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+      getComputedStyle(e).backgroundImage === 'none' &&
+      getComputedStyle(e).textDecorationLine === 'underline' &&
       getComputedStyle(e, '::before').content === 'none' &&
       getComputedStyle(e, '::after').content === 'none' && e.offsetHeight >= 48""")
             if w in (390,1366):

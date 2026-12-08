@@ -203,10 +203,10 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
   align-items: center;
   min-height: 48px;
   padding-inline: .5em;
-  color: var(--hip-yellow);
-  background: #193f85 padding-box;
-  /* Keep the dark surface away from title swashes without shrinking the hit area. */
-  border-block: .5rem solid transparent;
+  /* The gallery's paper background needs a darker shade of the brand yellow. */
+  color: color-mix(in srgb, var(--hip-yellow) 53%, black);
+  background: transparent;
+  text-decoration: underline;
   font: 400 1.25rem/1.25 SquidBoy, sans-serif;
   text-underline-offset: .2em;
 }

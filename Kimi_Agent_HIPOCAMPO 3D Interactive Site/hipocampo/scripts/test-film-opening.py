@@ -1,4 +1,4 @@
-"""Verify cold autoplay, loop rollover and the accessible fallback."""
+"""Verify cold autoplay, loop rollover and the static poster fallback."""
 import os
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -30,6 +30,35 @@ def test_opening(browser, profile, index, fault=None):
           for (const event of ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll']) {
             addEventListener(event, () => window.openingInteractions++, { passive: true });
           }""")
+        page.add_init_script("(() => { const blocked = " + ("true" if fault == "policy" else "false") + "; " + """
+            const trace = window.openingTrace = { attempts: [] };
+            for (const type of ['loadedmetadata', 'loadeddata', 'canplay', 'playing']) {
+                document.addEventListener(type, event => {
+                    const video = event.target;
+                    if (!video.matches?.('.opening-motion')) return;
+                    trace[type] ??= performance.now();
+                    if (type === 'loadeddata' && video.requestVideoFrameCallback) {
+                        video.requestVideoFrameCallback((now, frame) => {
+                            trace.firstFrame = { ms: now, presentedFrames: frame.presentedFrames };
+                        });
+                    }
+                }, true);
+            }
+            const play = HTMLMediaElement.prototype.play;
+            HTMLMediaElement.prototype.play = function () {
+                if (!this.matches('.opening-motion')) return play.call(this);
+                const attempt = { ms: performance.now(), muted: this.muted,
+                    defaultMuted: this.defaultMuted, readyState: this.readyState };
+                trace.attempts.push(attempt);
+                if (blocked) this.autoplay = false; // Disable native autoplay for this controlled case.
+                const result = blocked ? Promise.reject(new DOMException('Test policy', 'NotAllowedError'))
+                    : play.call(this);
+                return result.then(() => { attempt.resolved = performance.now(); }, error => {
+                    attempt.error = error.name;
+                    throw error;
+                });
+            };
+        })()""")
         if fault == "no-first-observation":
             page.add_init_script("""const NativeIO = IntersectionObserver;
               window.IntersectionObserver = class extends NativeIO {
@@ -40,26 +69,21 @@ def test_opening(browser, profile, index, fault=None):
                   }, options);
                 }
               };""")
-        if fault == "policy":
-            page.add_init_script("""let allowOpeningPlayback = false;
-              document.addEventListener('click', event => {
-                if (event.isTrusted && event.target.closest('.opening-play')) allowOpeningPlayback = true;
-              }, true);
-              const play = HTMLMediaElement.prototype.play;
-              HTMLMediaElement.prototype.play = function () {
-                if (this.matches('.opening-motion') && !allowOpeningPlayback) {
-                  this.autoplay = false;
-                  return Promise.reject(new DOMException('Test autoplay block', 'NotAllowedError'));
-                }
-                return play.call(this);
-              };""")
         page.goto(ROUTE, wait_until="domcontentloaded")
-        if fault == "policy":
-            fallback = page.get_by_role("button", name="Reproduzir vídeo de abertura")
-            fallback.wait_for()
-            fallback.click()
-        page.wait_for_function(PLAYING)
         video = page.locator(".opening-motion")
+        assert page.locator(".opening-play").count() == 0
+        page.locator(".credits .film-controls").wait_for(state="attached")
+        if fault == "policy":
+            page.wait_for_function("openingTrace.attempts[0]?.error === 'NotAllowedError'")
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            assert video.evaluate("""v => v.paused && v.muted && v.defaultMuted && !v.controls &&
+                getComputedStyle(v).opacity === '0' &&
+                openingTrace.attempts.length === 1""")
+            assert page.locator(".opening img").is_visible()
+            print(SLUG, browser.browser_type.name, "policy: poster sem botão", flush=True)
+            return
+        page.wait_for_function(PLAYING)
+        page.wait_for_function("!document.querySelector('.opening-motion').requestVideoFrameCallback || openingTrace.firstFrame")
         opening_time = video.evaluate("v => v.currentTime")
         title = page.locator(".opening h1")
         assert title.evaluate("""async el => {
@@ -83,8 +107,15 @@ def test_opening(browser, profile, index, fault=None):
                     && title.top >= hero.top && title.bottom <= hero.bottom
                     && document.documentElement.scrollWidth <= innerWidth;
             }""")
-        assert video.evaluate("v => v.muted && v.loop && v.hasAttribute('playsinline') && !v.controls")
-        assert not page.get_by_role("button", name="Reproduzir vídeo de abertura").is_visible()
+        assert video.evaluate("v => v.autoplay && v.defaultMuted && v.muted && v.loop && v.hasAttribute('playsinline') && !v.controls")
+        trace = video.evaluate("""v => ({
+            ...openingTrace, source: v.currentSrc, autoplay: v.autoplay,
+            defaultMuted: v.defaultMuted, muted: v.muted, playsInline: v.playsInline,
+            loop: v.loop, controls: v.controls
+        })""")
+        assert all(attempt["muted"] and attempt["defaultMuted"] for attempt in trace["attempts"]), trace
+        assert trace["playing"] >= 0 and trace["loadeddata"] >= 0, trace
+        print(SLUG, browser.browser_type.name, profile.get("viewport"), index, trace, flush=True)
         assert page.evaluate("scrollY === 0")
         if fault is None:
             assert page.evaluate("window.openingInteractions === 0")
@@ -201,9 +232,10 @@ if __name__ == "__main__":
             profiles = profiles + [pw.devices["iPhone 13"]]
         for i in range(10 if mode == "chromium" else 4):
             test_opening(browser, profiles[i % len(profiles)], i)
-        if mode == "chromium" and SLUG != "ioio":
-            for fault in ("no-first-observation", "policy"):
-                test_opening(browser, profiles[0], 0, fault)
+        if mode in ("chromium", "webkit"):
+            test_opening(browser, profiles[-1], 0, "policy")
+        if mode == "chromium":
+            test_opening(browser, profiles[-1], 0, "no-first-observation")
         if mode == "chromium" and SLUG in JOURNEYS:
             test_journey(browser)
         if SLUG == "jo":
