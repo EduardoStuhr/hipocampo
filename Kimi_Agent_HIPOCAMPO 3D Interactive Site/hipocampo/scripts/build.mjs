@@ -19,6 +19,21 @@ cpSync(publicRoot, outputRoot, { recursive: true })
 const assetRoot = path.join(publicRoot, 'assets')
 const assetText = name => readFileSync(path.join(assetRoot, name), 'utf8')
 const hashedPaths = new Set()
+// The thumbnail, HD texture and manifest belong to the same photo set.
+// Include names and file digests so replacing a photo invalidates all references.
+const mapRoot = path.join(publicRoot, 'images/map')
+const mapHash = createHash('sha256')
+for (const file of readdirSync(mapRoot).sort()) {
+  const digest = createHash('sha256').update(readFileSync(path.join(mapRoot, file))).digest('hex')
+  mapHash.update(JSON.stringify([file, digest]))
+}
+const mapPath = '/images/map/' + mapHash.digest('hex').slice(0, 16)
+const mapOutput = path.join(outputRoot, mapPath)
+cpSync(mapRoot, mapOutput, { recursive: true })
+const manifest = JSON.parse(readFileSync(path.join(mapRoot, 'manifest.json'), 'utf8'))
+for (const piece of manifest.pieces) piece.src = mapPath + '/' + path.basename(piece.src)
+writeFileSync(path.join(mapOutput, 'manifest.json'), JSON.stringify(manifest))
+hashedPaths.add(mapPath + '/*')
 function writeVersionedAsset(name, contents = assetText(name)) {
   const hash = createHash('sha256').update(contents).digest('hex').slice(0, 12)
   const extension = path.extname(name)
@@ -36,7 +51,7 @@ const files = new Map()
 function version(url) {
   const name = (aliases[url] || url).split('?')[0].slice('/assets/'.length)
   if (!files.has(name)) {
-    const source = assetText(name)
+    const source = assetText(name).replaceAll('/images/map/manifest.json', mapPath + '/manifest.json')
     files.set(name, '/assets/' + writeVersionedAsset(name, source))
     if (/\.m?js$/.test(name)) {
       // Local static imports, re-exports and literal dynamic imports in the

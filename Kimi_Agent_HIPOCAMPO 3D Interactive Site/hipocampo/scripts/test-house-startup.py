@@ -24,7 +24,7 @@ async def run(browser,name,mode='',mobile=False,reduced=False,cpu=1):
   async def hold_exterior(route):
    await release_exterior.wait()
    await route.continue_()
-  await p.route('**/images/map/peca-01-hd.webp',hold_exterior)
+  await p.route('**/images/map/**peca-01-hd.webp',hold_exterior)
  calls=0;allow=False
  async def texture(route):
   nonlocal calls
