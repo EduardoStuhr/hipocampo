@@ -1,0 +1,71 @@
+[
+  {
+    "process": 0,
+    "visit": 0,
+    "url": "https://f8894125.hipocampo.pages.dev/images/map/fb251ff3806e3140/peca-16-hd.webp",
+    "result": {
+      "status": 200,
+      "bytes": 617848,
+      "transfer": 618148,
+      "serviceWorkers": 0,
+      "cacheStorage": 0
+    },
+    "cdp": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "etag": "\"cdb2c3ca3765756205afea020a8947a3\""
+        },
+        "fromDiskCache": false,
+        "fromServiceWorker": false
+      }
+    ]
+  },
+  {
+    "process": 0,
+    "visit": 1,
+    "url": "https://f8894125.hipocampo.pages.dev/images/map/fb251ff3806e3140/peca-16-hd.webp",
+    "result": {
+      "status": 200,
+      "bytes": 617848,
+      "transfer": 0,
+      "serviceWorkers": 0,
+      "cacheStorage": 0
+    },
+    "cdp": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "etag": "\"cdb2c3ca3765756205afea020a8947a3\""
+        },
+        "fromDiskCache": true,
+        "fromServiceWorker": false
+      }
+    ]
+  },
+  {
+    "process": 1,
+    "visit": 0,
+    "url": "https://f8894125.hipocampo.pages.dev/images/map/fb251ff3806e3140/peca-16-hd.webp",
+    "result": {
+      "status": 200,
+      "bytes": 617848,
+      "transfer": 0,
+      "serviceWorkers": 0,
+      "cacheStorage": 0
+    },
+    "cdp": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "etag": "\"cdb2c3ca3765756205afea020a8947a3\""
+        },
+        "fromDiskCache": true,
+        "fromServiceWorker": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "progress": 0.04,
+    "identical": true,
+    "calls": 80,
+    "referenceCalls": 110,
+    "hidden": 6,
+    "frames": 6
+  },
+  {
+    "progress": 0.13,
+    "identical": true,
+    "calls": 76,
+    "referenceCalls": 106,
+    "hidden": 6,
+    "frames": 6
+  },
+  {
+    "progress": 0.24,
+    "identical": true,
+    "calls": 49,
+    "referenceCalls": 79,
+    "hidden": 6,
+    "frames": 6
+  },
+  {
+    "progress": 0.33,
+    "identical": true,
+    "calls": 59,
+    "referenceCalls": 79,
+    "hidden": 4,
+    "frames": 6
+  },
+  {
+    "progress": 0.42,
+    "identical": true,
+    "calls": 68,
+    "referenceCalls": 76,
+    "hidden": 2,
+    "frames": 6
+  },
+  {
+    "progress": 0.7,
+    "identical": true,
+    "calls": 24,
+    "referenceCalls": 24,
+    "hidden": 0,
+    "frames": 6
+  },
+  {
+    "progress": 0.24,
+    "identical": true,
+    "calls": 49,
+    "referenceCalls": 79,
+    "hidden": 6,
+    "frames": 6
+  }
+]

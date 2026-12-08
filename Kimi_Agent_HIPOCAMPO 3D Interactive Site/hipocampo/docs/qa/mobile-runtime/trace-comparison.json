@@ -1,0 +1,1055 @@
+{
+  "main": {
+    "profile": {
+      "bytes": 2037876,
+      "requests": 113,
+      "fps": 21.11857078645272,
+      "p95": 183.1999999999989,
+      "p99": 566.7000000000007,
+      "longTasks": 22,
+      "maxTaskMs": 894,
+      "blockingMs": 2782,
+      "houseWaitMs": 3841.600000000035,
+      "heapBytes": 13142032,
+      "jsSeconds": 2.625523,
+      "lcpMs": 856,
+      "cls": 5.633363495279225e-05,
+      "drawCalls": 39,
+      "triangles": 23630,
+      "quality": {
+        "pixelRatio": 0.55,
+        "maximum": 1.25,
+        "adjustments": 2,
+        "quality": "low",
+        "levels": [
+          1.25,
+          0.82915619758885,
+          0.55
+        ]
+      },
+      "errors": []
+    },
+    "timeline": {
+      "Paint": {
+        "count": 644,
+        "totalMs": 247.4,
+        "maximumMs": 9.2
+      },
+      "UpdateLayoutTree": {
+        "count": 807,
+        "totalMs": 606.4,
+        "maximumMs": 61.8
+      },
+      "Layout": {
+        "count": 191,
+        "totalMs": 400.0,
+        "maximumMs": 63.3
+      },
+      "FireAnimationFrame": {
+        "count": 1229,
+        "totalMs": 2119.8,
+        "maximumMs": 882.4
+      },
+      "FunctionCall": {
+        "count": 2066,
+        "totalMs": 2710.8,
+        "maximumMs": 881.8
+      }
+    }
+  },
+  "pr": {
+    "profile": {
+      "bytes": 2033695,
+      "requests": 113,
+      "fps": 21.981779547175343,
+      "p95": 133.30000000000018,
+      "p99": 450,
+      "longTasks": 23,
+      "maxTaskMs": 806,
+      "blockingMs": 2450,
+      "houseWaitMs": 3658.6999999999534,
+      "heapBytes": 10303020,
+      "jsSeconds": 2.301432,
+      "lcpMs": 912,
+      "cls": 5.633363495279225e-05,
+      "drawCalls": 39,
+      "triangles": 23630,
+      "quality": {
+        "pixelRatio": 0.55,
+        "maximum": 1,
+        "adjustments": 2,
+        "quality": "low",
+        "levels": [
+          1,
+          0.7416198487095663,
+          0.55
+        ]
+      },
+      "errors": []
+    },
+    "timeline": {
+      "Paint": {
+        "count": 638,
+        "totalMs": 252.1,
+        "maximumMs": 10.5
+      },
+      "UpdateLayoutTree": {
+        "count": 806,
+        "totalMs": 592.5,
+        "maximumMs": 39.9
+      },
+      "Layout": {
+        "count": 193,
+        "totalMs": 433.0,
+        "maximumMs": 87.9
+      },
+      "FunctionCall": {
+        "count": 1929,
+        "totalMs": 2274.1,
+        "maximumMs": 797.0
+      },
+      "FireAnimationFrame": {
+        "count": 1126,
+        "totalMs": 1828.3,
+        "maximumMs": 797.0
+      }
+    }
+  },
+  "homologacao": {
+    "revisions": {
+      "main": "f81d53d14e8c35ce5ea6d456927882f1b73c66b4",
+      "pr": "53a01e4de0d03e1f9958bada55e1463bd7e57448"
+    },
+    "environment": "Chromium headless 156, SwiftShader, RangeHTTPServer no Linux. Entrada imediata. Um par frio/repetido por revisão e perfil. Traces introduzem overhead.",
+    "samples": [
+      {
+        "profile": "normal",
+        "revision": "main",
+        "visit": "cold",
+        "summary": {
+          "movement": {
+            "fps": 29.510131811922097,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 88.35499999999968,
+            "p99Ms": 322.75699999999983,
+            "framesOver50Ms": 2
+          },
+          "thread": {
+            "longTasks": 5,
+            "maxTaskMs": 401,
+            "blockingMs": 611
+          },
+          "preparation": {
+            "firstFrameMs": 2466.0,
+            "bar100Ms": 2185.8,
+            "rendererToExteriorMs": 1125.3,
+            "exteriorToMaterialsMs": 950.1,
+            "firstFrameToBar100Ms": -280.2
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 656,
+            "totalMs": 459.0,
+            "maxMs": 249.9
+          },
+          "HouseFrame": {
+            "count": 34,
+            "totalMs": 324.6,
+            "maxMs": 249.9
+          },
+          "Layout": {
+            "count": 184,
+            "totalMs": 131.1,
+            "maxMs": 30.3
+          },
+          "Paint": {
+            "count": 639,
+            "totalMs": 59.8,
+            "maxMs": 3.7
+          },
+          "UpdateLayoutTree": {
+            "count": 816,
+            "totalMs": 182.0,
+            "maxMs": 9.9
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 22014,
+          "textureUpload": 838,
+          "materialCompile": 1203
+        }
+      },
+      {
+        "profile": "normal",
+        "revision": "main",
+        "visit": "warm",
+        "summary": {
+          "movement": {
+            "fps": 40.00533404453929,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 42.48499999999987,
+            "p99Ms": 168.28599999999992,
+            "framesOver50Ms": 1
+          },
+          "thread": {
+            "longTasks": 4,
+            "maxTaskMs": 413,
+            "blockingMs": 449
+          },
+          "preparation": {
+            "firstFrameMs": 2150.1,
+            "bar100Ms": 1726.8,
+            "rendererToExteriorMs": 829.0,
+            "exteriorToMaterialsMs": 849.0,
+            "firstFrameToBar100Ms": -423.3
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 627,
+            "totalMs": 610.6,
+            "maxMs": 409.4
+          },
+          "HouseFrame": {
+            "count": 35,
+            "totalMs": 473.9,
+            "maxMs": 409.3
+          },
+          "Layout": {
+            "count": 179,
+            "totalMs": 75.4,
+            "maxMs": 5.2
+          },
+          "Paint": {
+            "count": 573,
+            "totalMs": 48.4,
+            "maxMs": 1.8
+          },
+          "UpdateLayoutTree": {
+            "count": 837,
+            "totalMs": 158.7,
+            "maxMs": 5.9
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 19116,
+          "textureUpload": 651,
+          "materialCompile": 1154
+        }
+      },
+      {
+        "profile": "desktop",
+        "revision": "main",
+        "visit": "cold",
+        "summary": {
+          "movement": {
+            "fps": 24.324981756263686,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 84.96000000000018,
+            "p99Ms": 407.61399999999986,
+            "framesOver50Ms": 4
+          },
+          "thread": {
+            "longTasks": 4,
+            "maxTaskMs": 533,
+            "blockingMs": 905
+          },
+          "preparation": {
+            "firstFrameMs": 2050.6,
+            "bar100Ms": 1655.1,
+            "rendererToExteriorMs": 760.9,
+            "exteriorToMaterialsMs": 833.2,
+            "firstFrameToBar100Ms": -395.5
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 637,
+            "totalMs": 1158.3,
+            "maxMs": 528.8
+          },
+          "HouseFrame": {
+            "count": 35,
+            "totalMs": 991.5,
+            "maxMs": 528.8
+          },
+          "Layout": {
+            "count": 224,
+            "totalMs": 138.4,
+            "maxMs": 16.6
+          },
+          "Paint": {
+            "count": 679,
+            "totalMs": 56.9,
+            "maxMs": 3.7
+          },
+          "UpdateLayoutTree": {
+            "count": 792,
+            "totalMs": 168.0,
+            "maxMs": 7.2
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 23044,
+          "textureUpload": 648,
+          "materialCompile": 962
+        }
+      },
+      {
+        "profile": "desktop",
+        "revision": "main",
+        "visit": "warm",
+        "summary": {
+          "movement": {
+            "fps": 32.7296530656775,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 103.38499999999993,
+            "p99Ms": 204.329,
+            "framesOver50Ms": 3
+          },
+          "thread": {
+            "longTasks": 3,
+            "maxTaskMs": 379,
+            "blockingMs": 394
+          },
+          "preparation": {
+            "firstFrameMs": 2035.6,
+            "bar100Ms": 1644.8,
+            "rendererToExteriorMs": 810.8,
+            "exteriorToMaterialsMs": 782.5,
+            "firstFrameToBar100Ms": -390.8
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 621,
+            "totalMs": 560.7,
+            "maxMs": 376.7
+          },
+          "HouseFrame": {
+            "count": 35,
+            "totalMs": 459.7,
+            "maxMs": 376.7
+          },
+          "Layout": {
+            "count": 203,
+            "totalMs": 87.7,
+            "maxMs": 4.2
+          },
+          "Paint": {
+            "count": 620,
+            "totalMs": 45.2,
+            "maxMs": 2.1
+          },
+          "UpdateLayoutTree": {
+            "count": 791,
+            "totalMs": 137.8,
+            "maxMs": 3.6
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 20938,
+          "textureUpload": 641,
+          "materialCompile": 908
+        }
+      },
+      {
+        "profile": "normal",
+        "revision": "pr",
+        "visit": "cold",
+        "summary": {
+          "movement": {
+            "fps": 28.574149919039908,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 70.03000000000003,
+            "p99Ms": 348.5,
+            "framesOver50Ms": 2
+          },
+          "thread": {
+            "longTasks": 4,
+            "maxTaskMs": 441,
+            "blockingMs": 531
+          },
+          "preparation": {
+            "firstFrameMs": 1875.9,
+            "bar100Ms": 1876.6,
+            "rendererToExteriorMs": 654.7,
+            "exteriorToMaterialsMs": 933.8,
+            "firstFrameToBar100Ms": 0.7
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 535,
+            "totalMs": 164.7,
+            "maxMs": 14.0
+          },
+          "HouseFrame": {
+            "count": 35,
+            "totalMs": 63.1,
+            "maxMs": 4.1
+          },
+          "Layout": {
+            "count": 185,
+            "totalMs": 113.8,
+            "maxMs": 23.1
+          },
+          "Paint": {
+            "count": 572,
+            "totalMs": 47.2,
+            "maxMs": 1.9
+          },
+          "UpdateLayoutTree": {
+            "count": 768,
+            "totalMs": 145.4,
+            "maxMs": 7.4
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 19460,
+          "textureUpload": 673,
+          "materialCompile": 892
+        }
+      },
+      {
+        "profile": "normal",
+        "revision": "pr",
+        "visit": "warm",
+        "summary": {
+          "movement": {
+            "fps": 33.333333333333336,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 33.30000000000018,
+            "p99Ms": 269.943,
+            "framesOver50Ms": 1
+          },
+          "thread": {
+            "longTasks": 3,
+            "maxTaskMs": 412,
+            "blockingMs": 428
+          },
+          "preparation": {
+            "firstFrameMs": 1793.1,
+            "bar100Ms": 1793.6,
+            "rendererToExteriorMs": 253.3,
+            "exteriorToMaterialsMs": 1063.3,
+            "firstFrameToBar100Ms": 0.5
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 513,
+            "totalMs": 154.9,
+            "maxMs": 13.4
+          },
+          "HouseFrame": {
+            "count": 34,
+            "totalMs": 57.0,
+            "maxMs": 3.5
+          },
+          "Layout": {
+            "count": 183,
+            "totalMs": 70.5,
+            "maxMs": 5.4
+          },
+          "Paint": {
+            "count": 567,
+            "totalMs": 46.9,
+            "maxMs": 1.8
+          },
+          "UpdateLayoutTree": {
+            "count": 808,
+            "totalMs": 142.5,
+            "maxMs": 5.3
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 18135,
+          "textureUpload": 664,
+          "materialCompile": 824
+        }
+      },
+      {
+        "profile": "desktop",
+        "revision": "pr",
+        "visit": "cold",
+        "summary": {
+          "movement": {
+            "fps": 29.510131811922097,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 33.354999999999926,
+            "p99Ms": 352.90000000000015,
+            "framesOver50Ms": 1
+          },
+          "thread": {
+            "longTasks": 4,
+            "maxTaskMs": 498,
+            "blockingMs": 646
+          },
+          "preparation": {
+            "firstFrameMs": 2300.2,
+            "bar100Ms": 2300.9,
+            "rendererToExteriorMs": 843.6,
+            "exteriorToMaterialsMs": 900.5,
+            "firstFrameToBar100Ms": 0.7
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 653,
+            "totalMs": 280.6,
+            "maxMs": 16.6
+          },
+          "HouseFrame": {
+            "count": 35,
+            "totalMs": 100.1,
+            "maxMs": 7.1
+          },
+          "Layout": {
+            "count": 229,
+            "totalMs": 170.9,
+            "maxMs": 19.7
+          },
+          "Paint": {
+            "count": 629,
+            "totalMs": 57.3,
+            "maxMs": 2.8
+          },
+          "UpdateLayoutTree": {
+            "count": 813,
+            "totalMs": 198.7,
+            "maxMs": 7.5
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 23388,
+          "textureUpload": 667,
+          "materialCompile": 954
+        }
+      },
+      {
+        "profile": "desktop",
+        "revision": "pr",
+        "visit": "warm",
+        "summary": {
+          "movement": {
+            "fps": 31.033412640943407,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 50.05499999999994,
+            "p99Ms": 298.529,
+            "framesOver50Ms": 2
+          },
+          "thread": {
+            "longTasks": 4,
+            "maxTaskMs": 458,
+            "blockingMs": 480
+          },
+          "preparation": {
+            "firstFrameMs": 2095.3,
+            "bar100Ms": 2095.9,
+            "rendererToExteriorMs": 733.1,
+            "exteriorToMaterialsMs": 850.7,
+            "firstFrameToBar100Ms": 0.6
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 624,
+            "totalMs": 215.6,
+            "maxMs": 15.6
+          },
+          "HouseFrame": {
+            "count": 34,
+            "totalMs": 81.0,
+            "maxMs": 4.9
+          },
+          "Layout": {
+            "count": 212,
+            "totalMs": 96.5,
+            "maxMs": 4.8
+          },
+          "Paint": {
+            "count": 611,
+            "totalMs": 51.6,
+            "maxMs": 2.9
+          },
+          "UpdateLayoutTree": {
+            "count": 807,
+            "totalMs": 157.1,
+            "maxMs": 4.2
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 20756,
+          "textureUpload": 631,
+          "materialCompile": 812
+        }
+      },
+      {
+        "profile": "4x",
+        "revision": "main",
+        "visit": "cold",
+        "summary": {
+          "movement": {
+            "fps": 26.08922515001305,
+            "p50Ms": 24.950000000000728,
+            "p95Ms": 114.1850000000004,
+            "p99Ms": 249.55699999999993,
+            "framesOver50Ms": 2
+          },
+          "thread": {
+            "longTasks": 14,
+            "maxTaskMs": 731,
+            "blockingMs": 2394
+          },
+          "preparation": {
+            "firstFrameMs": 5799.1,
+            "bar100Ms": 5569.7,
+            "rendererToExteriorMs": 2001.6,
+            "exteriorToMaterialsMs": 2124.9,
+            "firstFrameToBar100Ms": -229.4
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 1049,
+            "totalMs": 1601.1,
+            "maxMs": 230.4
+          },
+          "HouseFrame": {
+            "count": 40,
+            "totalMs": 927.7,
+            "maxMs": 230.4
+          },
+          "Layout": {
+            "count": 200,
+            "totalMs": 530.8,
+            "maxMs": 123.9
+          },
+          "Paint": {
+            "count": 674,
+            "totalMs": 265.4,
+            "maxMs": 11.9
+          },
+          "UpdateLayoutTree": {
+            "count": 887,
+            "totalMs": 795.4,
+            "maxMs": 32.0
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 29336,
+          "textureUpload": 1282,
+          "materialCompile": 2315
+        }
+      },
+      {
+        "profile": "4x",
+        "revision": "main",
+        "visit": "warm",
+        "summary": {
+          "movement": {
+            "fps": 34.61804754211861,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 75.88499999999972,
+            "p99Ms": 106.97200000000015,
+            "framesOver50Ms": 4
+          },
+          "thread": {
+            "longTasks": 17,
+            "maxTaskMs": 551,
+            "blockingMs": 1935
+          },
+          "preparation": {
+            "firstFrameMs": 4354.6,
+            "bar100Ms": 3813.7,
+            "rendererToExteriorMs": 1456.3,
+            "exteriorToMaterialsMs": 1979.4,
+            "firstFrameToBar100Ms": -540.9
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 834,
+            "totalMs": 1795.4,
+            "maxMs": 540.8
+          },
+          "HouseFrame": {
+            "count": 36,
+            "totalMs": 1044.7,
+            "maxMs": 540.7
+          },
+          "Layout": {
+            "count": 192,
+            "totalMs": 411.0,
+            "maxMs": 24.6
+          },
+          "Paint": {
+            "count": 499,
+            "totalMs": 239.2,
+            "maxMs": 13.2
+          },
+          "UpdateLayoutTree": {
+            "count": 854,
+            "totalMs": 837.0,
+            "maxMs": 29.1
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 20599,
+          "textureUpload": 1439,
+          "materialCompile": 1955
+        }
+      },
+      {
+        "profile": "4x",
+        "revision": "pr",
+        "visit": "cold",
+        "summary": {
+          "movement": {
+            "fps": 21.950684129655393,
+            "p50Ms": 25.0,
+            "p95Ms": 94.20000000000073,
+            "p99Ms": 388.9140000000005,
+            "framesOver50Ms": 4
+          },
+          "thread": {
+            "longTasks": 21,
+            "maxTaskMs": 499,
+            "blockingMs": 2663
+          },
+          "preparation": {
+            "firstFrameMs": 6623.5,
+            "bar100Ms": 6625.4,
+            "rendererToExteriorMs": 1832.7,
+            "exteriorToMaterialsMs": 2280.7,
+            "firstFrameToBar100Ms": 1.9
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 1254,
+            "totalMs": 2054.9,
+            "maxMs": 481.7
+          },
+          "HouseFrame": {
+            "count": 36,
+            "totalMs": 875.5,
+            "maxMs": 480.1
+          },
+          "Layout": {
+            "count": 202,
+            "totalMs": 552.3,
+            "maxMs": 46.2
+          },
+          "Paint": {
+            "count": 627,
+            "totalMs": 327.4,
+            "maxMs": 26.5
+          },
+          "UpdateLayoutTree": {
+            "count": 929,
+            "totalMs": 988.8,
+            "maxMs": 30.3
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 30760,
+          "textureUpload": 1393,
+          "materialCompile": 1907
+        }
+      },
+      {
+        "profile": "4x",
+        "revision": "pr",
+        "visit": "warm",
+        "summary": {
+          "movement": {
+            "fps": 24.6588854183791,
+            "p50Ms": 33.29999999999927,
+            "p95Ms": 151.6150000000003,
+            "p99Ms": 166.671,
+            "framesOver50Ms": 4
+          },
+          "thread": {
+            "longTasks": 17,
+            "maxTaskMs": 501,
+            "blockingMs": 1869
+          },
+          "preparation": {
+            "firstFrameMs": 4188.9,
+            "bar100Ms": 4192.2,
+            "rendererToExteriorMs": 1146.6,
+            "exteriorToMaterialsMs": 2215.5,
+            "firstFrameToBar100Ms": 3.3
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 766,
+            "totalMs": 1162.8,
+            "maxMs": 145.7
+          },
+          "HouseFrame": {
+            "count": 38,
+            "totalMs": 548.7,
+            "maxMs": 145.4
+          },
+          "Layout": {
+            "count": 196,
+            "totalMs": 363.0,
+            "maxMs": 34.9
+          },
+          "Paint": {
+            "count": 513,
+            "totalMs": 244.4,
+            "maxMs": 10.1
+          },
+          "UpdateLayoutTree": {
+            "count": 822,
+            "totalMs": 725.9,
+            "maxMs": 17.5
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 20198,
+          "textureUpload": 1318,
+          "materialCompile": 1901
+        }
+      },
+      {
+        "profile": "6x",
+        "revision": "main",
+        "visit": "cold",
+        "summary": {
+          "movement": {
+            "fps": 21.687269572760773,
+            "p50Ms": 33.300000000002,
+            "p95Ms": 109.1300000000002,
+            "p99Ms": 211.31400000000008,
+            "framesOver50Ms": 6
+          },
+          "thread": {
+            "longTasks": 28,
+            "maxTaskMs": 1314,
+            "blockingMs": 3943
+          },
+          "preparation": {
+            "firstFrameMs": 8743.5,
+            "bar100Ms": 8399.8,
+            "rendererToExteriorMs": 3035.2,
+            "exteriorToMaterialsMs": 3046.9,
+            "firstFrameToBar100Ms": -343.7
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 1359,
+            "totalMs": 2432.5,
+            "maxMs": 344.9
+          },
+          "HouseFrame": {
+            "count": 41,
+            "totalMs": 1201.4,
+            "maxMs": 344.5
+          },
+          "Layout": {
+            "count": 199,
+            "totalMs": 833.7,
+            "maxMs": 165.0
+          },
+          "Paint": {
+            "count": 704,
+            "totalMs": 412.0,
+            "maxMs": 20.2
+          },
+          "UpdateLayoutTree": {
+            "count": 989,
+            "totalMs": 1485.5,
+            "maxMs": 70.8
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 30932,
+          "textureUpload": 1252,
+          "materialCompile": 2252
+        }
+      },
+      {
+        "profile": "6x",
+        "revision": "main",
+        "visit": "warm",
+        "summary": {
+          "movement": {
+            "fps": 28.12412112121499,
+            "p50Ms": 33.30000000000109,
+            "p95Ms": 59.229999999998746,
+            "p99Ms": 102.12899999999995,
+            "framesOver50Ms": 3
+          },
+          "thread": {
+            "longTasks": 26,
+            "maxTaskMs": 713,
+            "blockingMs": 3468
+          },
+          "preparation": {
+            "firstFrameMs": 6087.2,
+            "bar100Ms": 5544.7,
+            "rendererToExteriorMs": 2484.1,
+            "exteriorToMaterialsMs": 2571.0,
+            "firstFrameToBar100Ms": -542.5
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 925,
+            "totalMs": 2439.4,
+            "maxMs": 542.8
+          },
+          "HouseFrame": {
+            "count": 41,
+            "totalMs": 1233.2,
+            "maxMs": 541.3
+          },
+          "Layout": {
+            "count": 203,
+            "totalMs": 615.0,
+            "maxMs": 25.5
+          },
+          "Paint": {
+            "count": 475,
+            "totalMs": 345.6,
+            "maxMs": 13.8
+          },
+          "UpdateLayoutTree": {
+            "count": 857,
+            "totalMs": 1256.1,
+            "maxMs": 40.8
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 19731,
+          "textureUpload": 1648,
+          "materialCompile": 1969
+        }
+      },
+      {
+        "profile": "6x",
+        "revision": "pr",
+        "visit": "cold",
+        "summary": {
+          "movement": {
+            "fps": 23.379052369077325,
+            "p50Ms": 33.30000000000291,
+            "p95Ms": 84.95999999999749,
+            "p99Ms": 218.25700000000091,
+            "framesOver50Ms": 3
+          },
+          "thread": {
+            "longTasks": 28,
+            "maxTaskMs": 1371,
+            "blockingMs": 4110
+          },
+          "preparation": {
+            "firstFrameMs": 10177.5,
+            "bar100Ms": 10183.6,
+            "rendererToExteriorMs": 2628.5,
+            "exteriorToMaterialsMs": 3445.9,
+            "firstFrameToBar100Ms": 6.1
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 1599,
+            "totalMs": 2140.1,
+            "maxMs": 174.5
+          },
+          "HouseFrame": {
+            "count": 41,
+            "totalMs": 680.7,
+            "maxMs": 76.9
+          },
+          "Layout": {
+            "count": 199,
+            "totalMs": 856.7,
+            "maxMs": 126.5
+          },
+          "Paint": {
+            "count": 622,
+            "totalMs": 442.2,
+            "maxMs": 21.3
+          },
+          "UpdateLayoutTree": {
+            "count": 965,
+            "totalMs": 1655.0,
+            "maxMs": 56.5
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 32350,
+          "textureUpload": 1260,
+          "materialCompile": 2103
+        }
+      },
+      {
+        "profile": "6x",
+        "revision": "pr",
+        "visit": "warm",
+        "summary": {
+          "movement": {
+            "fps": 25.0,
+            "p50Ms": 33.30000000000109,
+            "p95Ms": 86.67500000000037,
+            "p99Ms": 152.17100000000062,
+            "framesOver50Ms": 3
+          },
+          "thread": {
+            "longTasks": 26,
+            "maxTaskMs": 582,
+            "blockingMs": 3135
+          },
+          "preparation": {
+            "firstFrameMs": 5989.9,
+            "bar100Ms": 5994.6,
+            "rendererToExteriorMs": 2181.8,
+            "exteriorToMaterialsMs": 2857.0,
+            "firstFrameToBar100Ms": 4.7
+          }
+        },
+        "timeline": {
+          "FireAnimationFrame": {
+            "count": 874,
+            "totalMs": 1624.1,
+            "maxMs": 114.9
+          },
+          "HouseFrame": {
+            "count": 44,
+            "totalMs": 660.6,
+            "maxMs": 76.7
+          },
+          "Layout": {
+            "count": 201,
+            "totalMs": 565.0,
+            "maxMs": 30.3
+          },
+          "Paint": {
+            "count": 440,
+            "totalMs": 303.3,
+            "maxMs": 12.9
+          },
+          "UpdateLayoutTree": {
+            "count": 809,
+            "totalMs": 1092.6,
+            "maxMs": 32.6
+          }
+        },
+        "cpuProfileSamples": {
+          "total": 19632,
+          "textureUpload": 1486,
+          "materialCompile": 2010
+        }
+      }
+    ]
+  }
+}

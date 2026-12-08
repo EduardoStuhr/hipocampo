@@ -1,0 +1,53 @@
+[
+ {
+  "session": 0,
+  "request": 0,
+  "bytes": 617848,
+  "transfer": 618148,
+  "moduleReused": true,
+  "registrations": 0,
+  "cacheStorage": [],
+  "cdp": [
+   {
+    "url": "http://127.0.0.1:4874/images/map/fb251ff3806e3140/peca-16-hd.webp",
+    "fromDiskCache": false,
+    "fromServiceWorker": false,
+    "status": 200
+   }
+  ]
+ },
+ {
+  "session": 0,
+  "request": 1,
+  "bytes": 617848,
+  "transfer": 0,
+  "moduleReused": true,
+  "registrations": 0,
+  "cacheStorage": [],
+  "cdp": [
+   {
+    "url": "http://127.0.0.1:4874/images/map/fb251ff3806e3140/peca-16-hd.webp",
+    "fromDiskCache": true,
+    "fromServiceWorker": false,
+    "status": 200
+   }
+  ]
+ },
+ {
+  "session": 1,
+  "request": 0,
+  "bytes": 617848,
+  "transfer": 0,
+  "moduleReused": true,
+  "registrations": 0,
+  "cacheStorage": [],
+  "cdp": [
+   {
+    "url": "http://127.0.0.1:4874/images/map/fb251ff3806e3140/peca-16-hd.webp",
+    "fromDiskCache": true,
+    "fromServiceWorker": false,
+    "status": 200
+   }
+  ]
+ }
+]

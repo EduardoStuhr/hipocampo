@@ -88,10 +88,10 @@ async function mount(section, controller, onFailure, onProgress) {
     import('./scene-preparation.js'),
   ]), controller.signal)
   const { yieldScenePreparation, prepareSceneMaterials, warmScene } = preparation
-  const preparationOptions = { allowDuringScroll: true, isUrgent: () => {
-    const rect = section.getBoundingClientRect()
-    return rect.top < innerHeight && rect.bottom > 0
-  }, onProgress }
+  const mobileGraphics = window.matchMedia('(pointer: coarse)').matches
+  const initialBounds = section.getBoundingClientRect()
+  let page3Intersecting = initialBounds.top < innerHeight && initialBounds.bottom > 0
+  const preparationOptions = { allowDuringScroll: true, isUrgent: () => page3Intersecting, onProgress }
   await yieldScenePreparation(controller.signal, preparationOptions)
   const canvas = section.querySelector('.page3-canvas')
   const stage = section.querySelector('.page3-stage')
@@ -112,6 +112,7 @@ async function mount(section, controller, onFailure, onProgress) {
     renderer.forceContextLoss()
   })
   const renderBudget = createRenderBudget(renderer, {
+    maxPixelRatio: mobileGraphics ? 1 : 1.25,
     minPixelRatio: .55,
     onQualityChange: ({ shadowSize }) => {
       archive.setShadowSize(shadowSize)
@@ -213,7 +214,10 @@ async function mount(section, controller, onFailure, onProgress) {
 
   const doorway = fitHouseDoorway(housePiece.d, UNIT, toWorld)
   const door = doorway.center
-  const archive = createHouseInterior({ scene, door, facade: housePiece.mat, doorway, unit: UNIT, pieces: others, loadTexture })
+  const interiorStart = performance.now()
+  const archive = createHouseInterior({ cullWallFrames: mobileGraphics, scene, door, facade: housePiece.mat, doorway, unit: UNIT, pieces: others, loadTexture })
+
+  performance.measure('hipocampo:house-build-interior', { start: interiorStart })
 
   // ---------- câmera ----------
   const mapH = manifest.height / UNIT
@@ -289,7 +293,7 @@ async function mount(section, controller, onFailure, onProgress) {
   }
 
   let target = 0, progress = 0, visible = false, raf = 0, lastFrame = 0
-  let page3Intersecting = false, staticDirty = true, prepared = false, canDraw = false
+  let staticDirty = true, prepared = false, canDraw = false
   let lastInteraction = performance.now()
   let hasDrawn = false
   const wake = () => {
@@ -542,23 +546,28 @@ async function mount(section, controller, onFailure, onProgress) {
   // Race all preparation against cancellation, including a hung image or shader.
   await untilAborted((async () => {
     onProgress('textures', loadedTextures, textureReady.length)
-    // Stage exterior textures while the scroll-synchronised preview is visible.
-    const exteriorReady = Promise.all([
-      Promise.all(exteriorTextures),
-      archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total)),
-    ]).then(async ([textures]) => {
-      // Stage the exterior uploads before the first interactive render.
-      // Yield after each submission to let the scroll-driven preview paint.
+    const lightingStart = performance.now()
+    const lighting = archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total))
+      .then(() => performance.measure('hipocampo:house-lighting', { start: lightingStart }))
+    const exteriorReady = Promise.all(exteriorTextures).then(async textures => {
+      if (!mobileGraphics) await lighting
+      let sliceStart = -Infinity, submitted = 0
       for (const texture of textures) {
-        await yieldScenePreparation(controller.signal, preparationOptions)
+        // Retain the desktop cadence. On touch devices several small fragments
+        // fit in one slice. A large upload always yields before the next one.
+        if (!mobileGraphics || submitted >= 4 || performance.now() - sliceStart >= 3) {
+          await yieldScenePreparation(controller.signal, preparationOptions)
+          sliceStart = performance.now()
+          submitted = 0
+        }
         controller.signal.throwIfAborted()
         renderer.initTexture(texture)
         uploadedExterior.add(texture)
+        submitted++
       }
-      controller.signal.throwIfAborted()
+      performance.mark('hipocampo:house-exterior-uploaded')
     })
-    await Promise.all([exteriorReady, ...textureReady])
-    performance.mark('hipocampo:house-exterior-uploaded')
+    await Promise.all([exteriorReady, lighting, ...textureReady])
     await prepareSceneMaterials(renderer, scene, camera, [], controller.signal, { ...preparationOptions, compileBatchSize: 2, uploadedTextures: uploadedExterior })
     await yieldScenePreparation(controller.signal, preparationOptions)
     performance.mark('hipocampo:house-materials-ready')
@@ -583,6 +592,11 @@ async function mount(section, controller, onFailure, onProgress) {
   // Preparation changes no document geometry. Refreshing all pinned sections
   // here used to force layout in the middle of the first scroll.
   ScrollTrigger.update()
+  if (visible && raf && !hasDrawn) {
+    // Hand control back to the loader after submitting the first visible pose.
+    cancelAnimationFrame(raf)
+    frame(performance.now())
+  }
   ready = true
   section.dataset.houseState = 'ready'
   section.houseJourney = {
@@ -662,9 +676,11 @@ function init() {
     if (!previewArtwork) return
     const { facade, facadeImage } = previewArtwork
     const source = new Image()
+    source.crossOrigin = 'anonymous'
     source.src = facade.src.replace('.webp', '-hd.webp')
     source.decode().then(() => {
       if (!section.isConnected || section.classList.contains('has-house-frame')) return
+      facadeImage.crossOrigin = source.crossOrigin
       facadeImage.src = source.src
       positionPreview(previewScroll?.progress || 0)
       performance.mark('hipocampo:house-facade-ready')

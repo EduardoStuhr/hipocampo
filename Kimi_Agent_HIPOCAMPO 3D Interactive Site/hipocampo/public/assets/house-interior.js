@@ -5,7 +5,7 @@ import { createHouseStaticLighting } from './house-static-lighting.js?v=house-li
 
 // The archive is built in metres, at the same scale as the photographed door.
 // The camera traverses its threshold and exit; no screen-space opening is used.
-export function createHouseInterior({ scene, door, facade, doorway, unit, pieces, loadTexture }) {
+export function createHouseInterior({ cullWallFrames = false, scene, door, facade, doorway, unit, pieces, loadTexture }) {
   const width = 5.8, height = 3.65, depth = 14
   const doorW = doorway.width, doorH = doorway.height
   const floorY = doorway.floorY
@@ -112,6 +112,33 @@ export function createHouseInterior({ scene, door, facade, doorway, unit, pieces
   for (let i = -2; i <= 2; i++) box(floorSeams, [.007, .002, depth], darkWood, [i * .96, .001, -depth / 2], false)
   const walls = []
   const pendulums = []
+  const wallFrames = []
+  // In front of the room only the stencil aperture can expose its contents.
+  // These frames contain neither shadow casters nor lights. Test their entire
+  // swing envelope against the two side planes of the photographed doorway.
+  const leftEdge = door.x + Math.min(...doorway.localCorners.map(p => p.x))
+  const rightEdge = door.x + Math.max(...doorway.localCorners.map(p => p.x))
+  const pivotPosition = new THREE.Vector3()
+  function measureWallFrames() {
+    for (const { pivot, bounds, limit } of wallFrames) {
+      bounds.setFromObject(pivot)
+      pivot.getWorldPosition(pivotPosition)
+      const radius = Math.hypot(...['x', 'y', 'z'].map(axis => Math.max(
+        Math.abs(bounds.min[axis] - pivotPosition[axis]), Math.abs(bounds.max[axis] - pivotPosition[axis])
+      )))
+      bounds.expandByScalar(2 * limit * radius)
+    }
+  }
+  function updateWallFrames(camera, outside) {
+    const eye = camera.position
+    for (const { pivot, bounds } of wallFrames) {
+      if (!outside) { pivot.visible = true; continue }
+      const near = 1 - bounds.max.z / eye.z, far = 1 - bounds.min.z / eye.z
+      const left = leftEdge - eye.x, right = rightEdge - eye.x
+      pivot.visible = bounds.max.x >= eye.x + Math.min(near * left, far * left)
+        && bounds.min.x <= eye.x + Math.max(near * right, far * right)
+    }
+  }
   const wallPositions = [-3.4, -7.3, -11.15]
   const chosen = [3, 14, 23, 9, 19, 25].map(i => pieces[i % pieces.length])
   const framedSources = chosen.slice()
@@ -163,6 +190,7 @@ export function createHouseInterior({ scene, door, facade, doorway, unit, pieces
     mesh(frame, new THREE.PlaneGeometry(source.d.w / unit * scale, source.d.h / unit * scale), material, [0, 0, .075], false)
     // A small brass archive marker belongs to the object, not the page UI.
     box(frame, [.13, .024, .018], brass, [0, -h / 2 - .11, .005], false)
+    if (cullWallFrames) wallFrames.push({ pivot, bounds: new THREE.Box3(), limit: pendulums.at(-1).limit })
     return frame
   }
   for (const side of [-1, 1]) {
@@ -311,6 +339,7 @@ export function createHouseInterior({ scene, door, facade, doorway, unit, pieces
     if (object.matrixAutoUpdate) object.updateMatrix()
     object.matrixAutoUpdate = false
   })
+  let measuredRoomWidth = 0
   let lastDoorAngle = -1, currentWidth = width
   return {
     root, floorY, eyeY: floorY + 1.55, depth,
@@ -343,12 +372,17 @@ export function createHouseInterior({ scene, door, facade, doorway, unit, pieces
         m.scale.x = (currentWidth - exitW) / (width - exitW)
         m.position.x = (i ? 1 : -1) * (currentWidth + exitW) / 4
       })
+      if (cullWallFrames && measuredRoomWidth !== currentWidth) {
+        measureWallFrames()
+        measuredRoomWidth = currentWidth
+      }
     },
     inspect: () => ({ staticLighting: staticLighting.inspect(), portalActive, entranceDaylight: { visible: entryLight.visible, opacity: entryLightMaterial.opacity }, batchedMeshes: batching.savedMeshes, doorway: { center: [door.x, floorY + doorH / 2, 0], width: doorW, height: doorH, corners: doorway.localCorners.map(p => [door.x + p.x, floorY + p.y, 0]), modelFitResidualPx: doorway.modelFitResidualPx, leafThickness: entryModel.leafThickness, hingeDepth: entryModel.hingeDepth }, swings: pendulums.map(p => ({ angle: p.angle, velocity: p.velocity, free: p.free })) }),
     update(open, time, motion, pointer, dt, camera) {
       // Switch only after the aperture fills the view, before its near plane
       // can be clipped. The same rule applies when scrolling backwards.
       const outside = camera.position.z > .18
+      if (cullWallFrames) updateWallFrames(camera, outside)
       entryLightMaterial.opacity = .22 * Math.sin(Math.PI * Math.min(1, open / .7))
       entryLight.visible = outside && entryLightMaterial.opacity > .001
       if (outside !== portalActive) {

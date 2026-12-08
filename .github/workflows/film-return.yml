@@ -23,6 +23,7 @@ jobs:
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
           TEST_PROFILE: desktop
+          HEAD_BRANCH: ${{ github.head_ref }}
           REQUIRE_BFCACHE: '1'
           EVIDENCE_DIR: artifacts/retorno
         run: |
@@ -39,6 +40,24 @@ jobs:
           python scripts/test-ioio-entry.py
           python scripts/test-gallery-boundary.py
           python scripts/test-house-preparation.py
+          node scripts/test-map-cache.mjs
+          python scripts/test-house-portal.py
+          if [[ "$HEAD_BRANCH" == "fix/mobile-cache-runtime-regression" ]]; then
+            mkdir -p artifacts/retorno/runtime
+            for port in 4174 4173; do
+              for profile in normal constrained entry; do
+                options=()
+                case "$profile" in
+                  constrained) options+=(--constrained) ;;
+                  entry) options+=(--entry-phone) ;;
+                esac
+                out="artifacts/retorno/runtime/$port/$profile"
+                mkdir -p "$out"
+                python scripts/measure-house-mobile.py "http://127.0.0.1:$port/" "$out/visits.jsonl" \
+                  --run 0 --trace-dir "$out" "${options[@]}"
+              done
+            done
+          fi
       - name: Registrar entrega HTTP dos vídeos na produção e na prévia do PR
         if: always()
         env:
@@ -94,12 +113,14 @@ jobs:
             browser: firefox
             profile: desktop
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 18
     defaults:
       run:
         working-directory: Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -110,10 +131,27 @@ jobs:
         env:
           TEST_PROFILE: ${{ matrix.profile }}
           TEST_ENGINE: ${{ matrix.browser }}
+          HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           (cd dist && python -m RangeHTTPServer 4173) > /tmp/hipocampo-mobile.log 2>&1 &
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
           if [ "$TEST_ENGINE" = webkit ]; then
+            if [[ "$HEAD_BRANCH" == "fix/mobile-cache-runtime-regression" ]]; then
+              mkdir -p artifacts/retorno/editorial
+              git worktree add --detach /tmp/hipocampo-webkit-base HEAD^1
+              (cd "/tmp/hipocampo-webkit-base/Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo" && npm run build && cd dist && python -m RangeHTTPServer 4174) > /tmp/hipocampo-webkit-base.log 2>&1 &
+              curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4174/ -o /dev/null
+              # Alternate the order to distribute runner load over both revisions.
+              for visit in 0 1 2 3 4; do
+                ports="4174 4173"
+                if (( visit % 2 )); then ports="4173 4174"; fi
+                for port in $ports; do
+                  output=house-webkit
+                  if [[ "$port" == 4174 ]]; then output=house-webkit-base; fi
+                  python scripts/measure-house-mobile.py "http://127.0.0.1:$port/" "artifacts/retorno/editorial/$output.jsonl" --webkit --run "$visit"
+                done
+              done
+            fi
             python scripts/test-gallery-editorial.py
             python scripts/test-film-title-ink.py
             python tools/qa-film-entrances.py --browser webkit --url http://127.0.0.1:4173/

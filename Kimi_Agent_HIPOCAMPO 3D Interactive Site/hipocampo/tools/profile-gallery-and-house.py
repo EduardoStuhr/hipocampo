@@ -29,7 +29,9 @@ requestAnimationFrame(frame);
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                  args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    mobile = os.getenv("MOBILE") == "1"
+    page = browser.new_page(viewport={"width": 414 if mobile else 1366, "height": 896 if mobile else 768},
+                            device_scale_factor=2 if mobile else 1, is_mobile=mobile, has_touch=mobile)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.add_init_script(probe)
