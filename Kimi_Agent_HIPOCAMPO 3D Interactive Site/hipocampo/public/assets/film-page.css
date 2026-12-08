@@ -1,7 +1,6 @@
 @font-face { font-family: AquilineTwo; src: url('/fonts/aquiline-two-regular.woff2'); font-display: swap; }
 @font-face { font-family: SquidBoy; src: url('/fonts/SquidBoy-Thin.woff2'); font-display: swap; }
 * { box-sizing: border-box; }
-html, body { overflow-x: clip; max-width: 100%; }
 body { margin: 0; color: #2624db; background: white; font: 1.15rem/1.35 SquidBoy, sans-serif; }
 nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.25rem 5vw; }
 a { color: inherit; text-underline-offset: .22em; }
@@ -14,24 +13,41 @@ dl, dd { margin: 0; }
 dl > div { margin-top: 1.25rem; }
 dt { font-weight: bold; }
 .credits img { width: 100%; height: auto; display: block; }
-nav { border-top: 1px solid currentColor; padding-block: 2rem; }
+nav {
+  border-top: 1px solid currentColor;
+  padding-block: 2rem;
+  padding-inline: max(5vw, env(safe-area-inset-left)) max(5vw, env(safe-area-inset-right));
+}
+nav a { min-width: 0; overflow-wrap: anywhere; }
 nav small { display: block; font-size: .85rem; }
 @media (max-width: 768px) {
   .credits { grid-template-columns: 1fr; gap: 1.75rem; padding: 2rem 4vw; }
 }
 
 
-.opening { position: relative; overflow: clip; height: 100svh; background: #201810; perspective: 1200px; }
-.opening img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 53% 50%; }
+.opening { position: relative; display: flow-root; min-height: 100svh; background: #201810; perspective: 1200px; }
+.opening img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 53% 50%; }
 .opening .opening-motion { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 53% 50%; opacity: 0; pointer-events: none; }
 .opening-motion.is-playing { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .opening .opening-motion { display: none; }
 }
-.opening h1 { position: absolute; left: max(4%, env(safe-area-inset-left)); top: max(2.8%, env(safe-area-inset-top)); margin: 0; color: #fff; max-width: 92%; font: 400 min(14vw, 21.6svh)/1.05 AquilineTwo, cursive; letter-spacing: -.045em; }
+/* Keep the title in flow so wrapping or larger type can grow the cover.
+   Aquiline's initial and final strokes extend beyond the text advance. */
+.opening h1 {
+  position: relative;
+  margin-inline: max(4vw, var(--title-start, 0px), env(safe-area-inset-left))
+    max(4vw, .28em, env(safe-area-inset-right));
+  padding-block: max(2.8svh, env(safe-area-inset-top)) .3em;
+  color: #fff;
+  font: 400 min(14vw, 21.6svh)/1.05 AquilineTwo, cursive;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+
 .credits.immersive { display: block; padding: 0; }
 .spread { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); align-items: center; }
-.credit-copy { padding: 1rem; }
+.credit-copy { min-width: 0; padding: 1rem; overflow-wrap: anywhere; }
 .slide { margin: 0; }
 .slide img, .slide video { display: block; width: 100%; height: auto; }
 .loop-exit { display: inline-block; }
@@ -57,25 +73,17 @@ nav small { display: block; font-size: .85rem; }
 }
 @media (max-width: 768px) {
   .opening {
-    height: auto;
-    aspect-ratio: 1280 / 851;
-    max-height: 62svh;
-    width: 100%;
-  }
-  .opening img,
-  .opening .opening-motion {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 53% 50%;
+    --cover-height: calc(100vw * 851 / 1280);
+    min-height: min(62svh, var(--cover-height));
   }
   .opening h1 {
-    font-size: clamp(3.2rem, 21vw, 7.2rem);
-    line-height: .9;
+    font-size: clamp(2rem, 21vw, 7.2rem);
+    padding-block-start: max(min(1.86vw, 1.736svh), env(safe-area-inset-top));
   }
   .spread { display: contents; }
   .immersive .credit-copy {
-    padding: 2.25rem 5vw;
+    padding-block: 2.25rem;
+    padding-inline: max(5vw, 1rem, env(safe-area-inset-left)) max(5vw, 1rem, env(safe-area-inset-right));
     text-align: center;
     background: white;
   }
@@ -112,7 +120,9 @@ nav small { display: block; font-size: .85rem; }
   }
   .curtain-ready .loop-exit {
     background: white;
-    left: .75rem;
+    left: max(.75rem, env(safe-area-inset-left));
+    max-width: calc(100% - max(.75rem, env(safe-area-inset-left)) - max(.75rem, env(safe-area-inset-right)));
+    overflow-wrap: anywhere;
     bottom: max(.6rem, env(safe-area-inset-bottom));
   }
 }
@@ -140,11 +150,24 @@ html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
   :is(.immersive--marta-clarisse, .immersive--neuza, .immersive--tereza, .immersive--jo) dl { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1rem; }
 }
 @media (max-width: 768px) {
-  :is(.opening--marta-clarisse, .opening--neuza, .opening--tereza, .opening--jo) { aspect-ratio: 16 / 9; }
-  :is(.opening--marta-clarisse, .opening--neuza, .opening--tereza, .opening--jo) h1 { font-size: min(10.4vw, 16.8svh); }
+  :is(.opening--marta-clarisse, .opening--neuza, .opening--tereza, .opening--jo) { --cover-height: 56.25vw; }
+  :is(.opening--marta-clarisse, .opening--neuza, .opening--tereza, .opening--jo) h1 { font-size: min(10.4vw, 16.8svh); padding-block-start: max(min(1.575vw, 1.736svh), env(safe-area-inset-top)); }
 }
 
-.opening--jo h1 { left: max(4%, .64em, env(safe-area-inset-left)); }
+/* Reserve ink space at narrow widths and when a touch viewport rotates.
+   Ioiô has a narrower initial stroke; Jo has the widest overhang. */
+.opening--jo { --title-start: .64em; }
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
+  .opening h1 { line-height: 1.35; padding-block-end: var(--title-tail, 1.95em); }
+  .opening { --title-start: .56em; }
+  .opening--ioio { --title-start: .2em; --title-tail: 1.25em; }
+  .opening--jo { --title-start: 1.2em; --title-tail: 1.25em; }
+}
+
+@media (min-width: 769px) and (pointer: coarse) and (max-height: 500px) {
+  /* The return link shares the credit column in the two-column layout. */
+  .immersive .credit-copy { padding-block-end: 4rem; }
+}
 
 /* Reserve the dock before deferred scripts run. The ordinary document remains
    available when scripting is disabled. */
