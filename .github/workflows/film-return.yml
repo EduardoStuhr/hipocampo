@@ -45,8 +45,17 @@ jobs:
           if [[ "$HEAD_BRANCH" == "fix/mobile-cache-runtime-regression" ]]; then
             mkdir -p artifacts/retorno/runtime
             for port in 4174 4173; do
-              MOBILE=1 CPU=4 TRACE=1 BASE_URL="http://127.0.0.1:$port" OUTPUT="artifacts/retorno/runtime/$port.json" python tools/profile-gallery-and-house.py
-              gzip "artifacts/retorno/runtime/$port.trace.json"
+              for profile in normal constrained entry; do
+                options=()
+                case "$profile" in
+                  constrained) options+=(--constrained) ;;
+                  entry) options+=(--entry-phone) ;;
+                esac
+                out="artifacts/retorno/runtime/$port/$profile"
+                mkdir -p "$out"
+                python scripts/measure-house-mobile.py "http://127.0.0.1:$port/" "$out/visits.jsonl" \
+                  --run 0 --trace-dir "$out" "${options[@]}"
+              done
             done
           fi
       - name: Registrar entrega HTTP dos vídeos na produção e na prévia do PR
