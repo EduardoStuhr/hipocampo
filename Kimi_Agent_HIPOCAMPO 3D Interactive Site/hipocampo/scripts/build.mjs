@@ -1,6 +1,6 @@
 import { films, renderFilm } from './film-pages.mjs'
 import { packagedFilmVideos } from './jo-media.mjs'
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -81,8 +81,18 @@ for (const film of films) {
   writeFileSync(path.join(directory, 'index.html'), renderFilm(film, filmAssets))
 }
 
-// Pages supports 100 header rules. Unlisted future files retain revalidation.
-const immutable = [...hashedPaths].sort().slice(0, 100)
+// Some editorial photos ship with content hashes already in their names.
+for (const file of readdirSync(path.join(publicRoot, 'images'), { recursive: true })) {
+  const digest = file.match(/-([a-f0-9]{12})\.[a-z]+$/)?.[1]
+  if (!digest) continue
+  const bytes = readFileSync(path.join(publicRoot, 'images', file))
+  if (createHash('sha256').update(bytes).digest('hex').startsWith(digest)) {
+    hashedPaths.add('/images/' + file.split(path.sep).join('/'))
+  }
+}
+// All remaining URLs inherit Pages' revalidation default.
+const immutable = [...hashedPaths].sort()
+if (immutable.length > 100) throw new Error('O build excedeu as 100 regras de cabeçalho do Pages')
 writeFileSync(path.join(outputRoot, '_headers'), immutable.map(url =>
   url + '\n  Cache-Control: public, max-age=31536000, immutable\n'
 ).join('\n'))

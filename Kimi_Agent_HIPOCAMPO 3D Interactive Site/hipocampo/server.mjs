@@ -2,6 +2,7 @@ import { films, renderFilm } from './scripts/film-pages.mjs'
 import { packagedFilmVideos } from './scripts/jo-media.mjs'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import { createReadStream, readFile, stat } from 'node:fs'
 import path from 'node:path'
@@ -63,34 +64,8 @@ function resolveRequest(requestUrl) {
   return isPublicFile ? requestedFile : null
 }
 
-function getCacheControl(requestUrl, requestedFile, pathname) {
-  if (pathname === '/' || pathname === '/index.html' || requestedFile.endsWith('index.html')) {
-    return 'no-cache'
-  }
-
-  const urlObj = new URL(requestUrl, 'http://localhost')
-  if (urlObj.searchParams.has('v')) {
-    return 'public, max-age=31536000, immutable'
-  }
-
-  const ext = path.extname(requestedFile).toLowerCase()
-  const baseName = path.basename(requestedFile)
-
-  if (/-[A-Za-z0-9_-]{8,}\./.test(baseName)) {
-    return 'public, max-age=31536000, immutable'
-  }
-
-  if (['.woff2', '.woff', '.ttf', '.otf'].includes(ext) || pathname.startsWith('/fonts/')) {
-    return 'public, max-age=31536000, immutable'
-  }
-
-  if (['.webp', '.png', '.jpg', '.jpeg', '.svg'].includes(ext) || pathname.startsWith('/images/')) {
-    return 'public, max-age=31536000, immutable'
-  }
-
-  return 'no-cache'
-}
-
+// This server serves editable source files. Immutable build URLs are handled
+// by dist/_headers in Pages. Query strings are not content fingerprints.
 async function getPayload(requestedFile, contents, ext, acceptEncoding) {
   if (!compressibleExtensions.has(ext) || contents.length < 120) {
     return { data: contents, encoding: null }
@@ -202,7 +177,7 @@ const server = createServer((request, response) => {
   }
 
   if (path.extname(requestedFile).toLowerCase() === '.mp4') {
-    serveVideo(request, response, requestedFile, getCacheControl(request.url || '/', requestedFile, pathname))
+    serveVideo(request, response, requestedFile, 'no-cache')
     return
   }
 
@@ -215,21 +190,28 @@ const server = createServer((request, response) => {
 
     const ext = path.extname(requestedFile).toLowerCase()
     const contentType = contentTypes[ext] || 'application/octet-stream'
-    const cacheControl = getCacheControl(request.url || '/', requestedFile, pathname)
+    const cacheControl = 'no-cache'
     const acceptEncoding = request.headers['accept-encoding'] || ''
 
     try {
+      const etag = 'W/"' + createHash('sha256').update(contents).digest('base64url') + '"'
+      const validators = { ETag: etag, 'Cache-Control': cacheControl, Vary: 'Accept-Encoding' }
+      if (request.headers['if-none-match']?.split(/,\s*/).includes(etag)) {
+        response.writeHead(304, validators)
+        response.end()
+        return
+      }
       const { data, encoding } = await getPayload(requestedFile, contents, ext, acceptEncoding)
 
       const headers = {
         'Content-Type': contentType,
         'Cache-Control': cacheControl,
         'Content-Length': data.length,
+        ...validators,
       }
 
       if (encoding) {
         headers['Content-Encoding'] = encoding
-        headers['Vary'] = 'Accept-Encoding'
       }
 
       response.writeHead(200, headers)
