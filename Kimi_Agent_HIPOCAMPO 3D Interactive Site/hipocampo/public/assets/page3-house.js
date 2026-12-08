@@ -550,6 +550,7 @@ async function mount(section, controller, onFailure, onProgress) {
     const lighting = archive.prepareStaticLighting(controller.signal, (done, total) => onProgress('lighting', done, total))
       .then(() => performance.measure('hipocampo:house-lighting', { start: lightingStart }))
     const exteriorReady = Promise.all(exteriorTextures).then(async textures => {
+      if (!mobileGraphics) await lighting
       let sliceStart = -Infinity, submitted = 0
       for (const texture of textures) {
         // Retain the desktop cadence. On touch devices several small fragments
@@ -675,9 +676,11 @@ function init() {
     if (!previewArtwork) return
     const { facade, facadeImage } = previewArtwork
     const source = new Image()
+    source.crossOrigin = 'anonymous'
     source.src = facade.src.replace('.webp', '-hd.webp')
     source.decode().then(() => {
       if (!section.isConnected || section.classList.contains('has-house-frame')) return
+      facadeImage.crossOrigin = source.crossOrigin
       facadeImage.src = source.src
       positionPreview(previewScroll?.progress || 0)
       performance.mark('hipocampo:house-facade-ready')
