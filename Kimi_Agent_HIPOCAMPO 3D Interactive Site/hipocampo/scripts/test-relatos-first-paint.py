@@ -72,7 +72,7 @@ def ready(page):
     state = page.evaluate(STATE)
     # Test-side sampling uses page evaluation so headless WebKit keeps
     # presenting frames while the trace and shader compiler are active.
-    while state and state['state'] == 'pending' and monotonic() < deadline:
+    while (not state or state['state'] == 'pending') and monotonic() < deadline:
         page.wait_for_timeout(120)
         state = page.evaluate(STATE)
     assert state and state['state'] == 'ready', state
