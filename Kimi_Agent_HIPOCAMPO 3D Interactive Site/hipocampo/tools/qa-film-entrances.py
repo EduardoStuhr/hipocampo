@@ -63,8 +63,9 @@ def run(browser, profile, url):
     page.set_viewport_size({'width': 414, 'height': 896})
     page.wait_for_function("document.querySelectorAll('.film-entry').length === 5")
     verify(page, 1, 'center', 1)
-    cards.nth(1).locator('.film-explore').click()
-    page.wait_for_url('**/fotofilmes/marta-clarisse*')
+    with page.expect_navigation(url='**/fotofilmes/marta-clarisse*', wait_until='commit'):
+        cards.nth(1).locator('.film-explore').tap()
+    page.locator('.opening h1').wait_for(state='attached')
     assert page.locator('.film-entry').count() == 0
     context.close()
 
