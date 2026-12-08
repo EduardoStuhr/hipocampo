@@ -8,7 +8,7 @@ export function mountRelatosEnvelope(section) {
   section.classList.add('stories-letter-section')
   section.innerHTML = `
     <div class="stories-scroll-track">
-      <div class="stories-correspondence">
+      <div class="stories-correspondence" data-envelope-state="pending">
         <div class="stories-introduction">
           <h2 id="relatos-title">Relatos</h2>
         </div>
@@ -60,24 +60,9 @@ export function mountRelatosEnvelope(section) {
   media.add('(prefers-reduced-motion: no-preference)', () => {
     setPhase('closed')
     measure()
-    let currentProgress = 0, experience = null, valid = true, loading = false
-    const loader = new IntersectionObserver(async entries => {
-      if (!entries.some(entry => entry.isIntersecting) || loading) return
-      loading = true
-      loader.disconnect()
-      try {
-        const { createEnvelopeExperience } = await import('./stories-envelope-3d.js?v=paper-wax-1')
-        const model = await createEnvelopeExperience(stage)
-        if (!valid) { model.dispose(); return }
-        experience = model
-        delete stage.dataset.envelopeFallback
-        stage.envelopeExperience = model
-        experience.setProgress(currentProgress)
-      } catch {
-        if (valid) stage.dataset.envelopeFallback = 'true'
-      }
-    }, { rootMargin: '700px' })
-    loader.observe(track)
+    const controller = new AbortController()
+    let experience = null
+    stage.dataset.envelopeState = 'pending'
     const timeline = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
@@ -85,9 +70,8 @@ export function mountRelatosEnvelope(section) {
         start: 'top top', end: 'bottom bottom', scrub: true,
         invalidateOnRefresh: true, onRefreshInit: measure,
         onUpdate: self => {
-          currentProgress = self.progress
-          experience?.setProgress(currentProgress)
-          setPhase(currentProgress < .06 ? 'closed' : currentProgress < .8 ? 'opening' : 'open')
+          experience?.setProgress(self.progress)
+          setPhase(self.progress < .06 ? 'closed' : self.progress < .8 ? 'opening' : 'open')
         },
       },
     })
@@ -105,10 +89,30 @@ export function mountRelatosEnvelope(section) {
       .to(paper, { scaleX: () => geometry.zoom, scaleY: () => geometry.zoom, y: () => geometry.zoomY, rotationX: 0, rotationY: 0, duration: .32 }, .48)
       .to(room, { autoAlpha: 1, duration: .06 }, .8)
       .to({}, { duration: .14 }, .86)
-    return () => {
-      valid = false
+    const trigger = timeline.scrollTrigger
+    // Use the current scroll with cached trigger bounds. A scroll or history
+    // restore can land between ScrollTrigger's update and the first paint.
+    const readProgress = () => gsap.utils.clamp(0, 1,
+      (trigger.scroll() - trigger.start) / (trigger.end - trigger.start || 1))
+    const { signal } = controller
+    const loader = new IntersectionObserver(async entries => {
+      if (!entries.some(entry => entry.isIntersecting) || signal.aborted) return
       loader.disconnect()
-      experience?.dispose()
+      try {
+        const { createEnvelopeExperience } = await import('./stories-envelope-3d.js?v=paper-wax-1')
+        signal.throwIfAborted()
+        const model = await createEnvelopeExperience(stage, { readProgress, signal })
+        signal.throwIfAborted()
+        experience = stage.envelopeExperience = model
+        model.start()
+      } catch {
+        if (!signal.aborted) stage.dataset.envelopeState = 'fallback'
+      }
+    }, { rootMargin: '700px' })
+    loader.observe(track)
+    return () => {
+      controller.abort()
+      loader.disconnect()
       if (stage.envelopeExperience === experience) delete stage.envelopeExperience
     }
   })

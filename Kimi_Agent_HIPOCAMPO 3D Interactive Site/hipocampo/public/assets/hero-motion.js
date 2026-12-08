@@ -529,7 +529,11 @@ function initializeHeroMotion() {
     lenis.resize()
     ScrollTrigger.refresh()
 
-    if (window.location.hash && !window.location.hash.startsWith('#galeria-')) {
+    // The native history entry can already have restored a point inside Relatos.
+    // A fragment locates the section on a fresh visit, not on a scroll restore.
+    const restoredStories = location.hash === '#relatos' && scrollY > 0
+      && (entry?.type === 'reload' || entry?.type === 'back_forward')
+    if (!restoredStories && window.location.hash && !window.location.hash.startsWith('#galeria-')) {
       scrollToHash(window.location.hash, true)
     }
   })

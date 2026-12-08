@@ -130,7 +130,7 @@ function waxSeal(material) {
   return group
 }
 
-export async function createEnvelopeExperience(stage) {
+export async function createEnvelopeExperience(stage, { readProgress, signal }) {
   const canvas = document.createElement('canvas')
   canvas.className = 'stories-envelope-canvas'
   canvas.setAttribute('aria-hidden', 'true')
@@ -145,7 +145,6 @@ export async function createEnvelopeExperience(stage) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   const coarse = matchMedia('(pointer: coarse)').matches
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.25 : 1.5))
-  stage.append(canvas)
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(38, 1, .1, 100)
@@ -200,8 +199,9 @@ export async function createEnvelopeExperience(stage) {
   key.shadow.radius = 3
   scene.add(key)
 
-  let disposed = false, ready = false, contextLost = false, intersecting = false, visible = false
-  let progress = 0, frame = 0, frames = 0, lastDrawn = -1
+  let disposed = false, started = false, ready = false
+  let contextLost = false, intersecting = false, visible = false, sizeDirty = false
+  let progress = readProgress(), frame = 0, frames = 0, lastDrawn = -1
   let closedZ = 20, closedY = -1, width = 1, height = 1
   const updateModel = () => {
     top.rotation.x = radians(-170) * smooth(.055, .32, progress)
@@ -214,30 +214,48 @@ export async function createEnvelopeExperience(stage) {
     envelope.position.y = lerp(closedY, 0, travel)
     envelope.rotation.set(lerp(-.025, 0, travel), lerp(.025, 0, travel), lerp(-.012, 0, travel))
   }
+  const resize = () => {
+    const nextWidth = stage.clientWidth
+    const nextHeight = stage.clientHeight
+    if (!nextWidth || !nextHeight) return false
+    if (nextWidth !== width || nextHeight !== height) {
+      width = nextWidth
+      height = nextHeight
+      camera.aspect = width / height
+      camera.updateProjectionMatrix()
+      const tangent = Math.tan(radians(camera.fov / 2))
+      const coverage = Math.min(.88, 640 / width)
+      closedZ = Math.max(w / (2 * tangent * camera.aspect * coverage), h / (2 * tangent * .40))
+      closedY = -.08 * (2 * closedZ * tangent)
+      renderer.setSize(width, height, false)
+    }
+    sizeDirty = false
+    return true
+  }
   const requestRender = (force = false) => {
-    if (disposed || contextLost || frame || (!visible && !force)) return
+    if (!started || disposed || contextLost || frame || (!visible && !force)) return
     frame = requestAnimationFrame(() => {
       frame = 0
-      if (disposed || contextLost || (!visible && !force)) return
+      if (disposed || contextLost || (!visible && !force) || document.hidden) return
+      if (sizeDirty && !resize()) return
+      if (!ready) progress = readProgress()
       updateModel()
-      renderer.render(scene, camera)
+      try {
+        renderer.render(scene, camera)
+      } catch {
+        dispose()
+        stage.dataset.envelopeState = 'fallback'
+        return
+      }
+      if (context.isContextLost()) return
       frames++
       lastDrawn = progress
-      if (!ready) { ready = true; stage.classList.add('stories-three-ready') }
+      if (!ready) {
+        ready = true
+        if (!canvas.isConnected) stage.append(canvas)
+        stage.dataset.envelopeState = 'ready'
+      }
     })
-  }
-  const resize = () => {
-    if (disposed) return
-    width = stage.clientWidth
-    height = stage.clientHeight
-    camera.aspect = width / height
-    camera.updateProjectionMatrix()
-    const tangent = Math.tan(radians(camera.fov / 2))
-    const coverage = Math.min(.88, 640 / width)
-    closedZ = Math.max(w / (2 * tangent * camera.aspect * coverage), h / (2 * tangent * .40))
-    closedY = -.08 * (2 * closedZ * tangent)
-    renderer.setSize(width, height, false)
-    requestRender()
   }
   const observer = new IntersectionObserver(entries => {
     intersecting = entries[0].isIntersecting
@@ -245,30 +263,72 @@ export async function createEnvelopeExperience(stage) {
     if (visible) requestRender()
     else { cancelAnimationFrame(frame); frame = 0 }
   }, { threshold: .01 })
-  const resizeObserver = new ResizeObserver(resize)
+  const resizeObserver = new ResizeObserver(() => {
+    // Resizing clears a drawing buffer. Resize and draw in the same frame.
+    sizeDirty = true
+    requestRender()
+  })
   const visibility = () => {
     visible = intersecting && !document.hidden
-    if (visible) requestRender()
-    else { cancelAnimationFrame(frame); frame = 0 }
+    if (visible) {
+      progress = readProgress()
+      requestRender()
+    } else { cancelAnimationFrame(frame); frame = 0 }
   }
   const lost = event => {
     event.preventDefault()
     ready = false
     contextLost = true
     cancelAnimationFrame(frame); frame = 0
-    stage.classList.remove('stories-three-ready')
+    stage.dataset.envelopeState = 'fallback'
   }
   const restored = () => { contextLost = false; requestRender(true) }
+  const dispose = () => {
+    if (disposed) return
+    disposed = true
+    cancelAnimationFrame(frame)
+    observer.disconnect()
+    resizeObserver.disconnect()
+    document.removeEventListener('visibilitychange', visibility)
+    canvas.removeEventListener('webglcontextlost', lost)
+    canvas.removeEventListener('webglcontextrestored', restored)
+    signal.removeEventListener('abort', dispose)
+    const geometries = new Set(), materials = new Set()
+    scene.traverse(object => {
+      if (object.geometry) geometries.add(object.geometry)
+      if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach(material => materials.add(material))
+    })
+    geometries.forEach(geometry => geometry.dispose())
+    materials.forEach(material => material.dispose())
+    textures.map.dispose(); textures.bump.dispose()
+    key.shadow.map?.dispose()
+    renderer.dispose()
+    renderer.forceContextLoss()
+    canvas.remove()
+  }
   canvas.addEventListener('webglcontextlost', lost)
   canvas.addEventListener('webglcontextrestored', restored)
   document.addEventListener('visibilitychange', visibility)
-  resize()
-  if (renderer.compileAsync) await renderer.compileAsync(scene, camera)
-  observer.observe(stage)
-  resizeObserver.observe(stage)
-  requestRender(true)
+  signal.addEventListener('abort', dispose, { once: true })
+  try {
+    signal.throwIfAborted()
+    resize()
+    updateModel()
+    if (renderer.compileAsync) await renderer.compileAsync(scene, camera)
+    signal.throwIfAborted()
+  } catch (error) {
+    dispose()
+    throw error
+  }
 
   return {
+    start() {
+      started = true
+      sizeDirty = true
+      observer.observe(stage)
+      resizeObserver.observe(stage)
+      requestRender(true)
+    },
     setProgress(value) {
       const previous = progress
       progress = clamp(value, 0, 1)
@@ -276,32 +336,11 @@ export async function createEnvelopeExperience(stage) {
       if (progress < .87 || previous < .87 || lastDrawn < .87) requestRender()
     },
     getDiagnostics() {
-      return { ready, visible, contextLost, progress, frames, width, height,
+      return { ready, visible, contextLost, progress, lastDrawn, frames, width, height,
         pixelRatio: renderer.getPixelRatio(), drawCalls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
         topAngle: top.rotation.x, leftAngle: left.rotation.y, cameraZ: camera.position.z }
     },
-    dispose() {
-      disposed = true
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-      resizeObserver.disconnect()
-      document.removeEventListener('visibilitychange', visibility)
-      canvas.removeEventListener('webglcontextlost', lost)
-      canvas.removeEventListener('webglcontextrestored', restored)
-      const geometries = new Set(), materials = new Set()
-      scene.traverse(object => {
-        if (object.geometry) geometries.add(object.geometry)
-        if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach(material => materials.add(material))
-      })
-      geometries.forEach(geometry => geometry.dispose())
-      materials.forEach(material => material.dispose())
-      textures.map.dispose(); textures.bump.dispose()
-      key.shadow.map?.dispose()
-      renderer.dispose()
-      renderer.forceContextLoss()
-      canvas.remove()
-      stage.classList.remove('stories-three-ready')
-    },
+    dispose,
   }
 }

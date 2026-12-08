@@ -5,7 +5,13 @@
 .stories-introduction { position: absolute; inset: max(4.25rem, 7svh) 1.25rem 66%; display: grid; place-items: center; text-align: center; pointer-events: none; }
 #relatos .stories-introduction h2 { position: relative; top: -.34em; margin: 0; color: #f4f0e7; font: 400 min(clamp(3.8rem, 9vw, 10rem), 15svh)/1.2 "AquilineTwo", Georgia, serif; }
 .stories-envelope-canvas { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; pointer-events: none; }
-.stories-three-ready .stories-envelope-scene { opacity: 0; pointer-events: none; }
+/* Reveal the fallback only if the 3D experience cannot draw. */
+.stories-correspondence:not([data-envelope-state="fallback"]) .stories-envelope-scene,
+.stories-correspondence:not([data-envelope-state="ready"]) .stories-envelope-canvas { visibility: hidden; }
+.stories-correspondence[data-envelope-state="pending"] .stories-introduction {
+  opacity: 1 !important;
+  transform: none !important;
+}
 .stories-envelope-scene { position: absolute; left: 50%; top: 58%; width: min(88vw, 34rem, 61svh); aspect-ratio: 1.58; transform: translate(-50%, -50%); perspective: 1200px; isolation: isolate; }
 .stories-envelope-back { position: absolute; inset: 0; z-index: 0; background: #d9cbae; border: 1px solid #c7b58f; border-radius: .25rem; box-shadow: 0 1.5rem 3rem #210c0740; }
 .stories-paper-pocket { position: absolute; inset: 0; z-index: 1; overflow: hidden; perspective: 1200px; }
