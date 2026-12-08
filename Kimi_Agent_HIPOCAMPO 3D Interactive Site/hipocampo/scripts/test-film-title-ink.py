@@ -29,9 +29,9 @@ MEASURE="""e=>{
  }
  for(let a=e;a;a=a.parentElement){
    const st=getComputedStyle(a), b=a.getBoundingClientRect()
-   if(['clip','hidden'].includes(st.overflowX) || ['clip','hidden'].includes(st.overflowY)){
-      const x=['clip','hidden'].includes(st.overflowX)?Math.min(result.left-b.left,b.right-result.right):null
-      const y=['clip','hidden'].includes(st.overflowY)?Math.min(result.top-b.top,b.bottom-result.bottom):null
+   if(a.matches('.opening') || ['clip','hidden'].includes(st.overflowX) || ['clip','hidden'].includes(st.overflowY)){
+      const x=(a.matches('.opening') || ['clip','hidden'].includes(st.overflowX))?Math.min(result.left-b.left,b.right-result.right):null
+      const y=(a.matches('.opening') || ['clip','hidden'].includes(st.overflowY))?Math.min(result.top-b.top,b.bottom-result.bottom):null
       result.clips.push([a.className||a.tagName,x,y])
    }
  }

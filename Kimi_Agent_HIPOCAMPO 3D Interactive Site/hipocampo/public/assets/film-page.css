@@ -158,9 +158,15 @@ html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
    Ioiô has a narrower initial stroke; Jo has the widest overhang. */
 .opening--jo { --title-start: .64em; }
 @media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
+  .opening h1 { line-height: 1.35; padding-block-end: var(--title-tail, 1.95em); }
   .opening { --title-start: .56em; }
-  .opening--ioio { --title-start: .2em; }
-  .opening--jo { --title-start: 1.2em; }
+  .opening--ioio { --title-start: .2em; --title-tail: 1.25em; }
+  .opening--jo { --title-start: 1.2em; --title-tail: 1.25em; }
+}
+
+@media (min-width: 769px) and (pointer: coarse) and (max-height: 500px) {
+  /* The return link shares the credit column in the two-column layout. */
+  .immersive .credit-copy { padding-block-end: 4rem; }
 }
 
 /* Reserve the dock before deferred scripts run. The ordinary document remains
