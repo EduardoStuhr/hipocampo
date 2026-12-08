@@ -112,3 +112,33 @@ As sondas de API medem o tempo observado pela thread chamadora. Decode pode ocor
 | hipocampo:house-lighting | 104,8 |
 
 As sondas de API medem o tempo observado pela thread chamadora. Decode pode ocorrer em paralelo. As marcas de módulos incluem tempo de agendamento. Iluminação e uploads podem se sobrepor. As durações dessas fases não devem ser somadas. O tempo físico de execução de shaders na GPU não foi medido.
+
+## Intervalos da preparação da casa
+
+Medianas em milissegundos das visitas arquivadas, de `f81d53d` para `53a01e4`. A barra é observada quando chega a 100%. Um valor negativo na última coluna significa que a barra terminou antes do primeiro quadro. A coluna de upload inclui a espera e o trabalho entre as duas marcas.
+
+| Perfil | Visita | N main/PR | Início → quadro | Início → 100% | Renderer → fim do upload exterior | Fim do upload exterior → materiais | Quadro → 100% |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Chromium toque | fria | 5/5 | 2115,3 → 1682,6 | 1693,2 → 1683,1 | 744,7 → 338,4 | 850,8 → 850,6 | -422,1 → 0,5 |
+| Chromium toque | repetida | 5/5 | 2138,4 → 1555,2 | 1662,8 → 1555,6 | 763,1 → 249,8 | 849,8 → 849,5 | -465,1 → 0,4 |
+| Chromium desktop | fria | 5/5 | 2060,0 → 2153,6 | 1675,9 → 2154,4 | 774,7 → 765,9 | 832,4 → 850,5 | -401,0 → 0,6 |
+| Chromium desktop | repetida | 5/5 | 2046,5 → 2096,6 | 1611,4 → 2096,9 | 747,9 → 762,9 | 802,6 → 816,5 | -430,9 → 0,5 |
+| Chromium toque 4× | fria | 5/5 | 5832,0 → 5937,4 | 5273,0 → 5939,9 | 1979,4 → 1686,5 | 2046,9 → 2333,8 | -547,0 → 2,4 |
+| Chromium toque 4× | repetida | 5/5 | 4049,7 → 3933,0 | 3563,8 → 3934,6 | 1604,7 → 1159,6 | 1929,6 → 2021,9 | -514,0 → 1,5 |
+| Chromium entrada 6× | fria | 5/5 | 8775,1 → 8451,9 | 8152,7 → 8455,5 | 3148,8 → 2641,1 | 2868,3 → 3266,7 | -596,3 → 3,6 |
+| Chromium entrada 6× | repetida | 5/5 | 6332,2 → 5041,8 | 5582,4 → 5044,3 | 2469,9 → 1550,0 | 2882,2 → 2559,5 | -666,6 → 3,5 |
+| WebKit toque macOS | fria | 5/5 | 1671,0 → 1174,0 | 1602,0 → 1175,0 | 788,0 → 315,0 | 701,0 → 701,0 | -85,0 → 1,0 |
+| WebKit toque macOS | repetida | 5/5 | 1529,0 → 978,0 | 1401,0 → 979,0 | 718,0 → 264,0 | 548,0 → 533,0 | -126,0 → 1,0 |
+| WebKit desktop macOS | fria | 5/5 | 1604,0 → 1656,0 | 1481,0 → 1657,0 | 698,0 → 734,0 | 693,0 → 751,0 | -100,0 → 1,0 |
+| WebKit desktop macOS | repetida | 5/5 | 1415,0 → 1558,0 | 1247,0 → 1559,0 | 679,0 → 691,0 | 497,0 → 565,0 | -86,0 → 1,0 |
+
+## Nova rodada pareada em WebKit Linux
+
+Builds de `f81d53d` e `53a01e4`, no mesmo executor com renderização por software. A ordem foi alternada por atraso (0, 1, 3, 5 e 10 s). São cinco contextos independentes por perfil e revisão, cada um com visita fria e repetida. A tabela mostra mediana da base → PR. A API Long Tasks não está disponível nesse motor. O servidor local RangeHTTPServer e a pilha gráfica Linux diferem do runner macOS, portanto os resultados absolutos dos ambientes não são diretamente comparáveis.
+
+| Perfil | Visita | N main/PR | FPS em movimento | p50 ms | p95 ms | p99 ms | Quadros >50 ms | Início → quadro ms | Início → 100% ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| WebKit toque Linux | fria | 5/5 | 20,9 → 21,2 | 42,0 → 46,5 | 69,9 → 68,2 | 99,3 → 70,7 | 6,0 → 10,0 | 2352,0 → 2237,0 | 2211,0 → 2238,0 |
+| WebKit toque Linux | repetida | 5/5 | 18,8 → 21,4 | 48,0 → 45,5 | 84,5 → 65,3 | 102,5 → 80,5 | 9,0 → 8,0 | 1856,0 → 1429,0 | 1767,0 → 1430,0 |
+| WebKit desktop Linux | fria | 5/5 | 22,9 → 22,0 | 36,5 → 42,0 | 73,8 → 68,6 | 115,0 → 100,7 | 5,0 → 6,0 | 1913,0 → 1964,0 | 1797,0 → 1965,0 |
+| WebKit desktop Linux | repetida | 5/5 | 22,5 → 21,6 | 40,0 → 41,5 | 70,1 → 64,8 | 110,0 → 102,8 | 6,0 → 7,0 | 1470,0 → 1608,0 | 1408,0 → 1609,0 |
