@@ -111,8 +111,25 @@ export function mountRelatosEnvelope(section) {
           else window.addEventListener('pageshow', afterRestore, { once: true, signal })
           signal.addEventListener('abort', resolve, { once: true })
         }),
-      ]).then(() => scrollY)
-      : Promise.resolve(null)
+      ])
+      : Promise.resolve()
+    const restorationInput = new AbortController()
+    const releaseRestoration = () => {
+      restoring = false
+      restorationInput.abort()
+    }
+    if (restoring) {
+      // Browsers and the existing refresh can change scrollY during startup.
+      // Cancel only when the user takes over or navigates to another anchor.
+      for (const type of ['wheel', 'pointerdown', 'touchstart', 'hashchange']) {
+        window.addEventListener(type, releaseRestoration, { passive: true, signal: restorationInput.signal })
+      }
+      window.addEventListener('keydown', event => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+          releaseRestoration()
+        }
+      }, { signal: restorationInput.signal })
+    }
     const restorePosition = progress => {
       if (signal.aborted) return
       // An upstream section can finish laying out during shader compilation.
@@ -152,11 +169,11 @@ export function mountRelatosEnvelope(section) {
     const loadExperience = async () => {
       if (signal.aborted) return
       loader.disconnect()
-      const nativeY = await restoration
+      await restoration
       const beforeFirstDraw = () => {
         if (!restoring) return
-        restoring = false
-        if (Math.abs(scrollY - nativeY) <= 2) restorePosition(savedProgress)
+        releaseRestoration()
+        restorePosition(savedProgress)
       }
       try {
         signal.throwIfAborted()
@@ -180,6 +197,7 @@ export function mountRelatosEnvelope(section) {
     else loader.observe(track)
     return () => {
       controller.abort()
+      releaseRestoration()
       cancelAnimationFrame(historyFrame)
       loader.disconnect()
       ScrollTrigger.removeEventListener('scrollEnd', savePosition)
