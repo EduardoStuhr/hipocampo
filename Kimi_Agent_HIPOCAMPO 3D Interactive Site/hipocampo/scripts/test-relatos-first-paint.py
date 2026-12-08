@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from time import monotonic
 
 from playwright.sync_api import sync_playwright
 
@@ -67,11 +68,14 @@ def open_home(page, direct):
 
 
 def ready(page):
-    try:
-        page.wait_for_selector(STAGE + '[data-envelope-state="ready"]', state='attached', timeout=45000)
-    except Exception as error:
-        raise AssertionError(page.evaluate(STATE)) from error
+    deadline = monotonic() + 45
     state = page.evaluate(STATE)
+    # Test-side sampling uses page evaluation so headless WebKit keeps
+    # presenting frames while the trace and shader compiler are active.
+    while state and state['state'] == 'pending' and monotonic() < deadline:
+        page.wait_for_timeout(120)
+        state = page.evaluate(STATE)
+    assert state and state['state'] == 'ready', state
     assert state['model']['ready'] and state['canvas'] and not state['visible'], state
     return state
 
