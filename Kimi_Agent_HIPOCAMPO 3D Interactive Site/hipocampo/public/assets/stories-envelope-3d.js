@@ -252,7 +252,6 @@ export async function createEnvelopeExperience(stage, { readProgress, signal }) 
       lastDrawn = progress
       if (!ready) {
         ready = true
-        if (!canvas.isConnected) stage.append(canvas)
         stage.dataset.envelopeState = 'ready'
       }
     })
@@ -312,6 +311,8 @@ export async function createEnvelopeExperience(stage, { readProgress, signal }) 
   signal.addEventListener('abort', dispose, { once: true })
   try {
     signal.throwIfAborted()
+    // Keep the surface connected for WebKit while CSS keeps it transparent.
+    stage.append(canvas)
     resize()
     updateModel()
     if (renderer.compileAsync) await renderer.compileAsync(scene, camera)

@@ -90,15 +90,65 @@ export function mountRelatosEnvelope(section) {
       .to(room, { autoAlpha: 1, duration: .06 }, .8)
       .to({}, { duration: .14 }, .86)
     const trigger = timeline.scrollTrigger
-    // Use the current scroll with cached trigger bounds. A scroll or history
-    // restore can land between ScrollTrigger's update and the first paint.
-    const readProgress = () => gsap.utils.clamp(0, 1,
-      (trigger.scroll() - trigger.start) / (trigger.end - trigger.start || 1))
+    // On startup and restoration, the cached ScrollTrigger bounds may be
+    // one layout behind the mounted track. Scroll frames still use onUpdate.
+    const readProgress = () => {
+      const { top, height } = track.getBoundingClientRect()
+      return gsap.utils.clamp(0, 1, -top / (height - stage.clientHeight || 1))
+    }
     const { signal } = controller
+    const navigation = performance.getEntriesByType('navigation')[0]?.type
+    const savedProgress = history.state?.hipocampoStoriesProgress
+    let restoring = (navigation === 'reload' || navigation === 'back_forward')
+      && (!location.hash || location.hash === '#relatos') && Number.isFinite(savedProgress)
+    const restoration = restoring
+      ? Promise.all([
+        document.fonts.ready,
+        new Promise(resolve => {
+          // Native scroll restoration can run after pageshow.
+          const afterRestore = () => requestAnimationFrame(resolve)
+          if (document.readyState === 'complete') afterRestore()
+          else window.addEventListener('pageshow', afterRestore, { once: true, signal })
+          signal.addEventListener('abort', resolve, { once: true })
+        }),
+      ]).then(() => {
+        if (signal.aborted) return
+        // The section is mounted dynamically. Restoring document pixels can
+        // land on the wrong fold after upstream sections settle.
+        const bounds = track.getBoundingClientRect()
+        const top = scrollY + bounds.top + savedProgress * (bounds.height - stage.clientHeight)
+        if (Math.abs(scrollY - top) > 2) {
+          const lenis = window.__hipocampoLenis
+          if (lenis) {
+            lenis.resize()
+            lenis.scrollTo(top, { immediate: true, force: true })
+          } else window.scrollTo({ top, behavior: 'instant' })
+        }
+        trigger.update()
+        restoring = false
+      })
+      : Promise.resolve()
+    const savePosition = () => {
+      if (restoring) return
+      const { hipocampoStoriesProgress, ...state } = history.state || {}
+      const progress = readProgress()
+      if ((!location.hash || location.hash === '#relatos') && progress > 0 && progress < 1) {
+        if (hipocampoStoriesProgress !== progress) {
+          history.replaceState({ ...state, hipocampoStoriesProgress: progress }, '')
+        }
+      } else if (hipocampoStoriesProgress !== undefined) {
+        history.replaceState(state, '')
+      }
+    }
+    // Navigation can reset the scroll before pagehide. Save only on the
+    // existing settled-scroll event, before the browser takes its snapshot.
+    ScrollTrigger.addEventListener('scrollEnd', savePosition)
     const loader = new IntersectionObserver(async entries => {
       if (!entries.some(entry => entry.isIntersecting) || signal.aborted) return
       loader.disconnect()
       try {
+        await restoration
+        signal.throwIfAborted()
         const { createEnvelopeExperience } = await import('./stories-envelope-3d.js?v=paper-wax-1')
         signal.throwIfAborted()
         const model = await createEnvelopeExperience(stage, { readProgress, signal })
@@ -113,6 +163,7 @@ export function mountRelatosEnvelope(section) {
     return () => {
       controller.abort()
       loader.disconnect()
+      ScrollTrigger.removeEventListener('scrollEnd', savePosition)
       if (stage.envelopeExperience === experience) delete stage.envelopeExperience
     }
   })

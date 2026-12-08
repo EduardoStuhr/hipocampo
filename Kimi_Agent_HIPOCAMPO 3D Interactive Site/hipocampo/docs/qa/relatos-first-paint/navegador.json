@@ -1,0 +1,711 @@
+{
+  "desktop": {
+    "race": {
+      "firstFrame": {
+        "state": "ready",
+        "phase": "opening",
+        "y": 14305,
+        "top": -1098.3125,
+        "travel": 1689.59375,
+        "stateAt": 1825.3000000002794,
+        "model": {
+          "ready": true,
+          "visible": false,
+          "contextLost": false,
+          "progress": 0.6500453141472617,
+          "lastDrawn": 0.6500453141472617,
+          "frames": 1,
+          "width": 1366,
+          "height": 768,
+          "pixelRatio": 1,
+          "drawCalls": 11,
+          "triangles": 110,
+          "topAngle": -2.9670597283903604,
+          "leftAngle": -2.705260340591211,
+          "cameraZ": 8.11959857395831
+        },
+        "fallbackVisible": false
+      },
+      "contextLossExercised": true,
+      "documentHiddenObserved": false
+    },
+    "visits": {
+      "cold": {
+        "firstFrame": {
+          "state": "ready",
+          "phase": "opening",
+          "y": 13330,
+          "top": -123.3125,
+          "travel": 1689.59375,
+          "stateAt": 15149.30000000028,
+          "model": {
+            "ready": true,
+            "visible": false,
+            "contextLost": false,
+            "progress": 0.07298352044685298,
+            "lastDrawn": 0.07298352044685298,
+            "frames": 1,
+            "width": 1366,
+            "height": 768,
+            "pixelRatio": 1,
+            "drawCalls": 16,
+            "triangles": 4550,
+            "topAngle": -0.03913800890191088,
+            "leftAngle": -0.0,
+            "cameraZ": 21.055528863149714
+          },
+          "fallbackVisible": false
+        },
+        "resources": [
+          {
+            "url": "/fonts/SquidBoy-Thin.woff2",
+            "transfer": 72852,
+            "body": 72552,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/fonts/aquiline-two-regular.woff2",
+            "transfer": 66592,
+            "body": 66292,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-letter-a3823cec5d00.css",
+            "transfer": 11384,
+            "body": 11084,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/index-BXEErpTi-b9e53f847a35.js",
+            "transfer": 348405,
+            "body": 348105,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-letter-a5a7f07ffb6f.js",
+            "transfer": 5579,
+            "body": 5279,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/relatos-envelope-551314ee5517.js",
+            "transfer": 8681,
+            "body": 8381,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-envelope-3d-c653c18cc5aa.js",
+            "transfer": 13940,
+            "body": 13640,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/vendor/three.module.min-f7cee3c75334.js",
+            "transfer": 687758,
+            "body": 687458,
+            "status": 200,
+            "delivery": ""
+          }
+        ],
+        "network": {
+          "http://127.0.0.1:4173/": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-letter-a3823cec5d00.css": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "cached": [
+            "219.70"
+          ],
+          "http://127.0.0.1:4173/fonts/SquidBoy-Thin.woff2": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/fonts/aquiline-two-regular.woff2": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-letter-a5a7f07ffb6f.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/relatos-envelope-551314ee5517.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/index-BXEErpTi-b9e53f847a35.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-envelope-3d-c653c18cc5aa.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/vendor/three.module.min-f7cee3c75334.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          }
+        }
+      },
+      "warm": {
+        "firstFrame": {
+          "state": "ready",
+          "phase": "closed",
+          "y": 13207,
+          "top": -0.3125,
+          "travel": 1689.59375,
+          "stateAt": 2088.8000000002794,
+          "model": {
+            "ready": true,
+            "visible": false,
+            "contextLost": false,
+            "progress": 0.00018495570310910538,
+            "lastDrawn": 0.00018495570310910538,
+            "frames": 1,
+            "width": 1366,
+            "height": 768,
+            "pixelRatio": 1,
+            "drawCalls": 16,
+            "triangles": 4550,
+            "topAngle": -0.0,
+            "leftAngle": -0.0,
+            "cameraZ": 21.055528863149714
+          },
+          "fallbackVisible": false
+        },
+        "resources": [
+          {
+            "url": "/fonts/SquidBoy-Thin.woff2",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/fonts/aquiline-two-regular.woff2",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-letter-a3823cec5d00.css",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/index-BXEErpTi-b9e53f847a35.js",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-letter-a5a7f07ffb6f.js",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/relatos-envelope-551314ee5517.js",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-envelope-3d-c653c18cc5aa.js",
+            "transfer": 0,
+            "body": 13640,
+            "status": 200,
+            "delivery": "cache"
+          },
+          {
+            "url": "/assets/vendor/three.module.min-f7cee3c75334.js",
+            "transfer": 0,
+            "body": 687458,
+            "status": 200,
+            "delivery": "cache"
+          }
+        ],
+        "network": {
+          "http://127.0.0.1:4173/": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/fonts/SquidBoy-Thin.woff2": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/fonts/aquiline-two-regular.woff2": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-letter-a3823cec5d00.css": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "cached": [
+            "219.288",
+            "219.291",
+            "219.315",
+            "219.365",
+            "219.366"
+          ],
+          "http://127.0.0.1:4173/assets/index-BXEErpTi-b9e53f847a35.js": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-letter-a5a7f07ffb6f.js": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/relatos-envelope-551314ee5517.js": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-envelope-3d-c653c18cc5aa.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/vendor/three.module.min-f7cee3c75334.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          }
+        }
+      }
+    },
+    "history": {
+      "reload": {
+        "state": "ready",
+        "phase": "open",
+        "y": 14795,
+        "top": -1588.3125,
+        "travel": 1689.59375,
+        "stateAt": 480,
+        "model": {
+          "ready": true,
+          "visible": false,
+          "contextLost": false,
+          "progress": 0.9400558566223389,
+          "lastDrawn": 0.9400558566223389,
+          "frames": 1,
+          "width": 1366,
+          "height": 768,
+          "pixelRatio": 1,
+          "drawCalls": 7,
+          "triangles": 70,
+          "topAngle": -2.9670597283903604,
+          "leftAngle": -2.705260340591211,
+          "cameraZ": 2.8
+        },
+        "fallbackVisible": false
+      },
+      "persisted": false
+    }
+  },
+  "iPhone11": {
+    "visits": {
+      "cold": {
+        "firstFrame": {
+          "state": "ready",
+          "phase": "opening",
+          "y": 14709,
+          "top": -473.328125,
+          "travel": 1881.59375,
+          "stateAt": 17594.600000000093,
+          "model": {
+            "ready": true,
+            "visible": false,
+            "contextLost": false,
+            "progress": 0.2515570244639684,
+            "lastDrawn": 0.2515570244639684,
+            "frames": 1,
+            "width": 414,
+            "height": 896,
+            "pixelRatio": 1.25,
+            "drawCalls": 16,
+            "triangles": 4550,
+            "topAngle": -2.4755324859159065,
+            "leftAngle": -0.010999393107197906,
+            "cameraZ": 31.427209497554795
+          },
+          "fallbackVisible": false
+        },
+        "resources": [
+          {
+            "url": "/fonts/SquidBoy-Thin.woff2",
+            "transfer": 72852,
+            "body": 72552,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/fonts/aquiline-two-regular.woff2",
+            "transfer": 66592,
+            "body": 66292,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-letter-a3823cec5d00.css",
+            "transfer": 11384,
+            "body": 11084,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/index-BXEErpTi-b9e53f847a35.js",
+            "transfer": 348405,
+            "body": 348105,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-letter-a5a7f07ffb6f.js",
+            "transfer": 5579,
+            "body": 5279,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/relatos-envelope-551314ee5517.js",
+            "transfer": 8681,
+            "body": 8381,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-envelope-3d-c653c18cc5aa.js",
+            "transfer": 13940,
+            "body": 13640,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/vendor/three.module.min-f7cee3c75334.js",
+            "transfer": 687758,
+            "body": 687458,
+            "status": 200,
+            "delivery": ""
+          }
+        ],
+        "network": {
+          "http://127.0.0.1:4173/": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-letter-a3823cec5d00.css": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "cached": [
+            "59.70"
+          ],
+          "http://127.0.0.1:4173/fonts/SquidBoy-Thin.woff2": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/fonts/aquiline-two-regular.woff2": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-letter-a5a7f07ffb6f.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/relatos-envelope-551314ee5517.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/index-BXEErpTi-b9e53f847a35.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-envelope-3d-c653c18cc5aa.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/vendor/three.module.min-f7cee3c75334.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          }
+        }
+      },
+      "warm": {
+        "firstFrame": {
+          "state": "ready",
+          "phase": "opening",
+          "y": 14236,
+          "top": -0.328125,
+          "travel": 1881.59375,
+          "stateAt": 1494.2000000001863,
+          "model": {
+            "ready": true,
+            "visible": false,
+            "contextLost": false,
+            "progress": 0.0001743867399644583,
+            "lastDrawn": 0.0001743867399644583,
+            "frames": 1,
+            "width": 414,
+            "height": 896,
+            "pixelRatio": 1.25,
+            "drawCalls": 16,
+            "triangles": 4550,
+            "topAngle": -0.0,
+            "leftAngle": -0.0,
+            "cameraZ": 31.427209497554795
+          },
+          "fallbackVisible": false
+        },
+        "resources": [
+          {
+            "url": "/fonts/SquidBoy-Thin.woff2",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/fonts/aquiline-two-regular.woff2",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-letter-a3823cec5d00.css",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/index-BXEErpTi-b9e53f847a35.js",
+            "transfer": 300,
+            "body": 0,
+            "status": 200,
+            "delivery": ""
+          },
+          {
+            "url": "/assets/stories-letter-a5a7f07ffb6f.js",
+            "transfer": 0,
+            "body": 5279,
+            "status": 200,
+            "delivery": "cache"
+          },
+          {
+            "url": "/assets/relatos-envelope-551314ee5517.js",
+            "transfer": 0,
+            "body": 8381,
+            "status": 200,
+            "delivery": "cache"
+          },
+          {
+            "url": "/assets/stories-envelope-3d-c653c18cc5aa.js",
+            "transfer": 0,
+            "body": 13640,
+            "status": 200,
+            "delivery": "cache"
+          },
+          {
+            "url": "/assets/vendor/three.module.min-f7cee3c75334.js",
+            "transfer": 0,
+            "body": 687458,
+            "status": 200,
+            "delivery": "cache"
+          }
+        ],
+        "network": {
+          "http://127.0.0.1:4173/": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "cached": [
+            "59.255",
+            "59.256",
+            "59.257",
+            "59.258",
+            "59.259",
+            "59.260",
+            "59.261",
+            "59.262",
+            "59.297",
+            "59.298",
+            "59.299",
+            "59.300",
+            "59.301",
+            "59.303",
+            "59.306",
+            "59.307",
+            "59.308",
+            "59.309",
+            "59.310",
+            "59.311",
+            "59.312",
+            "59.313",
+            "59.314",
+            "59.315",
+            "59.316",
+            "59.317",
+            "59.318",
+            "59.319",
+            "59.320",
+            "59.325",
+            "59.326",
+            "59.327",
+            "59.328",
+            "59.337",
+            "59.340",
+            "59.341",
+            "59.346",
+            "59.375",
+            "59.376",
+            "59.377",
+            "59.378",
+            "59.379",
+            "59.380",
+            "59.381",
+            "59.382",
+            "59.383",
+            "59.384",
+            "59.385",
+            "59.386",
+            "59.387",
+            "59.388",
+            "59.389",
+            "59.390",
+            "59.391",
+            "59.392",
+            "59.393",
+            "59.394",
+            "59.395",
+            "59.396",
+            "59.397",
+            "59.398",
+            "59.399",
+            "59.400",
+            "59.401",
+            "59.402",
+            "59.403",
+            "59.404",
+            "59.405",
+            "59.406",
+            "59.440",
+            "59.441",
+            "59.442",
+            "59.443"
+          ],
+          "http://127.0.0.1:4173/fonts/SquidBoy-Thin.woff2": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/fonts/aquiline-two-regular.woff2": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-letter-a3823cec5d00.css": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-letter-a5a7f07ffb6f.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/relatos-envelope-551314ee5517.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/index-BXEErpTi-b9e53f847a35.js": {
+            "status": 304,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/stories-envelope-3d-c653c18cc5aa.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          },
+          "http://127.0.0.1:4173/assets/vendor/three.module.min-f7cee3c75334.js": {
+            "status": 200,
+            "disk": false,
+            "headers": {}
+          }
+        }
+      }
+    },
+    "history": {
+      "reload": {
+        "state": "ready",
+        "phase": "open",
+        "y": 16004,
+        "top": -1768.328125,
+        "travel": 1881.59375,
+        "stateAt": 649.5999999996275,
+        "model": {
+          "ready": true,
+          "visible": false,
+          "contextLost": false,
+          "progress": 0.9398033581903639,
+          "lastDrawn": 0.9398033581903639,
+          "frames": 1,
+          "width": 414,
+          "height": 896,
+          "pixelRatio": 1.25,
+          "drawCalls": 7,
+          "triangles": 70,
+          "topAngle": -2.9670597283903604,
+          "leftAngle": -2.705260340591211,
+          "cameraZ": 2.8
+        },
+        "fallbackVisible": false
+      },
+      "persisted": false
+    }
+  }
+}
