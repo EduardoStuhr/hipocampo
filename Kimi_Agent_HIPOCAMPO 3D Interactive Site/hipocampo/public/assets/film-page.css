@@ -146,18 +146,6 @@ html:not(.curtain-ready) .slide img { max-height: 100svh; object-fit: contain; }
 
 .opening--jo h1 { left: max(4%, .64em, env(safe-area-inset-left)); }
 
-.opening-play {
-  position: absolute;
-  bottom: 1rem;
-  right: 1rem;
-  padding: .65rem 1rem;
-  font: inherit;
-  color: #fff;
-  background: #201810;
-  border: 1px solid currentColor;
-  cursor: pointer;
-}
-
 /* Reserve the dock before deferred scripts run. The ordinary document remains
    available when scripting is disabled. */
 @media (scripting: enabled) {
