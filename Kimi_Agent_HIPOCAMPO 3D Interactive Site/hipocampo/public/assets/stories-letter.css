@@ -12,6 +12,7 @@
   opacity: 1 !important;
   transform: none !important;
 }
+.stories-correspondence[data-envelope-state="pending"] .stories-reading-room[aria-hidden="true"] { visibility: hidden !important; }
 .stories-envelope-scene { position: absolute; left: 50%; top: 58%; width: min(88vw, 34rem, 61svh); aspect-ratio: 1.58; transform: translate(-50%, -50%); perspective: 1200px; isolation: isolate; }
 .stories-envelope-back { position: absolute; inset: 0; z-index: 0; background: #d9cbae; border: 1px solid #c7b58f; border-radius: .25rem; box-shadow: 0 1.5rem 3rem #210c0740; }
 .stories-paper-pocket { position: absolute; inset: 0; z-index: 1; overflow: hidden; perspective: 1200px; }

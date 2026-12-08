@@ -111,23 +111,22 @@ export function mountRelatosEnvelope(section) {
           else window.addEventListener('pageshow', afterRestore, { once: true, signal })
           signal.addEventListener('abort', resolve, { once: true })
         }),
-      ]).then(() => {
-        if (signal.aborted) return
-        // The section is mounted dynamically. Restoring document pixels can
-        // land on the wrong fold after upstream sections settle.
-        const bounds = track.getBoundingClientRect()
-        const top = scrollY + bounds.top + savedProgress * (bounds.height - stage.clientHeight)
-        if (Math.abs(scrollY - top) > 2) {
-          const lenis = window.__hipocampoLenis
-          if (lenis) {
-            lenis.resize()
-            lenis.scrollTo(top, { immediate: true, force: true })
-          } else window.scrollTo({ top, behavior: 'instant' })
-        }
-        trigger.update()
-        restoring = false
-      })
-      : Promise.resolve()
+      ]).then(() => scrollY)
+      : Promise.resolve(null)
+    const restorePosition = progress => {
+      if (signal.aborted) return
+      // An upstream section can finish laying out during shader compilation.
+      // Reconcile once, using the same geometry as the first visible draw.
+      const bounds = track.getBoundingClientRect()
+      const top = scrollY + bounds.top + progress * (bounds.height - stage.clientHeight)
+      if (Math.abs(scrollY - top) <= 2) return
+      const lenis = window.__hipocampoLenis
+      if (lenis) {
+        lenis.resize()
+        lenis.scrollTo(top, { immediate: true, force: true })
+      } else window.scrollTo({ top, behavior: 'instant' })
+      trigger.update()
+    }
     const savePosition = () => {
       if (restoring) return
       const { hipocampoStoriesProgress, ...state } = history.state || {}
@@ -143,25 +142,45 @@ export function mountRelatosEnvelope(section) {
     // Navigation can reset the scroll before pagehide. Save only on the
     // existing settled-scroll event, before the browser takes its snapshot.
     ScrollTrigger.addEventListener('scrollEnd', savePosition)
-    const loader = new IntersectionObserver(async entries => {
-      if (!entries.some(entry => entry.isIntersecting) || signal.aborted) return
+    let historyFrame = 0
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted || restoring || (location.hash && location.hash !== '#relatos')) return
+      const progress = history.state?.hipocampoStoriesProgress
+      if (!Number.isFinite(progress)) return
+      historyFrame = requestAnimationFrame(() => restorePosition(progress))
+    }, { signal })
+    const loadExperience = async () => {
+      if (signal.aborted) return
       loader.disconnect()
+      const nativeY = await restoration
+      const beforeFirstDraw = () => {
+        if (!restoring) return
+        restoring = false
+        if (Math.abs(scrollY - nativeY) <= 2) restorePosition(savedProgress)
+      }
       try {
-        await restoration
         signal.throwIfAborted()
         const { createEnvelopeExperience } = await import('./stories-envelope-3d.js?v=paper-wax-1')
         signal.throwIfAborted()
-        const model = await createEnvelopeExperience(stage, { readProgress, signal })
+        const model = await createEnvelopeExperience(stage, { readProgress, beforeFirstDraw, signal })
         signal.throwIfAborted()
         experience = stage.envelopeExperience = model
         model.start()
       } catch {
-        if (!signal.aborted) stage.dataset.envelopeState = 'fallback'
+        if (!signal.aborted) {
+          beforeFirstDraw()
+          stage.dataset.envelopeState = 'fallback'
+        }
       }
+    }
+    const loader = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) loadExperience()
     }, { rootMargin: '700px' })
-    loader.observe(track)
+    if (restoring) loadExperience()
+    else loader.observe(track)
     return () => {
       controller.abort()
+      cancelAnimationFrame(historyFrame)
       loader.disconnect()
       ScrollTrigger.removeEventListener('scrollEnd', savePosition)
       if (stage.envelopeExperience === experience) delete stage.envelopeExperience

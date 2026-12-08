@@ -130,7 +130,7 @@ function waxSeal(material) {
   return group
 }
 
-export async function createEnvelopeExperience(stage, { readProgress, signal }) {
+export async function createEnvelopeExperience(stage, { readProgress, beforeFirstDraw, signal }) {
   const canvas = document.createElement('canvas')
   canvas.className = 'stories-envelope-canvas'
   canvas.setAttribute('aria-hidden', 'true')
@@ -238,7 +238,10 @@ export async function createEnvelopeExperience(stage, { readProgress, signal }) 
       frame = 0
       if (disposed || contextLost || (!visible && !force) || document.hidden) return
       if (sizeDirty && !resize()) return
-      if (!ready) progress = readProgress()
+      if (!ready) {
+        beforeFirstDraw()
+        progress = readProgress()
+      }
       updateModel()
       try {
         renderer.render(scene, camera)

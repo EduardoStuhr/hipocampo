@@ -170,16 +170,16 @@ def history(browser, profile, label):
         # Leave the document and return at the restored position. Record
         # pageshow.persisted separately from a normal history reconstruction.
         page.goto(BASE + '/fotofilmes/ioio/', wait_until='domcontentloaded')
-        page.go_back(wait_until='domcontentloaded')
+        page.go_back(wait_until='commit')
         page.wait_for_selector(STAGE, state='attached')
         ready(page)
-        assert page.evaluate(FRACTION) > .80, page.evaluate(FRACTION)
+        page.wait_for_function(f"({FRACTION})() > .80", polling=100)
         persisted = page.evaluate('envelopeHistory.includes(true)')
-        page.go_forward(wait_until='domcontentloaded')
+        page.go_forward(wait_until='commit')
         assert '/fotofilmes/ioio/' in page.url, page.url
-        page.go_back(wait_until='domcontentloaded')
+        page.go_back(wait_until='commit')
         ready(page)
-        assert page.evaluate(FRACTION) > .80, page.evaluate(FRACTION)
+        page.wait_for_function(f"({FRACTION})() > .80", polling=100)
         snap(page, label + '-history')
         return {'reload': first, 'persisted': persisted}
 
@@ -309,7 +309,7 @@ if __name__ == '__main__':
                 for name, check in cases:
                     print(ENGINE, label, name, flush=True)
                     result[label][name] = check(browser, profile, label)
-                (OUT / f'{ENGINE}-result.json').write_text(json.dumps(result, indent=2) + '\n')
+                    (OUT / f'{ENGINE}-result.json').write_text(json.dumps(result, indent=2) + '\n')
             for failure in (('webgl', 'import', 'create') if ENGINE == 'chromium' else ('webgl',)):
                 unavailable(browser, phone, failure)
             reduced(browser, phone)
