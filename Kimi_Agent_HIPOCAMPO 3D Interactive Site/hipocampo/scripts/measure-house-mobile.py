@@ -38,6 +38,8 @@ async def main(args):
                 args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for mobile in ([True] if args.constrained else (True, False)):
             for i, delay in enumerate([0,1,3,5,10]):
+                if args.run is not None and i != args.run:
+                    continue
                 context = await browser.new_context(viewport=dict(width=(360 if args.entry_phone else 414) if mobile else 1366,height=(800 if args.entry_phone else 896) if mobile else 768),
                     device_scale_factor=(2.625 if args.entry_phone else 2) if mobile else 1,has_touch=mobile,is_mobile=mobile)
                 p = await context.new_page()
@@ -81,6 +83,7 @@ if __name__=='__main__':
     parser.add_argument('--constrained',action='store_true')
     parser.add_argument('--webkit',action='store_true')
     parser.add_argument('--entry-phone',action='store_true',help='360×800 DPR 2.625, CPU 6×, 150 ms, 512 kB/s. Requires Chromium.')
+    parser.add_argument('--run', type=int, choices=range(5), help='Measure a single delay index (0 through 4) in each profile.')
     args = parser.parse_args()
     if args.entry_phone:
         if args.webkit:

@@ -132,8 +132,16 @@ jobs:
               git worktree add --detach /tmp/hipocampo-webkit-base HEAD^1
               (cd "/tmp/hipocampo-webkit-base/Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo" && npm run build && cd dist && python -m RangeHTTPServer 4174) > /tmp/hipocampo-webkit-base.log 2>&1 &
               curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4174/ -o /dev/null
-              python scripts/measure-house-mobile.py http://127.0.0.1:4174/ artifacts/retorno/editorial/house-webkit-base.jsonl --webkit
-              python scripts/measure-house-mobile.py http://127.0.0.1:4173/ artifacts/retorno/editorial/house-webkit.jsonl --webkit
+              # Alternate the order to distribute runner load over both revisions.
+              for visit in 0 1 2 3 4; do
+                ports="4174 4173"
+                if (( visit % 2 )); then ports="4173 4174"; fi
+                for port in $ports; do
+                  output=house-webkit
+                  if [[ "$port" == 4174 ]]; then output=house-webkit-base; fi
+                  python scripts/measure-house-mobile.py "http://127.0.0.1:$port/" "artifacts/retorno/editorial/$output.jsonl" --webkit --run "$visit"
+                done
+              done
             fi
             python scripts/test-gallery-editorial.py
             python scripts/test-film-title-ink.py
