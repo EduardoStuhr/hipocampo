@@ -484,6 +484,13 @@ function initializeHeroMotion() {
 
   let layoutRefreshTimer = 0
   const layoutObserver = new ResizeObserver(() => {
+    // Keep the mobile player under the finger before the resized layout paints.
+    // The debounced refresh still handles the full set of ScrollTriggers.
+    if (filmHash && matchMedia('(max-width: 768px)').matches && !document.hidden) {
+      cancelAnimationFrame(filmFrame)
+      alignFilm()
+    }
+
     window.clearTimeout(layoutRefreshTimer)
     layoutRefreshTimer = window.setTimeout(() => {
       layoutRefreshTimer = 0
