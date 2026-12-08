@@ -38,8 +38,8 @@ async def main(args):
                 args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for mobile in ([True] if args.constrained else (True, False)):
             for i, delay in enumerate([0,1,3,5,10]):
-                context = await browser.new_context(viewport=dict(width=414 if mobile else 1366,height=896 if mobile else 768),
-                    device_scale_factor=2 if mobile else 1,has_touch=mobile,is_mobile=mobile)
+                context = await browser.new_context(viewport=dict(width=(360 if args.entry_phone else 414) if mobile else 1366,height=(800 if args.entry_phone else 896) if mobile else 768),
+                    device_scale_factor=(2.625 if args.entry_phone else 2) if mobile else 1,has_touch=mobile,is_mobile=mobile)
                 p = await context.new_page()
                 disk, served = set(), set()
                 if not args.webkit:
@@ -48,8 +48,8 @@ async def main(args):
                     devtools.on('Network.requestServedFromCache',lambda e: served.add(e['requestId']))
                     await devtools.send('Network.enable')
                     if args.constrained:
-                        await devtools.send('Emulation.setCPUThrottlingRate', {'rate':4})
-                        await devtools.send('Network.emulateNetworkConditions',dict(offline=False,latency=90,downloadThroughput=800000,uploadThroughput=125000))
+                        await devtools.send('Emulation.setCPUThrottlingRate', {'rate':6 if args.entry_phone else 4})
+                        await devtools.send('Network.emulateNetworkConditions',dict(offline=False,latency=150 if args.entry_phone else 90,downloadThroughput=512000 if args.entry_phone else 800000,uploadThroughput=125000))
                 await p.add_init_script("""window.tasks=null;if(PerformanceObserver.supportedEntryTypes.includes("longtask")){window.tasks=[];new PerformanceObserver(list=>tasks.push(...list.getEntries().map(e=>e.duration))).observe({type:'longtask'});}
                 new MutationObserver(()=>{if(!window.bar && document.querySelector('.house-preparation-bar')?.value===100)window.bar=performance.now()}).observe(document,{subtree:true,attributes:true,attributeFilter:['value']});""")
                 for visit in ('cold','warm'):
@@ -80,4 +80,10 @@ if __name__=='__main__':
     parser.add_argument('output')
     parser.add_argument('--constrained',action='store_true')
     parser.add_argument('--webkit',action='store_true')
-    asyncio.run(main(parser.parse_args()))
+    parser.add_argument('--entry-phone',action='store_true',help='360×800 DPR 2.625, CPU 6×, 150 ms, 512 kB/s. Requires Chromium.')
+    args = parser.parse_args()
+    if args.entry_phone:
+        if args.webkit:
+            parser.error('--entry-phone requires Chromium throttling')
+        args.constrained = True
+    asyncio.run(main(args))

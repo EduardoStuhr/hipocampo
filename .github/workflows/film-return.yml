@@ -104,12 +104,14 @@ jobs:
             browser: firefox
             profile: desktop
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 18
     defaults:
       run:
         working-directory: Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -127,6 +129,10 @@ jobs:
           if [ "$TEST_ENGINE" = webkit ]; then
             if [[ "$HEAD_BRANCH" == "fix/mobile-cache-runtime-regression" ]]; then
               mkdir -p artifacts/retorno/editorial
+              git worktree add --detach /tmp/hipocampo-webkit-base HEAD^1
+              (cd "/tmp/hipocampo-webkit-base/Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo" && npm run build && cd dist && python -m RangeHTTPServer 4174) > /tmp/hipocampo-webkit-base.log 2>&1 &
+              curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4174/ -o /dev/null
+              python scripts/measure-house-mobile.py http://127.0.0.1:4174/ artifacts/retorno/editorial/house-webkit-base.jsonl --webkit
               python scripts/measure-house-mobile.py http://127.0.0.1:4173/ artifacts/retorno/editorial/house-webkit.jsonl --webkit
             fi
             python scripts/test-gallery-editorial.py
