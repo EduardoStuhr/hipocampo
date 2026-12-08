@@ -40,6 +40,7 @@ jobs:
           python scripts/test-film-navigation.py
           python scripts/test-ioio-entry.py
           python scripts/test-gallery-boundary.py
+          python scripts/test-relatos-first-paint.py
           python scripts/test-house-preparation.py
           node scripts/test-map-cache.mjs
           python scripts/test-house-portal.py
@@ -156,6 +157,7 @@ jobs:
             python scripts/test-gallery-editorial.py
             python scripts/test-film-title-ink.py
             TEXT_EVIDENCE=artifacts/retorno/editorial/film-text python scripts/test-film-responsive.py
+            ENVELOPE_EVIDENCE=artifacts/retorno/editorial/relatos python scripts/test-relatos-first-paint.py
             python tools/qa-film-entrances.py --browser webkit --url http://127.0.0.1:4173/
           fi
           if [ "$TEST_PROFILE" != desktop ]; then python scripts/test-film-controls.py; fi

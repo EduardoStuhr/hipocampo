@@ -20,7 +20,8 @@ async def check(browser,w,h,reduced=False):
  assert await p.locator('.team-credit h3').first.evaluate('(e)=>getComputedStyle(e).fontFamily.includes("SquidBoy")')
  assert await p.locator('.team-credit-roles').first.evaluate('(e)=>getComputedStyle(e).fontFamily.includes("SquidBoy")')
  assert await p.evaluate('document.fonts.check(\'400 48px "AquilineTwo"\') && document.fonts.check(\'400 18px "SquidBoy"\')')
- assert (await room.text_content()).strip()=='Em breve, relatos'
+ assert (await room.text_content()).strip()==''
+ assert await root.get_by_role('heading', name='Primeira memória').count()>0
  assert await root.locator('button,blockquote,.stories-voices,.stories-empty,.stories-letter-signoff').count()==0
  assert (await paper.inner_text()).strip()==''
  assert await paper.locator('*').count()==0
@@ -33,7 +34,7 @@ async def check(browser,w,h,reduced=False):
   await go(0)
   assert await root.get_attribute('data-letter-phase')=='open'
   assert await root.locator('.stories-envelope-scene').evaluate('(e)=>getComputedStyle(e).display')=='none'
-  assert await room.get_attribute('aria-hidden')=='false'
+  assert await room.get_attribute('aria-hidden')=='true'
   assert await track.evaluate('(e)=>e.offsetHeight')<h*1.6
   assert await root.locator('.stories-envelope-canvas').count()==0
   await p.screenshot(path=str(OUT/f'reduced-{w}.png'),style=style)
@@ -62,7 +63,7 @@ async def check(browser,w,h,reduced=False):
   assert finalModel['topAngle']<-2 and finalModel['leftAngle']<-2,finalModel
   assert finalModel['cameraZ']<initial['cameraZ']/2,finalModel
   assert await root.locator('.stories-envelope-canvas').count()==1
-  assert await room.get_attribute('aria-hidden')=='false'
+  assert await room.get_attribute('aria-hidden')=='true'
   rect=await paper.bounding_box()
   assert rect['x']<=0 and rect['x']+rect['width']>=w-1,rect
   assert rect['y']<=0 and rect['y']+rect['height']>=h-1,rect
@@ -88,7 +89,8 @@ async def check(browser,w,h,reduced=False):
    await cdp.detach()
   await go(1)
   await p.mouse.wheel(0,h*2);await p.wait_for_timeout(900)
-  assert await p.evaluate("document.querySelector('#informacoes').getBoundingClientRect().top<innerHeight")
+  assert await p.evaluate("document.querySelector('.stories-editorial').getBoundingClientRect().top<innerHeight")
+  await p.locator('#informacoes').scroll_into_view_if_needed()
  if not reduced:
   offscreen=await p.locator('.stories-correspondence').evaluate('(e)=>e.envelopeExperience.getDiagnostics()')
   await p.wait_for_timeout(600)
@@ -103,7 +105,7 @@ async def check(browser,w,h,reduced=False):
   if canRestore:
    await p.wait_for_timeout(300)
    assert await p.locator('.stories-correspondence').evaluate('(e)=>e.envelopeExperience.getDiagnostics().contextLost')
-   assert not await p.locator('.stories-correspondence').evaluate('(e)=>e.classList.contains("stories-three-ready")')
+   assert await p.locator('.stories-correspondence').get_attribute('data-envelope-state')=='fallback'
    await p.evaluate('window.__letterTestContext.restoreContext()')
    await p.wait_for_function("document.querySelector('.stories-correspondence').envelopeExperience?.getDiagnostics().ready",timeout=15000)
    await p.evaluate('delete window.__letterTestContext')
@@ -130,20 +132,20 @@ async def check_fallback(browser):
  await p.wait_for_selector('#relatos[data-letter-ready]');await p.keyboard.press('Escape')
  await p.wait_for_function("!document.querySelector('.hipocampo-intro')")
  await p.evaluate("__hipocampoLenis.scrollTo(document.querySelector('#relatos'),{immediate:true,force:true})")
- await p.wait_for_function("document.querySelector('.stories-correspondence').dataset.envelopeFallback==='true'",timeout=20000)
+ await p.wait_for_function("document.querySelector('.stories-correspondence').dataset.envelopeState==='fallback'",timeout=20000)
  assert await p.locator('.stories-envelope-canvas').count()==0
  assert await p.locator('.stories-envelope-scene').evaluate('(e)=>getComputedStyle(e).opacity')=='1'
  await p.evaluate("()=>{const e=document.querySelector('.stories-scroll-track');__hipocampoLenis.scrollTo(e.getBoundingClientRect().top+scrollY+e.offsetHeight-innerHeight,{immediate:true,force:true})}")
  await p.wait_for_timeout(500)
- assert await p.locator('.stories-reading-room').get_attribute('aria-hidden')=='false'
- assert await p.locator('.stories-reading-room').inner_text()=='Em breve, relatos'
+ assert await p.locator('.stories-reading-room').get_attribute('aria-hidden')=='true'
+ assert await p.get_by_role('heading', name='Primeira memória').count()>0
  assert not errors,errors
  print(json.dumps({'webglUnavailableFallback':True,'scrollAndReadingPreserved':True,'errors':errors}),flush=True)
  await p.close()
 
 async def main():
  async with async_playwright() as pw:
-  b=await pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+  b=await pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
   for args in [(1440,1000),(1366,768),(390,844),(320,640),(390,844,True)]:await check(b,*args)
   await check_fallback(b)
   await b.close()

@@ -8,7 +8,7 @@ export function mountRelatosEnvelope(section) {
   section.classList.add('stories-letter-section')
   section.innerHTML = `
     <div class="stories-scroll-track">
-      <div class="stories-correspondence">
+      <div class="stories-correspondence" data-envelope-state="pending">
         <div class="stories-introduction">
           <h2 id="relatos-title">Relatos</h2>
         </div>
@@ -60,24 +60,9 @@ export function mountRelatosEnvelope(section) {
   media.add('(prefers-reduced-motion: no-preference)', () => {
     setPhase('closed')
     measure()
-    let currentProgress = 0, experience = null, valid = true, loading = false
-    const loader = new IntersectionObserver(async entries => {
-      if (!entries.some(entry => entry.isIntersecting) || loading) return
-      loading = true
-      loader.disconnect()
-      try {
-        const { createEnvelopeExperience } = await import('./stories-envelope-3d.js?v=paper-wax-1')
-        const model = await createEnvelopeExperience(stage)
-        if (!valid) { model.dispose(); return }
-        experience = model
-        delete stage.dataset.envelopeFallback
-        stage.envelopeExperience = model
-        experience.setProgress(currentProgress)
-      } catch {
-        if (valid) stage.dataset.envelopeFallback = 'true'
-      }
-    }, { rootMargin: '700px' })
-    loader.observe(track)
+    const controller = new AbortController()
+    let experience = null
+    stage.dataset.envelopeState = 'pending'
     const timeline = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
@@ -85,9 +70,8 @@ export function mountRelatosEnvelope(section) {
         start: 'top top', end: 'bottom bottom', scrub: true,
         invalidateOnRefresh: true, onRefreshInit: measure,
         onUpdate: self => {
-          currentProgress = self.progress
-          experience?.setProgress(currentProgress)
-          setPhase(currentProgress < .06 ? 'closed' : currentProgress < .8 ? 'opening' : 'open')
+          experience?.setProgress(self.progress)
+          setPhase(self.progress < .06 ? 'closed' : self.progress < .8 ? 'opening' : 'open')
         },
       },
     })
@@ -105,10 +89,118 @@ export function mountRelatosEnvelope(section) {
       .to(paper, { scaleX: () => geometry.zoom, scaleY: () => geometry.zoom, y: () => geometry.zoomY, rotationX: 0, rotationY: 0, duration: .32 }, .48)
       .to(room, { autoAlpha: 1, duration: .06 }, .8)
       .to({}, { duration: .14 }, .86)
-    return () => {
-      valid = false
+    const trigger = timeline.scrollTrigger
+    // On startup and restoration, the cached ScrollTrigger bounds may be
+    // one layout behind the mounted track. Scroll frames still use onUpdate.
+    const readProgress = () => {
+      const { top, height } = track.getBoundingClientRect()
+      return gsap.utils.clamp(0, 1, -top / (height - stage.clientHeight || 1))
+    }
+    const { signal } = controller
+    const navigation = performance.getEntriesByType('navigation')[0]?.type
+    const savedProgress = history.state?.hipocampoStoriesProgress
+    let restoring = (navigation === 'reload' || navigation === 'back_forward')
+      && (!location.hash || location.hash === '#relatos') && Number.isFinite(savedProgress)
+    const restoration = restoring
+      ? Promise.all([
+        document.fonts.ready,
+        new Promise(resolve => {
+          // Native scroll restoration can run after pageshow.
+          const afterRestore = () => requestAnimationFrame(resolve)
+          if (document.readyState === 'complete') afterRestore()
+          else window.addEventListener('pageshow', afterRestore, { once: true, signal })
+          signal.addEventListener('abort', resolve, { once: true })
+        }),
+      ])
+      : Promise.resolve()
+    const restorationInput = new AbortController()
+    const releaseRestoration = () => {
+      restoring = false
+      restorationInput.abort()
+    }
+    if (restoring) {
+      // Browsers and the existing refresh can change scrollY during startup.
+      // Cancel only when the user takes over or navigates to another anchor.
+      for (const type of ['wheel', 'pointerdown', 'touchstart', 'hashchange']) {
+        window.addEventListener(type, releaseRestoration, { passive: true, signal: restorationInput.signal })
+      }
+      window.addEventListener('keydown', event => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+          releaseRestoration()
+        }
+      }, { signal: restorationInput.signal })
+    }
+    const restorePosition = progress => {
+      if (signal.aborted) return
+      // An upstream section can finish laying out during shader compilation.
+      // Reconcile once, using the same geometry as the first visible draw.
+      const bounds = track.getBoundingClientRect()
+      const top = scrollY + bounds.top + progress * (bounds.height - stage.clientHeight)
+      if (Math.abs(scrollY - top) <= 2) return
+      const lenis = window.__hipocampoLenis
+      if (lenis) {
+        lenis.resize()
+        lenis.scrollTo(top, { immediate: true, force: true })
+      } else window.scrollTo({ top, behavior: 'instant' })
+      trigger.update()
+    }
+    const savePosition = () => {
+      if (restoring) return
+      const { hipocampoStoriesProgress, ...state } = history.state || {}
+      const progress = readProgress()
+      if ((!location.hash || location.hash === '#relatos') && progress > 0 && progress < 1) {
+        if (hipocampoStoriesProgress !== progress) {
+          history.replaceState({ ...state, hipocampoStoriesProgress: progress }, '')
+        }
+      } else if (hipocampoStoriesProgress !== undefined) {
+        history.replaceState(state, '')
+      }
+    }
+    // Navigation can reset the scroll before pagehide. Save only on the
+    // existing settled-scroll event, before the browser takes its snapshot.
+    ScrollTrigger.addEventListener('scrollEnd', savePosition)
+    let historyFrame = 0
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted || restoring || (location.hash && location.hash !== '#relatos')) return
+      const progress = history.state?.hipocampoStoriesProgress
+      if (!Number.isFinite(progress)) return
+      historyFrame = requestAnimationFrame(() => restorePosition(progress))
+    }, { signal })
+    const loadExperience = async () => {
+      if (signal.aborted) return
       loader.disconnect()
-      experience?.dispose()
+      await restoration
+      const beforeFirstDraw = () => {
+        if (!restoring) return
+        releaseRestoration()
+        restorePosition(savedProgress)
+      }
+      try {
+        signal.throwIfAborted()
+        const { createEnvelopeExperience } = await import('./stories-envelope-3d.js?v=paper-wax-1')
+        signal.throwIfAborted()
+        const model = await createEnvelopeExperience(stage, { readProgress, beforeFirstDraw, signal })
+        signal.throwIfAborted()
+        experience = stage.envelopeExperience = model
+        model.start()
+      } catch {
+        if (!signal.aborted) {
+          beforeFirstDraw()
+          stage.dataset.envelopeState = 'fallback'
+        }
+      }
+    }
+    const loader = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) loadExperience()
+    }, { rootMargin: '700px' })
+    if (restoring) loadExperience()
+    else loader.observe(track)
+    return () => {
+      controller.abort()
+      releaseRestoration()
+      cancelAnimationFrame(historyFrame)
+      loader.disconnect()
+      ScrollTrigger.removeEventListener('scrollEnd', savePosition)
       if (stage.envelopeExperience === experience) delete stage.envelopeExperience
     }
   })

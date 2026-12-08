@@ -529,7 +529,12 @@ function initializeHeroMotion() {
     lenis.resize()
     ScrollTrigger.refresh()
 
-    if (window.location.hash && !window.location.hash.startsWith('#galeria-')) {
+    // Relatos owns restoration when the history entry was saved inside its track.
+    const restoredStories = location.hash === '#relatos'
+      && (entry?.type === 'reload' || entry?.type === 'back_forward')
+      && (scrollY > 0 || (matchMedia('(prefers-reduced-motion: no-preference)').matches
+        && Number.isFinite(history.state?.hipocampoStoriesProgress)))
+    if (!restoredStories && window.location.hash && !window.location.hash.startsWith('#galeria-')) {
       scrollToHash(window.location.hash, true)
     }
   })
