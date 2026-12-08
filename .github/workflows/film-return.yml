@@ -32,6 +32,8 @@ jobs:
           (cd "/tmp/hipocampo-base/Kimi_Agent_HIPOCAMPO 3D Interactive Site/hipocampo" && npm run build && cd dist && python -m RangeHTTPServer 4174) > /tmp/hipocampo-base.log 2>&1 &
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4174/ -o /dev/null
           BASELINE_URL=http://127.0.0.1:4174 python scripts/test-gallery-editorial.py
+          python scripts/test-film-title-ink.py
+          python tools/qa-film-entrances.py --browser chromium --executable "$CHROMIUM_PATH" --url http://127.0.0.1:4173/
           python scripts/test-editorial-mount.py
           python scripts/test-film-navigation.py
           python scripts/test-ioio-entry.py
@@ -111,7 +113,11 @@ jobs:
         run: |
           (cd dist && python -m RangeHTTPServer 4173) > /tmp/hipocampo-mobile.log 2>&1 &
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
-          if [ "$TEST_ENGINE" = webkit ]; then python scripts/test-gallery-editorial.py; fi
+          if [ "$TEST_ENGINE" = webkit ]; then
+            python scripts/test-gallery-editorial.py
+            python scripts/test-film-title-ink.py
+            python tools/qa-film-entrances.py --browser webkit --url http://127.0.0.1:4173/
+          fi
           if [ "$TEST_PROFILE" != desktop ]; then python scripts/test-film-controls.py; fi
           if [ "$TEST_ENGINE" != chromium ]; then
             python scripts/test-film-opening.py

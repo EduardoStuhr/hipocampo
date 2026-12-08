@@ -11,64 +11,6 @@ BASE = os.getenv("BASE_URL", "http://127.0.0.1:4173")
 CONTROL = os.getenv("BASELINE_URL")
 
 
-def check_mobile_entrances(page, width):
-    cards = page.locator(".film-spread")
-    page.keyboard.press("Escape")  # Release deep-link alignment before changing scroll position.
-    page.wait_for_function("document.querySelectorAll('.film-entry').length === 5")
-
-    def move(card, edge):
-        card.evaluate("""(e, edge) => {
-            const r = e.getBoundingClientRect()
-            const offset = { below: r.top - innerHeight - 64, above: r.bottom + 64,
-                partial: r.bottom - 12, center: r.top - (innerHeight - r.height) / 2 }[edge]
-            window.__hipocampoLenis.scrollTo(scrollY + offset, { immediate:true, force:true })
-        }""", edge)
-
-    def reveal(card, direction):
-        move(card, "center")
-        page.wait_for_function("""slug => {
-          const panel = document.querySelector(`[data-slug="${slug}"]`)
-          const layer = getComputedStyle(panel.querySelector('.film-layer'))
-          return layer.translate === 'none' && !panel.classList.contains('film-entry-ready')
-             && getComputedStyle(panel.querySelector('.film-caption')).opacity === '1'
-        }""", arg=card.get_attribute("data-slug"))
-        assert card.evaluate("""e => {
-          const style = getComputedStyle(e.querySelector('.film-layer'))
-          return style.opacity === '1' && style.translate === 'none'
-        }"""), direction
-
-    for index in range(5):
-        card = cards.nth(index)
-        move(card, "below")
-        card.locator("xpath=self::*[contains(@class, 'film-entry-ready')]").wait_for(state="attached")
-        reveal(card, "down")
-        move(card, "partial")
-        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-        assert "film-entry-ready" not in card.get_attribute("class")
-        move(card, "above")
-        card.locator("xpath=self::*[contains(@class, 'film-entry-ready')]").wait_for(state="attached")
-
-    for index in reversed(range(1, 5)):
-        card = cards.nth(index)
-        move(card, "above")
-        card.locator("xpath=self::*[contains(@class, 'film-entry-ready')]").wait_for(state="attached")
-        reveal(card, "up")
-
-    card = cards.nth(2)
-    for index in range(10):
-        move(card, "above" if index % 2 else "below")
-        card.locator("xpath=self::*[contains(@class, 'film-entry-ready')]").wait_for(state="attached")
-        move(card, "center")
-        card.locator("xpath=self::*[not(contains(@class, 'film-entry-ready'))]").wait_for(state="attached")
-    reveal(card, "after reversals")
-    page.screenshot(path=str(OUT / f"{ENGINE}-{width}-reentrada.png"))
-    assert page.evaluate("window.filmEntranceObservers === 1")
-    page.set_viewport_size({"width": 900, "height": 460})
-    page.wait_for_function("!document.querySelector('.film-entry') && window.filmEntranceObservers === 0")
-    page.set_viewport_size({"width": width, "height": 844})
-    page.wait_for_function("document.querySelectorAll('.film-entry').length === 5 && window.filmEntranceObservers === 1")
-
-
 def visit(browser, url, width, changed, reduced=False):
     profile = "mobile" if width < 768 else "desktop"
     page = browser.new_page(viewport={"width": width, "height": 844},
@@ -76,25 +18,6 @@ def visit(browser, url, width, changed, reduced=False):
                             reduced_motion="reduce" if reduced else "no-preference")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.add_init_script("""window.filmEntranceObservers = 0
-      const NativeObserver = IntersectionObserver
-      window.IntersectionObserver = class extends NativeObserver {
-        observe(target) {
-          if (target.matches('.film-entry') && !this.filmEntrances) {
-            this.filmEntrances = true
-            window.filmEntranceObservers++
-          }
-          super.observe(target)
-        }
-        disconnect() {
-          if (this.filmEntrances) {
-            this.filmEntrances = false
-            window.filmEntranceObservers--
-          }
-          super.disconnect()
-        }
-      }
-    """)
     try:
         page.goto(url + "/#galeria-jo", wait_until="domcontentloaded")
         links = page.locator(".film-explore")
@@ -106,7 +29,8 @@ def visit(browser, url, width, changed, reduced=False):
             for link in links.all():
                 assert link.evaluate("""e => e.getAttribute('href').endsWith(e.closest('article').dataset.slug)
                     && getComputedStyle(e).fontFamily.includes('SquidBoy')
-                    && getComputedStyle(e).minHeight === '48px'""")
+                    && getComputedStyle(e).minHeight === '48px'
+                    && e.textContent === 'Explorar fotofilme' && !e.childElementCount""")
         # Same native document positions and slow/fast deltas on both builds.
         sample = page.evaluate("""async () => {
           const track = document.querySelector('.film-track')
@@ -129,11 +53,8 @@ def visit(browser, url, width, changed, reduced=False):
           deltas.sort((a,b) => a-b)
           return {p50:deltas[59], p95:deltas[113], longTasks:obs ? tasks.length : null}
         }""")
-        if changed and profile == "mobile" and not reduced:
-            check_mobile_entrances(page, width)
-        elif changed:
+        if changed and (profile == "desktop" or reduced):
             assert page.locator(".film-entry").count() == 0
-            assert page.evaluate("window.filmEntranceObservers") == 0
         if changed:
             page.screenshot(path=str(OUT / f"{ENGINE}-{profile}-galeria.png"))
             # A real navigation gesture releases the gallery deep-link anchor.

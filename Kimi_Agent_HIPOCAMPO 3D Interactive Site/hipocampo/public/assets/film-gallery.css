@@ -144,6 +144,11 @@
     line-height: 1.25 !important;
     padding-block-end: .85em;
   }
+  /* Aquiline Two’s J extends about half an em left of its origin.
+     Account for the existing stage gutter before adding space to this title. */
+  #fotofilmes.client-films .film-spread[data-slug="jo"] .film-caption h3 {
+    padding-inline-start: max(0px, calc(.62em - clamp(.75rem, 4vw, 1.5rem)));
+  }
   #fotofilmes.client-films .film-surface { touch-action: pan-y; }
   html.in-mobile-film-gallery body > #root > header {
     visibility: hidden !important;
@@ -196,17 +201,16 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
 #fotofilmes .film-caption .film-explore {
   display: inline-flex;
   align-items: center;
-  gap: .35em;
   min-height: 48px;
-  color: #193f85;
+  padding-inline: .5em;
+  color: var(--hip-yellow);
+  background: #193f85 padding-box;
+  /* Keep the dark surface away from title swashes without shrinking the hit area. */
+  border-block: .5rem solid transparent;
   font: 400 1.25rem/1.25 SquidBoy, sans-serif;
   text-underline-offset: .2em;
 }
-.film-explore:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .film-explore span { transition: transform .15s ease-out; }
-  .film-explore:hover span { transform: translate(.12em, -.12em); }
-}
+.film-explore:focus-visible { outline: 2px solid #193f85; outline-offset: 2px; }
 
 @media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
   #fotofilmes .film-entry:focus-within > :is(.film-caption, .film-layer) {

@@ -1,5 +1,6 @@
 """Run with a local HIPOCAMPO server and Playwright's Chromium or WebKit."""
 import argparse
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -63,8 +64,12 @@ def run(browser, profile, url):
     page.set_viewport_size({'width': 414, 'height': 896})
     page.wait_for_function("document.querySelectorAll('.film-entry').length === 5")
     verify(page, 1, 'center', 1)
-    cards.nth(1).locator('.film-explore').click()
-    page.wait_for_url('**/fotofilmes/marta-clarisse*')
+    def is_film_route(url):
+        return urlsplit(url).path.rstrip('/') == '/fotofilmes/marta-clarisse'
+
+    with page.expect_navigation(url=is_film_route, wait_until='commit'):
+        cards.nth(1).locator('.film-explore').tap()
+    page.locator('.opening h1').wait_for(state='attached')
     assert page.locator('.film-entry').count() == 0
     context.close()
 

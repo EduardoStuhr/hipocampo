@@ -397,7 +397,7 @@ export function createFilmGallery({ createElement: h, useRef, useLayoutEffect })
       h('div', { className: 'film-caption' },
         h('h3', { id: 'film-' + film.id }, h('a', { href: '/fotofilmes/' + film.slug }, film.title)),
         h('a', { className: 'film-explore', href: '/fotofilmes/' + film.slug,
-          'aria-label': 'Explorar fotofilme ' + film.title }, 'Explorar fotofilme ', h('span', { 'aria-hidden': true }, '↗')),
+          'aria-label': 'Explorar fotofilme ' + film.title }, 'Explorar fotofilme'),
         film.author && h('p', null, film.author),
         film.description && h('p', null, film.description)),
       h('div', { className: 'film-layer' },
