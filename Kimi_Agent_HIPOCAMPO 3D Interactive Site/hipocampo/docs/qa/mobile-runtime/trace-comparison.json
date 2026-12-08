@@ -1,0 +1,118 @@
+{
+  "main": {
+    "profile": {
+      "bytes": 2037876,
+      "requests": 113,
+      "fps": 21.11857078645272,
+      "p95": 183.1999999999989,
+      "p99": 566.7000000000007,
+      "longTasks": 22,
+      "maxTaskMs": 894,
+      "blockingMs": 2782,
+      "houseWaitMs": 3841.600000000035,
+      "heapBytes": 13142032,
+      "jsSeconds": 2.625523,
+      "lcpMs": 856,
+      "cls": 5.633363495279225e-05,
+      "drawCalls": 39,
+      "triangles": 23630,
+      "quality": {
+        "pixelRatio": 0.55,
+        "maximum": 1.25,
+        "adjustments": 2,
+        "quality": "low",
+        "levels": [
+          1.25,
+          0.82915619758885,
+          0.55
+        ]
+      },
+      "errors": []
+    },
+    "timeline": {
+      "Paint": {
+        "count": 644,
+        "totalMs": 247.4,
+        "maximumMs": 9.2
+      },
+      "UpdateLayoutTree": {
+        "count": 807,
+        "totalMs": 606.4,
+        "maximumMs": 61.8
+      },
+      "Layout": {
+        "count": 191,
+        "totalMs": 400.0,
+        "maximumMs": 63.3
+      },
+      "FireAnimationFrame": {
+        "count": 1229,
+        "totalMs": 2119.8,
+        "maximumMs": 882.4
+      },
+      "FunctionCall": {
+        "count": 2066,
+        "totalMs": 2710.8,
+        "maximumMs": 881.8
+      }
+    }
+  },
+  "pr": {
+    "profile": {
+      "bytes": 2033695,
+      "requests": 113,
+      "fps": 21.981779547175343,
+      "p95": 133.30000000000018,
+      "p99": 450,
+      "longTasks": 23,
+      "maxTaskMs": 806,
+      "blockingMs": 2450,
+      "houseWaitMs": 3658.6999999999534,
+      "heapBytes": 10303020,
+      "jsSeconds": 2.301432,
+      "lcpMs": 912,
+      "cls": 5.633363495279225e-05,
+      "drawCalls": 39,
+      "triangles": 23630,
+      "quality": {
+        "pixelRatio": 0.55,
+        "maximum": 1,
+        "adjustments": 2,
+        "quality": "low",
+        "levels": [
+          1,
+          0.7416198487095663,
+          0.55
+        ]
+      },
+      "errors": []
+    },
+    "timeline": {
+      "Paint": {
+        "count": 638,
+        "totalMs": 252.1,
+        "maximumMs": 10.5
+      },
+      "UpdateLayoutTree": {
+        "count": 806,
+        "totalMs": 592.5,
+        "maximumMs": 39.9
+      },
+      "Layout": {
+        "count": 193,
+        "totalMs": 433.0,
+        "maximumMs": 87.9
+      },
+      "FunctionCall": {
+        "count": 1929,
+        "totalMs": 2274.1,
+        "maximumMs": 797.0
+      },
+      "FireAnimationFrame": {
+        "count": 1126,
+        "totalMs": 1828.3,
+        "maximumMs": 797.0
+      }
+    }
+  }
+}

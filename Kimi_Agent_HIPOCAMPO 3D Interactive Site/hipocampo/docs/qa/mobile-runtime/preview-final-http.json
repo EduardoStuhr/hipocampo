@@ -1,0 +1,314 @@
+[
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/",
+    "request": 1,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=0, must-revalidate",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": "br",
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/",
+    "request": 2,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=0, must-revalidate",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": "br",
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/fotofilmes/ioio/",
+    "request": 1,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=0, must-revalidate",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": "br",
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/fotofilmes/ioio/",
+    "request": 2,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=0, must-revalidate",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": "br",
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/assets/page3-house.js",
+    "request": 1,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=0, must-revalidate",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": "W/\"f6c90907bca07a8d6652535086d9c869\"",
+    "last-modified": null,
+    "content-encoding": "br",
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/assets/page3-house.js",
+    "request": 2,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip",
+      "If-None-Match: W/\"f6c90907bca07a8d6652535086d9c869\""
+    ],
+    "status": "HTTP/2 304 ",
+    "curl": 0,
+    "cache-control": null,
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/assets/page3-house-792f78fad098.js",
+    "request": 1,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=31536000, immutable",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": "W/\"8bc144a8b431cea7fd1f13f756353e07\"",
+    "last-modified": null,
+    "content-encoding": "br",
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/assets/page3-house-792f78fad098.js",
+    "request": 2,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip",
+      "If-None-Match: W/\"8bc144a8b431cea7fd1f13f756353e07\""
+    ],
+    "status": "HTTP/2 304 ",
+    "curl": 0,
+    "cache-control": "public, max-age=31536000, immutable",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/images/map/fb251ff3806e3140/manifest.json",
+    "request": 1,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=31536000, immutable",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": "W/\"243bdb3e0571f90f3a47e30920a9cb4b\"",
+    "last-modified": null,
+    "content-encoding": "br",
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/images/map/fb251ff3806e3140/manifest.json",
+    "request": 2,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip",
+      "If-None-Match: W/\"243bdb3e0571f90f3a47e30920a9cb4b\""
+    ],
+    "status": "HTTP/2 304 ",
+    "curl": 0,
+    "cache-control": "public, max-age=31536000, immutable",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/images/map/fb251ff3806e3140/peca-01-hd.webp",
+    "request": 1,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=31536000, immutable",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": "\"0579e53101301d6eff3c935753d40b72\"",
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/images/map/fb251ff3806e3140/peca-01-hd.webp",
+    "request": 2,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip",
+      "If-None-Match: \"0579e53101301d6eff3c935753d40b72\""
+    ],
+    "status": "HTTP/2 304 ",
+    "curl": 0,
+    "cache-control": "public, max-age=31536000, immutable",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/fonts/SquidBoy-Thin.woff2",
+    "request": 1,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": "public, max-age=0, must-revalidate",
+    "cf-cache-status": null,
+    "age": null,
+    "etag": "\"314a8894ef2df90dc3d2e2a8b98ecf84\"",
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/fonts/SquidBoy-Thin.woff2",
+    "request": 2,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip",
+      "If-None-Match: \"314a8894ef2df90dc3d2e2a8b98ecf84\""
+    ],
+    "status": "HTTP/2 304 ",
+    "curl": 0,
+    "cache-control": null,
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/media/ioio/abertura.mp4",
+    "request": 1,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip",
+      "Range: bytes=0-1023"
+    ],
+    "status": "HTTP/2 200 ",
+    "curl": 0,
+    "cache-control": null,
+    "cf-cache-status": null,
+    "age": null,
+    "etag": "\"8600816d3604629f9c12bda296710095\"",
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  },
+  {
+    "host": "fix-mobile-cache-runtime-reg.hipocampo.pages.dev",
+    "path": "/media/ioio/abertura.mp4",
+    "request": 2,
+    "requestHeaders": [
+      "Accept-Encoding: br, gzip",
+      "Range: bytes=0-1023",
+      "If-None-Match: \"8600816d3604629f9c12bda296710095\""
+    ],
+    "status": "HTTP/2 304 ",
+    "curl": 0,
+    "cache-control": null,
+    "cf-cache-status": null,
+    "age": null,
+    "etag": null,
+    "last-modified": null,
+    "content-encoding": null,
+    "vary": null,
+    "accept-ranges": null,
+    "content-range": null
+  }
+]
