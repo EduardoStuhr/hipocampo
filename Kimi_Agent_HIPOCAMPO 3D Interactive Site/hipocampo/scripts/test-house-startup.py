@@ -5,7 +5,7 @@ then run python scripts/test-house-startup.py. Screenshots and JSON are written
 under artifacts/startup-recovery. HOUSE_TEST_URL and CHROMIUM_PATH can override
 local defaults. WebGL failures are injected only in test browser responses.
 """
-import asyncio,json,os
+import asyncio,json,os,re
 from pathlib import Path
 from playwright.async_api import async_playwright
 OUT=Path(__file__).resolve().parents[1]/'artifacts'/'startup-recovery'
@@ -24,7 +24,7 @@ async def run(browser,name,mode='',mobile=False,reduced=False,cpu=1):
   async def hold_exterior(route):
    await release_exterior.wait()
    await route.continue_()
-  await p.route('**/images/map/**peca-01-hd.webp',hold_exterior)
+  await p.route(re.compile(r'/images/map/(?:[0-9a-f]{16}/)?peca-01-hd\.webp$'),hold_exterior)
  calls=0;allow=False
  async def texture(route):
   nonlocal calls

@@ -41,6 +41,7 @@ jobs:
           python scripts/test-gallery-boundary.py
           python scripts/test-house-preparation.py
           node scripts/test-map-cache.mjs
+          python scripts/test-house-portal.py
           if [[ "$HEAD_BRANCH" == "fix/mobile-cache-runtime-regression" ]]; then
             mkdir -p artifacts/retorno/runtime
             for port in 4174 4173; do

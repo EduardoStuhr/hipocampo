@@ -215,7 +215,7 @@ async function mount(section, controller, onFailure, onProgress) {
   const doorway = fitHouseDoorway(housePiece.d, UNIT, toWorld)
   const door = doorway.center
   const interiorStart = performance.now()
-  const archive = createHouseInterior({ scene, door, facade: housePiece.mat, doorway, unit: UNIT, pieces: others, loadTexture })
+  const archive = createHouseInterior({ cullWallFrames: mobileGraphics, scene, door, facade: housePiece.mat, doorway, unit: UNIT, pieces: others, loadTexture })
 
   performance.measure('hipocampo:house-build-interior', { start: interiorStart })
 
