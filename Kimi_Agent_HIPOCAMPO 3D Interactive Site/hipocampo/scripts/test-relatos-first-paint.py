@@ -119,10 +119,7 @@ def race(browser, profile, label):
         page.set_viewport_size({'width': profile['viewport']['width'], 'height': profile['viewport']['height'] - 96})
         page.wait_for_function("document.querySelector('.stories-correspondence').envelopeExperience.getDiagnostics().height === innerHeight")
         assert not page.evaluate(STATE)['visible']
-        # Initial hash alignment runs after fonts load. Release it with user
-        # input before the programmatic scroll, as in the first-paint race.
-        page.evaluate('document.fonts.ready')
-        page.keyboard.press('Escape')
+        page.wait_for_timeout(300)  # allow the existing resize refresh to finish
         page.evaluate(GOTO, .45)
         page.wait_for_function("Math.abs(document.querySelector('.stories-correspondence').envelopeExperience.getDiagnostics().lastDrawn - .45) < .03")
         count = page.evaluate('envelopePaints.length')
