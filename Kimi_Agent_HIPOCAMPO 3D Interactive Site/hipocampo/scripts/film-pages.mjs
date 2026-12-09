@@ -51,11 +51,11 @@ export function renderFilm(film, assets = {}) {
         <div class="aperture" aria-label="Mídias de ${title}">
           <figure class="slide">${video}</figure>${images}
         </div>
-        <a class="loop-exit" href="${gallery}">Voltar à galeria</a>
       </div></div></div>` : `<div class="film-detail-player">${video}</div>`}
     </section>
   </main>
-  <nav id="film-nav" tabindex="-1" aria-label="Navegação entre fotofilmes">${adjacent(films[index - 1], 'Fotofilme anterior')}${opening ? '' : `<a href="${gallery}">Voltar à galeria</a>`}${adjacent(films[index + 1], 'Próximo fotofilme')}</nav>
+  <a class="loop-exit" href="${gallery}"><span aria-hidden="true">←</span> Voltar à galeria</a>
+  <nav id="film-nav" tabindex="-1" aria-label="Navegação entre fotofilmes">${adjacent(films[index - 1], 'Fotofilme anterior')}${adjacent(films[index + 1], 'Próximo fotofilme')}</nav>
 </body>
 </html>`
 }
