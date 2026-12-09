@@ -99,7 +99,13 @@ def race(browser, profile, label):
         page = context.new_page()
         held = []
         page.route(MODULE, lambda route: held.append(route))
-        open_home(page, direct=True)
+        # The intersection observer may request the module after the hash
+        # is aligned. Keep the route held, but wait for that actual request.
+        with page.expect_request(MODULE):
+            open_home(page, direct=True)
+        deadline = monotonic() + 5
+        while not held and monotonic() < deadline:
+            page.wait_for_timeout(20)
         assert held, 'the import should be waiting before the first frame'
         initial = page.evaluate(STATE)
         assert initial == dict(state='pending', visible=False, canvas=False, onscreen=True, model=None), initial
