@@ -205,7 +205,10 @@ def unavailable(browser, profile, condition):
         page.wait_for_selector(STAGE + '[data-envelope-state="fallback"]', state='attached')
         state = page.evaluate(STATE)
         assert state['visible'] and not state['canvas'], state
-        page.wait_for_timeout(300)  # allow the existing resize refresh to finish
+        # Initial hash alignment runs after fonts load. Release it with user
+        # input before the programmatic scroll, as in the first-paint race.
+        page.evaluate('document.fonts.ready')
+        page.keyboard.press('Escape')
         page.evaluate(GOTO, .45)
         page.wait_for_selector('#relatos[data-letter-phase="opening"]', state='attached')
         assert page.evaluate(STATE)['visible']
