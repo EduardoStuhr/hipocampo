@@ -30,10 +30,15 @@ AUDIT = """() => {
       errors.push('hidden: ' + label);
       continue;
     }
-    const container = el.matches('.loop-exit') ? el.offsetParent : el.closest('.opening, .credit-copy, nav');
+    const fixedExit = el.matches('.loop-exit') && css.position === 'fixed';
+    const container = el.matches('.loop-exit') ? el : el.closest('.opening, .credit-copy, nav');
     const region = container.getBoundingClientRect();
+    if (fixedExit && (region.left < 0 || region.right > width + 1 ||
+        region.top < 0 || region.bottom > innerHeight + 1)) {
+      errors.push('fixed return link outside viewport');
+    }
     const heading = el.matches('h1,h2');
-    const creditOrExit = el.matches('dt, dd, .loop-exit');
+    const creditOrExit = !fixedExit && el.matches('dt, dd, .loop-exit');
     if (heading) ctx.font = [css.fontWeight, css.fontSize, css.fontFamily].join(' ');
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
