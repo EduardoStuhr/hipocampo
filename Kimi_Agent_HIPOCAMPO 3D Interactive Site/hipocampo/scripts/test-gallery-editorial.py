@@ -59,11 +59,13 @@ def visit(browser, url, width, changed, reduced=False):
             page.screenshot(path=str(OUT / f"{ENGINE}-{profile}-galeria.png"))
             # A real navigation gesture releases the gallery deep-link anchor.
             # Programmatic scrollTo alone doesn't express that intent to the page.
-            page.keyboard.press("End")
             brand = page.locator(".team-bottom-brand")
             if profile == "mobile":
-                brand.evaluate("e=>window.__hipocampoLenis.scrollTo(e, {offset:-innerHeight/2, immediate:true, force:true})")
+                # Release the hash without starting a second native scroll.
+                page.keyboard.press("Escape")
+                brand.scroll_into_view_if_needed()
             else:
+                page.keyboard.press("End")
                 page.mouse.move(24, 400)
                 for _ in range(6):
                     bounds = brand.bounding_box()
