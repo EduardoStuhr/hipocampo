@@ -18,3 +18,33 @@ backLink.addEventListener('click', event => {
 window.addEventListener('pagehide', () => {
   document.querySelectorAll('main video').forEach(video => video.pause())
 })
+
+// Watch the button's resting footprint so a moving player can pass beneath it.
+// Use a fixed observation area even while the button is raised.
+window.addEventListener('DOMContentLoaded', () => {
+  const controls = document.querySelector('.credits .film-controls')
+  if (!controls) return
+
+  let observer
+  const updateFootprint = () => {
+    observer?.disconnect()
+    backLink.style.removeProperty('--return-clearance')
+    const bounds = backLink.getBoundingClientRect()
+    const gap = 8
+    const footprint = [-Math.floor(bounds.top - gap), -Math.floor(innerWidth - bounds.right),
+      0, -Math.floor(bounds.left)].map(inset => inset + 'px').join(' ')
+    observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        backLink.style.setProperty('--return-clearance',
+          Math.ceil(entry.boundingClientRect.height + bounds.height + gap) + 'px')
+      } else {
+        backLink.style.removeProperty('--return-clearance')
+      }
+    }, { rootMargin: footprint })
+    observer.observe(controls)
+  }
+  const resize = new ResizeObserver(updateFootprint)
+  resize.observe(backLink)
+  resize.observe(controls)
+  window.addEventListener('resize', updateFootprint, { passive: true })
+})
