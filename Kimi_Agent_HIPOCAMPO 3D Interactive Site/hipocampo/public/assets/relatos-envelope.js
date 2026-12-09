@@ -17,9 +17,9 @@ export function mountRelatosEnvelope(section) {
           <div class="stories-paper-pocket">
             <article class="stories-letter-paper" id="relatos-carta" aria-hidden="true"></article>
           </div>
-          <div class="stories-envelope-front" aria-hidden="true"><span class="stories-envelope-name">Hipocampo</span></div>
+          <div class="stories-envelope-front" aria-hidden="true"></div>
           <div class="stories-envelope-flap" aria-hidden="true"></div>
-          <div class="stories-envelope-seal" aria-hidden="true">H</div>
+          <div class="stories-envelope-seal" aria-hidden="true"></div>
         </div>
         <div class="stories-reading-room" aria-hidden="true"></div>
       </div>
