@@ -203,8 +203,7 @@ html.in-film-gallery.film-navigation-open .film-navigation { top: 4rem; }
   align-items: center;
   min-height: 48px;
   padding-inline: .5em;
-  /* The gallery's paper background needs a darker shade of the brand yellow. */
-  color: color-mix(in srgb, var(--hip-yellow) 53%, black);
+  color: #F0D765;
   background: transparent;
   text-decoration: underline;
   font: 400 1.25rem/1.25 SquidBoy, sans-serif;
