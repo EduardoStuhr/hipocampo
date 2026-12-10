@@ -1,7 +1,7 @@
 """Exercise the visible controls and the separate navigation surface on touch layouts."""
 import os
 from urllib.parse import urlsplit
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
 
 
 def run(pw, webkit):
@@ -24,13 +24,26 @@ def run(pw, webkit):
             # The separate delayed-installation test touches this same slider while
             # its upstream chapter mounts. Here measure controls in the settled layout.
             page.locator("#installation-title").wait_for(state="attached")
-            page.wait_for_function("""slug => {
-                const v = document.querySelector('[data-slug="'+slug+'"] video')
-                const r = v.getBoundingClientRect()
-                return v.currentTime > 0 && !v.paused && v.parentElement.classList.contains('has-picture')
-                    && Math.abs(r.top + (r.height - innerHeight) / 2) < 3
-                    && [...document.querySelectorAll('.film-screen')].filter(player => !player.paused).length === 1
-            }""", arg=slug)
+            try:
+                page.wait_for_function("""slug => {
+                    const v = document.querySelector('[data-slug="'+slug+'"] video')
+                    const r = v.getBoundingClientRect()
+                    return v.currentTime > 0 && !v.paused && v.parentElement.classList.contains('has-picture')
+                        && Math.abs(r.top + (r.height - innerHeight) / 2) < 3
+                        && [...document.querySelectorAll('.film-screen')].filter(player => !player.paused).length === 1
+                }""", arg=slug)
+            except PlaywrightTimeoutError as error:
+                state = video.evaluate("""v => {
+                    const box = v.getBoundingClientRect();
+                    return {
+                        time: v.currentTime, paused: v.paused, ready: v.readyState,
+                        mediaError: v.error?.code, playerState: v.parentElement.className,
+                        viewport: innerHeight, scroll: scrollY, playerTop: box.top,
+                        playerHeight: box.height, active: [...document.querySelectorAll('.film-screen')]
+                            .filter(player => !player.paused).map(player => player.closest('article').dataset.slug)
+                    };
+                }""")
+                raise AssertionError((slug, state)) from error
             assert panel.locator(".film-poster").evaluate("e=>getComputedStyle(e).visibility") == "hidden"
             # The installation can change document height above the gallery on a cold visit.
             # The control must stay at the same position on the visitor's screen.

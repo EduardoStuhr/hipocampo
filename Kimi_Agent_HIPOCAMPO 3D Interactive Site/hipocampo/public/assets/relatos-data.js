@@ -29,6 +29,7 @@ export const relatos = [
   },
   {
     id: 'maria-gabriela',
+    tone: 'brown',
     photo: '/media/relatos/instalacao.webp',
     name: 'Maria Gabriela Sanchez da Costa',
     experience: ['Curiosidade, interesse em cada detalhe. Sensação de entrar na intimidade de alguém. Foi muito interessante trabalhar em grupo e ouvir as sensações alheias. Cada um trazendo luz aos fragmentos e tentando enxergar o todo. Tudo tinha vida, carregava sensações, histórias. Era artístico, quase onírico e ao mesmo tempo real.'],
@@ -44,7 +45,7 @@ export const relatos = [
   {
     id: 'maria-clara-de-souza-barbosa',
     photo: '/media/relatos/maria-clara-souza-barbosa-c9ec33eebb5a.webp',
-    fullPhoto: true,
+    tone: 'brown',
     name: 'Maria Clara de Souza Barbosa',
     experience: [
       'Eu senti todos os meus divertidamente em comunhão pois me trouxe muitos sentimentos de pertencimento, identidade e principalmente nostalgia, por mais que os itens que lá estavam não eram necessariamente algo que remetesse ao meu passado. Enquanto meu grupo criava a história, eu fiquei viajando nas fotos, nos itens, no ukulele, no toca disco, nos LPs e principalmente nos imãs de geladeira pois acho que é a coisa mais casa que existe, a geladeira com certeza foi protagonista (por mais que deve ter sido um trabalhão trazer ela para o Senac).',
