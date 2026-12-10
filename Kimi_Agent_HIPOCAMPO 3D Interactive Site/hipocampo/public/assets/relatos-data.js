@@ -45,7 +45,7 @@ export const relatos = [
   {
     id: 'maria-clara-de-souza-barbosa',
     photo: '/media/relatos/maria-clara-souza-barbosa-c9ec33eebb5a.webp',
-    tone: 'brown',
+    tone: 'yellow',
     name: 'Maria Clara de Souza Barbosa',
     experience: [
       'Eu senti todos os meus divertidamente em comunhão pois me trouxe muitos sentimentos de pertencimento, identidade e principalmente nostalgia, por mais que os itens que lá estavam não eram necessariamente algo que remetesse ao meu passado. Enquanto meu grupo criava a história, eu fiquei viajando nas fotos, nos itens, no ukulele, no toca disco, nos LPs e principalmente nos imãs de geladeira pois acho que é a coisa mais casa que existe, a geladeira com certeza foi protagonista (por mais que deve ter sido um trabalhão trazer ela para o Senac).',
