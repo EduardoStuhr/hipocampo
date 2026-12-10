@@ -4,8 +4,8 @@ import { relatos } from './relatos-data.js?v=fotos-relatos-1'
 
 const phoneLayout = '(max-width: 768px)'
 
-function storyFrame({ photo, fullPhoto }) {
-  return `<div class="stories-frame${fullPhoto ? ' stories-frame--full' : ''}"><img src="${photo}" loading="lazy" decoding="async" alt=""></div>`
+function storyFrame(photo) {
+  return `<div class="stories-frame"><img src="${photo}" loading="lazy" decoding="async" alt=""></div>`
 }
 
 export function prepareStoriesLetter(section) {
@@ -16,7 +16,7 @@ export function prepareStoriesLetter(section) {
       <div class="stories-aperture" aria-hidden="true">
         <div class="stories-window">
           <div class="stories-reel">
-            ${relatos.map(storyFrame).join('')}
+            ${relatos.map(({ photo }) => storyFrame(photo)).join('')}
           </div>
         </div>
       </div>
@@ -27,8 +27,9 @@ export function prepareStoriesLetter(section) {
   const apertureWindow = aperture.querySelector('.stories-window')
   const reel = aperture.querySelector('.stories-reel')
   const index = section.querySelector('.stories-index')
-  const entries = relatos.map(({ id, name, experience, memory, photo, fullPhoto }, i) => {
+  const entries = relatos.map(({ id, name, experience, memory, photo, tone }, i) => {
     const article = document.createElement('article')
+    if (tone) article.dataset.tone = tone
     article.setAttribute('aria-labelledby', `relato-nome-${id}`)
     article.innerHTML = `
       <span class="story-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
@@ -52,7 +53,7 @@ export function prepareStoriesLetter(section) {
       if (kind === 'experience') {
         article.insertAdjacentHTML('beforeend', `
           <div class="stories-mobile-window" aria-hidden="true">
-            <div class="stories-mobile-reel">${storyFrame({ photo, fullPhoto })}</div>
+            <div class="stories-mobile-reel">${storyFrame(photo)}</div>
           </div>`)
       }
     }
