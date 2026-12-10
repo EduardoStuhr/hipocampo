@@ -125,7 +125,8 @@ body > #root > header[data-stories-reading] > a {
   color: var(--hip-brown);
 }
 .stories-index article:nth-child(2) { --story-surface: var(--hip-blue); color: var(--hip-paper-light); }
-.stories-index article:nth-child(3) { --story-surface: var(--hip-yellow); }
+.stories-index article:nth-child(3),
+.stories-index article[data-tone="yellow"] { --story-surface: var(--hip-yellow); }
 .stories-index article[data-tone="brown"] { --story-surface: var(--hip-brown); color: var(--hip-paper-light); }
 
 /* Each surface sits above the reel and opens a beveled window at its edges. */
