@@ -110,6 +110,9 @@ body > #root > header[data-stories-reading] > a {
   aspect-ratio: 1;
   object-fit: cover;
 }
+/* Keep the entire portrait inside the moving window. */
+.stories-frame--full { background: var(--hip-brown); }
+.stories-frame--full img { object-fit: contain; padding: 9%; }
 .stories-index { position: relative; display: grid; grid-auto-rows: 1fr; }
 .stories-index article {
   --story-surface: var(--story-cream);
@@ -126,7 +129,8 @@ body > #root > header[data-stories-reading] > a {
 }
 .stories-index article:nth-child(2) { --story-surface: var(--hip-blue); color: var(--hip-paper-light); }
 .stories-index article:nth-child(3) { --story-surface: var(--hip-yellow); }
-.stories-index article:nth-child(4) { --story-surface: var(--hip-brown); color: var(--hip-paper-light); }
+.stories-index article:nth-child(4),
+.stories-index article[aria-labelledby="relato-nome-maria-clara-de-souza-barbosa"] { --story-surface: var(--hip-brown); color: var(--hip-paper-light); }
 
 /* Each surface sits above the reel and opens a beveled window at its edges. */
 .stories-index article::before,
@@ -232,6 +236,7 @@ body > #root > header[data-stories-reading] > a {
   .stories-mobile-reel { position: absolute; inset: -9% 0; }
   .stories-mobile-reel .stories-frame,
   .stories-mobile-reel img { height: 100%; }
+  .stories-mobile-reel .stories-frame--full img { padding: 12% 9%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .stories-scroll-track { display: none; }

@@ -41,4 +41,16 @@ export const relatos = [
     experience: ['Uma experiência que jamais havia vivido antes! Me surpreendeu muito todo o ambiente imersivo que foi criado na sala desde as luzes, os objetos e a música. Parabenizo a todos do grupo pois foi um projeto sensacional, ficou lindo, super bem trabalhado e conseguiu trazer a sensação de realmente estar em um local que antes foi uma casa, onde viveram pessoas, em fim, onde uma alma foi revivida de alguma forma. Ameii'],
     memory: ['Acho q uma das minhas memórias mais fundas foi quando estava na minha primeira escolinha, lembro de uma sala com crianças e que estava tendo uma festinha do patati e patatá, de alguma forma isso me marcou. E outra memória foi do acidente que sofri quando tinha uns dois aninhos ou menos, estava brincando na escada da igreja que meus pais frequentavam e acabei rolando escada a baixo..'],
   },
+  {
+    id: 'maria-clara-de-souza-barbosa',
+    photo: '/media/relatos/maria-clara-souza-barbosa-c9ec33eebb5a.webp',
+    fullPhoto: true,
+    name: 'Maria Clara de Souza Barbosa',
+    experience: [
+      'Eu senti todos os meus divertidamente em comunhão pois me trouxe muitos sentimentos de pertencimento, identidade e principalmente nostalgia, por mais que os itens que lá estavam não eram necessariamente algo que remetesse ao meu passado. Enquanto meu grupo criava a história, eu fiquei viajando nas fotos, nos itens, no ukulele, no toca disco, nos LPs e principalmente nos imãs de geladeira pois acho que é a coisa mais casa que existe, a geladeira com certeza foi protagonista (por mais que deve ter sido um trabalhão trazer ela para o Senac).',
+      'Eu fui o último grupo do primeiro dia e nosso tempo na sala foi reduzido, e o tempo voou lá dentro. No fim, quando terminamos nossa história, eu fiquei com vontade de chorar e eu não entendi o porquê; Acredito que foi uma mistura de ter criado a história da vida de uma outra pessoa e ao mesmo tempo estar presente em um lugar que provavelmente foi a infância da minha mãe, e isso em trouxe mil e um sentimentos.',
+      'O grupo fez um ótimo trabalho, o espaço ficou lindo e muito interativo, fico muito feliz de ter participado dessa experiência e espero ansiosa para os próximos projetos, os quais espero participar também!!!',
+    ],
+    memory: ['A primeira memória que tenho é quando eu tinha por volta dos 3 anos e estava em uma viagem com a minha família. A casa em que estávamos tinha uma piscina, e eu estava aprendendo a nadar, mas e um momento em que eu fui pular na água as boias de braço saíram e eu afundei. Na minha percepção eu fiquei lá por muito tempo, sem me desesperar ou tentar nadar pra cima, eu só fiquei olhando a água da piscina e achei incrível, fiquei imaginando um mundo todo lá em baixo, como se fosse um mar só meu, e acho que é por isso que eu tenho essa primeira memória. Fiquei lá por um tempo indeterminado até que pularam na piscina e me tiraram do meu mundinho subaquático, e é aí que minha memória acaba.'],
+  },
 ]
